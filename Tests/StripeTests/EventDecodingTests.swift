@@ -121,21 +121,6 @@ struct EventDecodingTests {
         }
     }
 
-    @Test("every resource an event can carry has a model behind its placeholder")
-    func everyPlaceholderIsModelled() throws {
-        // `import Stripe` links every module, so a name that resolves to no model here means a
-        // module forgot its conformance, and its events would arrive as unknown objects.
-        let fixtures = try #require(Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Fixtures"))
-        #expect(fixtures.count > 100)
-        let names = try fixtures.compactMap {
-            try StripeAPI.decoder.decode([String: Stripe.JSONValue].self, from: Data(contentsOf: $0))["object"]?.stringValue
-        }
-        for name in names where name != "event" {
-            let placeholder = try #require(Stripe.Ref.named(name), "\(name) has no placeholder")
-            #expect(placeholder is any Stripe.ResourceReference.Type, "\(name) has no model")
-        }
-    }
-
     @Test("a subscription invoice reports its subscription under parent")
     func invoiceParent() throws {
         // Where `subscription` has lived since API version 2025-03-31.basil.

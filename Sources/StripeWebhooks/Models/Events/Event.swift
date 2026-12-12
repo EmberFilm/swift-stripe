@@ -36,7 +36,7 @@ extension Stripe.Events {
     ///
     /// The payload's shape follows the API version of the webhook endpoint (`apiVersion`), not
     /// the version this package sends on requests. Set the endpoint's version to
-    /// ``Stripe/generatedAPIVersion`` so the two agree.
+    /// `Stripe.generatedAPIVersion` so the two agree.
     public struct Event: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public var id: ID

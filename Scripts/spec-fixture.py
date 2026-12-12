@@ -156,12 +156,24 @@ struct FixtureDecodingTests {{
         return try Data(contentsOf: url)
     }}
 
+    /// The type a placeholder in `Stripe.Ref` stands for.
+    private static func model<R: Stripe.ResourceReference>(of _: R.Type) -> Any.Type {{ R.Model.self }}
+
     private static func decodes<T: Decodable>(_ schema: String, as type: T.Type) throws {{
+        let data = try fixture(schema)
         do {{
-            _ = try StripeAPI.decoder.decode(type, from: fixture(schema))
+            _ = try StripeAPI.decoder.decode(type, from: data)
         }} catch let error as DecodingError {{
             Issue.record("\\(schema): \\(error)")
         }}
+
+        // An event finds the model by this name. `import Stripe` links every module, so a placeholder
+        // with no model here means a module forgot its conformance.
+        guard let name = try StripeAPI.decoder.decode([String: Stripe.JSONValue].self, from: data)["object"]?.stringValue else {{
+            return
+        }}
+        let reference = try #require(Stripe.Ref.named(name) as? any Stripe.ResourceReference.Type, "\\(name) has no model")
+        #expect(ObjectIdentifier(model(of: reference)) == ObjectIdentifier(type), "\\(name) has the wrong model")
     }}
 
 {cases}}}

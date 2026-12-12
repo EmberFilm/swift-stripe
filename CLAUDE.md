@@ -15,7 +15,7 @@ language mode 6, macOS 26+ / Linux.
 ```bash
 swift build                          # build the library
 swift build --build-tests            # build library + tests (fastest full check)
-swift test                           # run everything (260 tests, 16 suites)
+swift test                           # run everything (259 tests, 16 suites)
 swift test --filter "Stripe webhook signatures"   # one suite, by its @Suite name
 swift format lint --strict --recursive Sources Tests   # what the soundness job runs
 swift format format --in-place --recursive Sources Tests
@@ -169,6 +169,9 @@ swift-testing (`@Suite` / `@Test` / `#expect` / `#require`), not XCTest.
 requests and replays scripted responses; `IntegrationTests.withServer` wires a
 client to it. Use it when the assertion is about bytes on the wire. For pure
 logic, call `StripeAPI.makeRequest` / `StripeAPI.decode` directly.
+
+The suite runs on Linux in CI, where a test file importing `FoundationEssentials` has no `Bundle`
+or `JSONSerialization`; `FixtureDecodingTests` is the one that imports `Foundation`.
 
 Retry tests really sleep through the backoff — keep `maxRetries: 0` in tests
 that aren't about retrying.
@@ -388,6 +391,9 @@ not done until it is decoded in `Tests/StripeTests/AddedFieldDecodingTests.swift
 blind spot noted in the script.
 
 ## Documentation
+
+A doc comment can link (` ``Symbol`` `) only to its own module; name a symbol of another, `StripeCore`
+included, in single back-ticks. The soundness job fails on a link DocC cannot resolve.
 
 CONTRIBUTING.md is for someone sending a change: bug-report shape, the checks to run before
 a pull request, the generated-sources rule and the label-driven release process. README.md is
