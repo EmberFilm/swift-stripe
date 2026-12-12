@@ -25,7 +25,7 @@ import Foundation
 /// The three union shapes the generator expresses.
 ///
 /// A `type`-selected payload (`Details`), a resource union told apart by `object`
-/// (`PaymentSource`), and the event catalogue (`Event.Object`, `Event.Type`).
+/// (`PaymentSource`), and the event catalogue (`Event.Type` and the object it comes with).
 @Suite("Union decoding")
 struct UnionDecodingTests {
     private static func decode<T: Decodable>(_ type: T.Type, _ json: String) throws -> T {
@@ -121,7 +121,7 @@ struct UnionDecodingTests {
         #expect(sources[2] == .unknown(object: "crypto_wallet"))
     }
 
-    @Test("an event carries its object as the matching case, or as unknown")
+    @Test("an event carries its object as the matching model, or as unknown")
     func eventObject() throws {
         let event = try Self.decode(
             Stripe.Events.Event.self,
@@ -131,10 +131,7 @@ struct UnionDecodingTests {
             """
         )
         #expect(event.type == .checkoutSessionCompleted)
-        guard case .checkoutSession(let session) = event.data.object else {
-            Issue.record("expected .checkoutSession")
-            return
-        }
+        let session = try #require(event.data.object as? Stripe.Checkout.Session)
         #expect(session.id == "cs_1")
 
         let other = try Self.decode(
@@ -146,6 +143,6 @@ struct UnionDecodingTests {
         )
         #expect(other.type == nil, "a type the enum lacks decodes as nil")
         #expect(other.rawType == "emberfilm.made_up.event")
-        #expect(other.data.object == .unknown(type: "emberfilm.widget"))
+        #expect((other.data.object as? Stripe.Events.Event.UnknownObject)?.type == "emberfilm.widget")
     }
 }

@@ -14,7 +14,6 @@
 
 import NIOHTTP1
 import StripeCore
-import StripeModels
 import StripePaymentMethods
 import StripeProducts
 import StripeTax

@@ -29,87 +29,12 @@ struct FixtureDecodingTests {
         return try Data(contentsOf: url)
     }
 
-    /// Hand-written types the generated ones reference that reject a value the spec allows.
-    ///
-    /// A strict enum on a field the spec types as a free string. Each is a defect in that hand
-    /// type, listed here by path so it is acknowledged rather than silently tolerated; remove an
-    /// entry when the hand type is fixed. Anything not listed fails.
-    private static let knownHandStrictness: [String: Set<String>] = [
-        "treasury.received_credit": ["linked_flows.source_flow_details.payout.failure_code"],
-        "treasury.received_debit": ["linked_flows.source_flow_details.payout.failure_code"],
-    ]
-
-    /// Hand-written enums that are strict on a field the spec types as a free string.
-    ///
-    /// Reached from many resources through the card types. Same status as the paths above:
-    /// acknowledged defects, matched by the enum's name in the decoding error, to be removed as
-    /// each is fixed.
-    private static let knownStrictHandEnums: Set<String> = [
-        "CardBrand", "CardFundingType", "CardValidationCheck", "CardTokenizedMethod",
-    ]
-
     private static func decodes<T: Decodable>(_ schema: String, as type: T.Type) throws {
-        var json = try JSONSerialization.jsonObject(with: fixture(schema)) as! [String: Any]
-        for _ in 0..<20 {
-            let data = try JSONSerialization.data(withJSONObject: json)
-            do {
-                _ = try StripeAPI.decoder.decode(type, from: data)
-                return
-            } catch let error as DecodingError {
-                let (path, reason) = describe(error)
-                let wire = path.joined(separator: ".")
-                let strictEnum = knownStrictHandEnums.contains { reason.contains("Cannot initialize \($0) from") }
-                let known = strictEnum || knownHandStrictness[schema, default: []].contains { wire.hasSuffix($0) }
-                guard known, remove(path: path, from: &json) else {
-                    Issue.record("\(schema): \(wire): \(reason)")
-                    return
-                }
-                // acknowledged: strip the field and keep checking the rest of the object
-            }
+        do {
+            _ = try StripeAPI.decoder.decode(type, from: fixture(schema))
+        } catch let error as DecodingError {
+            Issue.record("\(schema): \(error)")
         }
-        Issue.record("\(schema): too many rejections")
-    }
-
-    private static func describe(_ error: DecodingError) -> ([String], String) {
-        let context: DecodingError.Context
-        switch error {
-        case .typeMismatch(_, let c), .valueNotFound(_, let c), .keyNotFound(_, let c), .dataCorrupted(let c):
-            context = c
-        @unknown default:
-            return ([], "\(error)")
-        }
-        let path = context.codingPath.map { key -> String in
-            if let i = key.intValue { return "[\(i)]" }
-            return key.stringValue.replacingOccurrences(of: "([A-Z])", with: "_$1", options: .regularExpression).lowercased()
-        }
-        return (path, context.debugDescription)
-    }
-
-    private static func remove(path: [String], from json: inout [String: Any]) -> Bool {
-        guard let first = path.first else { return false }
-        if path.count == 1 { return json.removeValue(forKey: first) != nil }
-        let rest = Array(path.dropFirst())
-        if var child = json[first] as? [String: Any] {
-            guard remove(path: rest, from: &child) else { return false }
-            json[first] = child
-            return true
-        }
-        if var list = json[first] as? [Any], let idx = rest.first, idx.hasPrefix("["),
-            let i = Int(idx.dropFirst().dropLast()), i < list.count
-        {
-            if rest.count == 1 {
-                list.remove(at: i)
-                json[first] = list
-                return true
-            }
-            guard var element = list[i] as? [String: Any],
-                remove(path: Array(rest.dropFirst()), from: &element)
-            else { return false }
-            list[i] = element
-            json[first] = list
-            return true
-        }
-        return false
     }
 
     @Test("checkout.session") func checkoutSession() throws { try Self.decodes("checkout.session", as: Stripe.Checkout.Session.self) }
@@ -350,6 +275,8 @@ struct FixtureDecodingTests {
     @Test("customer_cash_balance_transaction") func customerCashBalanceTransaction() throws {
         try Self.decodes("customer_cash_balance_transaction", as: Stripe.Customers.CashBalanceTransaction.self)
     }
+    @Test("application") func application() throws { try Self.decodes("application", as: Stripe.Connect.Application.self) }
+    @Test("discount") func discount() throws { try Self.decodes("discount", as: Stripe.Products.Discount.self) }
     @Test("apps.install") func appsInstall() throws { try Self.decodes("apps.install", as: Stripe.Connect.AppInstall.self) }
     @Test("product_catalog.trial_offer") func productCatalogTrialOffer() throws {
         try Self.decodes("product_catalog.trial_offer", as: Stripe.Products.TrialOffer.self)

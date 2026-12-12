@@ -14,9 +14,8 @@
 
 import StripeCheckout
 import StripeCore
-import StripeIssuing
-import StripeModels
 import StripeProducts
+import StripeTax
 
 #if canImport(FoundationEssentials)
 import FoundationEssentials

@@ -36,7 +36,7 @@ struct PortalSessionsTests {
                     """#
             )
         ]) { stripe, server in
-            let session = try await stripe.portalSessions.create(
+            let session = try await stripe.billingPortalSessions.create(
                 .init(customer: "cus_1", returnUrl: "https://example.com/account")
             )
 
@@ -63,7 +63,7 @@ struct PortalSessionsTests {
                     """#
             )
         ]) { stripe, server in
-            _ = try await stripe.portalSessions.create(
+            _ = try await stripe.billingPortalSessions.create(
                 .init(customer: "cus_1", returnUrl: "https://example.com/account"),
                 idempotencyKey: "portal-cus_1"
             )

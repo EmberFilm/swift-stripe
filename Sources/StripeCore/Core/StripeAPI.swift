@@ -15,7 +15,6 @@
 import AsyncHTTPClient
 import NIOCore
 import NIOHTTP1
-import StripeModels
 
 #if canImport(FoundationEssentials)
 import FoundationEssentials
@@ -320,5 +319,5 @@ public struct StripeAPI: Sendable {
 
 /// Stripe nests failures under a top-level `error` key.
 private struct StripeErrorEnvelope: Decodable {
-    let error: StripeError.Error
+    let error: Stripe.Shared.ApiErrors
 }

@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 """Generates Swift model types from Stripe's OpenAPI spec.
 
-    Scripts/generate-models.py spec3.sdk.json            # emit into Sources/StripeModels/Models
+    Scripts/generate-models.py spec3.sdk.json            # emit into Sources/*/Models
     Scripts/generate-models.py spec3.sdk.json --check    # only report what it cannot map
 
-The generated files are committed; there is no build plugin. Each resource's former hand file
-survives as *.Retained.swift, holding only the nested types the request layer still names that
-the generator spells differently (see Scripts/cutover.py).
+The generated files are committed; there is no build plugin.
 
 Mapping rules, in the order they apply to a property:
 
-  expandable   listed in the parent's x-expandableFields          @Expandable<T, String>
-               array of such                                       @ExpandableCollection<T>
+  expandable   listed in the parent's x-expandableFields          @Expandable<Stripe.Ref.T>
+               array of such                                       @ExpandableCollection<Stripe.Ref.T>
   resource     $ref to a schema with x-resourceId                  RESOURCE_TYPES[name], or an error
+               in a module this one does not depend on             Stripe.Resource<Stripe.Ref.T>
   shared       $ref reached from more than one parent              Stripe.Shared.<Name>
   nested       $ref reached from one parent, or an inline object   nested struct named for the property
   enum         string with an enum of more than one value          nested enum with raw values
-  union        anyOf of several $refs, not expandable              first member, marked for stage 3
+  union        anyOf of several $refs, not expandable              first member, and reported
   map          object with additionalProperties                    [String: T]
   scalar       string / integer / unix-time / number / boolean     String / Int / Date / Double / Bool
   embedded     a full generated resource inside another             @Boxed, to break reference cycles
@@ -33,14 +32,15 @@ from collections import Counter, defaultdict
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 # --------------------------------------------------------------------------------------------
 # Configuration
 # --------------------------------------------------------------------------------------------
 
-# The resources generated, and where they sit under `Stripe`. Mirrors the hand-written
-# nesting so that cutover is a namespace rename and a file move.
+# The resources generated, and where they sit under `Stripe`. A leading "/" puts one outside it,
+# at the top of its module.
 RESOURCES: dict[str, str] = {
     "checkout.session": "Checkout.Session",
     "subscription": "Billing.Subscription",
@@ -52,7 +52,6 @@ RESOURCES: dict[str, str] = {
     "payment_intent": "PaymentIntents.PaymentIntent",
     "charge": "Charges.Charge",
     "invoice_payment": "Billing.Invoice.Payment",
-    # stage 4a: cut over from hand models (batch-cutover.py)
     "application_fee": "Connect.Application.Fee",
     "apps.secret": "Connect.Secret",
     "balance_transaction": "Balance.Transaction",
@@ -68,7 +67,6 @@ RESOURCES: dict[str, str] = {
     "test_helpers.test_clock": "Billing.TestClocks.TestClock",
     "token": "Tokens.Token",
     "topup": "Connect.TopUp",
-    # stage 4a: cut over from hand models (batch-cutover.py)
     "bank_account": "/BankAccount",
     "capability": "Connect.Capability",
     "card": "/Card",
@@ -98,7 +96,6 @@ RESOURCES: dict[str, str] = {
     "terminal.connection_token": "/TerminalConnectionToken",
     "terminal.reader": "Terminal.Readers.Reader",
     "webhook_endpoint": "/Webhook",
-    # stage 4a: cut over from hand models (batch-cutover.py)
     "account_session": "Connect.Account.Session",
     "balance": "Balance",
     "billing.credit_balance_summary": "Billing.Credit.Balance.Summary",
@@ -118,7 +115,6 @@ RESOURCES: dict[str, str] = {
     "tax_rate": "Tax.Rate",
     "terminal.location": "Terminal.Locations.Location",
     "transfer_reversal": "Connect.Transfer.Reversal",
-    # stage 4a: cut over from hand models (batch-cutover.py)
     "account": "Connect.Account",
     "billing.credit_grant": "Billing.Credit.Grant",
     "billing_portal.configuration": "Billing.Customer.Portal.Configuration",
@@ -131,10 +127,8 @@ RESOURCES: dict[str, str] = {
     "setup_intent": "Setup.Intent",
     "shipping_rate": "Products.Shipping.Rate",
     "transfer": "Connect.Transfer",
-    # stage 4a: cut over from hand models (batch-cutover.py)
     "payment_link": "PaymentLink",
     "subscription_schedule": "Billing.Subscription.Schedule",
-    # stage 4a: resources that had no model at all
     "reserve.hold": "Reserve.Hold",
     "reserve.plan": "Reserve.Plan",
     "reserve.release": "Reserve.Release",
@@ -192,6 +186,9 @@ RESOURCES: dict[str, str] = {
     "product_feature": "Products.ProductFeature",
     "source_transaction": "SourceTransaction",
     "customer_cash_balance_transaction": "Customers.CashBalanceTransaction",
+    # not resources to Stripe, but events carry them and other objects expand to them
+    "application": "Connect.Application",
+    "discount": "Products.Discount",
     # new in 2026-09-30.endive
     "apps.install": "Connect.AppInstall",
     "product_catalog.trial_offer": "Products.TrialOffer",
@@ -205,165 +202,17 @@ INLINE_RESOURCES: set[str] = {
     "payment_intent_amount_details_line_item",
 }
 
-# A $ref to any of these resolves to the existing hand-written type. Anything with an
-# x-resourceId that is not here is an error, never a guess.
+# The Swift type each resource or resource union resolves to. A resource's follows from its place in
+# RESOURCES; these are the rest. Anything with an x-resourceId and no type is an error, never a guess.
 RESOURCE_TYPES: dict[str, str] = {
-    # the generated set refers to itself through Stripe
-    "checkout.session": "Stripe.Checkout.Session",
-    "subscription": "Stripe.Billing.Subscription",
-    "subscription_item": "Stripe.Billing.Subscription.Item",
-    "customer": "Stripe.Customers.Customer",
-    "invoice": "Stripe.Billing.Invoice",
-    "price": "Stripe.Products.Price",
-    "product": "Stripe.Products.Product",
     "event": "Stripe.Events.Event",
-    "payment_intent": "Stripe.PaymentIntents.PaymentIntent",
-    "charge": "Stripe.Charges.Charge",
-    "invoice_payment": "Stripe.Billing.Invoice.Payment",
-    "treasury.credit_reversal": "Stripe.Treasury.CreditReversal",
-    "treasury.debit_reversal": "Stripe.Treasury.DebitReversal",
-    "treasury.financial_account": "Stripe.Treasury.FinancialAccount",
-    "treasury.financial_account_features": "Stripe.Treasury.FinancialAccountFeatures",
-    "treasury.inbound_transfer": "Stripe.Treasury.InboundTransfer",
-    "treasury.outbound_payment": "Stripe.Treasury.OutboundPayment",
-    "treasury.outbound_transfer": "Stripe.Treasury.OutboundTransfer",
-    "treasury.received_credit": "Stripe.Treasury.ReceivedCredit",
-    "treasury.received_debit": "Stripe.Treasury.ReceivedDebit",
-    "treasury.transaction_entry": "Stripe.Treasury.TransactionEntry",
-    "billing.alert": "Stripe.Billing.Alert",
-    "billing.feedback_option": "Stripe.Billing.FeedbackOption",
-    "billing.meter": "Stripe.Billing.Meter",
-    "billing.meter_event": "Stripe.Billing.MeterEvent",
-    "billing.meter_event_adjustment": "Stripe.Billing.MeterEventAdjustment",
-    "billing.meter_event_summary": "Stripe.Billing.MeterEventSummary",
-    "invoice_rendering_template": "Stripe.Billing.InvoiceRenderingTemplate",
-    "credit_note_line_item": "Stripe.Billing.CreditNoteLineItem",
-    "tax.association": "Stripe.Tax.Association",
-    "tax.calculation_line_item": "Stripe.Tax.CalculationLineItem",
-    "tax.registration": "Stripe.Tax.Registration",
-    "tax.transaction_line_item": "Stripe.Tax.TransactionLineItem",
-    "issuing.personalization_design": "Stripe.Issuing.PersonalizationDesign",
-    "issuing.physical_bundle": "Stripe.Issuing.PhysicalBundle",
-    "climate.supplier": "Stripe.Climate.Supplier",
-    "entitlements.active_entitlement": "Stripe.Entitlements.ActiveEntitlement",
-    "radar.payment_evaluation": "Stripe.Fraud.PaymentEvaluation",
-    "terminal.onboarding_link": "Stripe.Terminal.OnboardingLink",
-    "financial_connections.account_owner": "FinancialConnections.AccountOwner",
-    "account_link": "Stripe.Connect.AccountLink",
-    "apple_pay_domain": "Stripe.ApplePayDomain",
-    "balance_settings": "Stripe.BalanceSettings",
-    "exchange_rate": "Stripe.ExchangeRate",
-    "payment_attempt_record": "Stripe.PaymentAttemptRecord",
-    "product_feature": "Stripe.Products.ProductFeature",
-    "source_transaction": "Stripe.SourceTransaction",
-    "customer_cash_balance_transaction": "Stripe.Customers.CashBalanceTransaction",
-    "apps.install": "Stripe.Connect.AppInstall",
-    "product_catalog.trial_offer": "Stripe.Products.TrialOffer",
-    "tax.location": "Stripe.Tax.Location",
-    "three_d_secure.authentication": "Stripe.ThreeDSecure.Authentication",
-    "entitlements.feature": "Stripe.Entitlements.Feature",
-    "treasury.transaction": "Stripe.Treasury.Transaction",
-    "application_fee": "Stripe.Connect.Application.Fee",
-    "apps.secret": "Stripe.Connect.Secret",
-    "balance_transaction": "Stripe.Balance.Transaction",
-    "billing.credit_balance_transaction": "Stripe.Billing.Credit.Balance.Transaction",
-    "cash_balance": "Stripe.Customers.CustomerCashBalance",
-    "customer_balance_transaction": "Stripe.Billing.Customer.Balance.Transaction",
-    "dispute": "Stripe.Disputes.Dispute",
-    "invoiceitem": "Stripe.Billing.Invoice.Item",
-    "item": "Stripe.Checkout.Session.LineItem",
-    "person": "Stripe.Connect.Person",
-    "review": "Stripe.Fraud.Reviews.Review",
-    "tax_code": "Stripe.Tax.Code",
-    "test_helpers.test_clock": "Stripe.Billing.TestClocks.TestClock",
-    "token": "Stripe.Tokens.Token",
-    "topup": "Stripe.Connect.TopUp",
-    "bank_account": "BankAccount",
-    "capability": "Stripe.Connect.Capability",
-    "card": "Card",
-    "country_spec": "Stripe.Connect.CountrySpec",
-    "customer_session": "Stripe.Customers.Customer.Session",
-    "ephemeral_key": "Stripe.EphemeralKey",
-    "fee_refund": "Stripe.Connect.Application.Fee.Refund",
-    "file_link": "Stripe.FileLinks.FileLink",
-    "financial_connections.account": "FinancialConnections.Account",
-    "funding_instructions": "FundingInstructions",
-    "identity.verification_report": "VerificationReport",
-    "identity.verification_session": "VerificationSession",
-    "issuing.authorization": "Authorization",
-    "issuing.card": "IssuingCard",
-    "issuing.cardholder": "Cardholder",
-    "issuing.dispute": "IssuingDispute",
-    "issuing.transaction": "Transaction",
-    "payment_method_domain": "Stripe.PaymentMethodDomain",
-    "radar.early_fraud_warning": "Stripe.Fraud.EarlyFraudWarnings.EarlyFraudWarning",
-    "radar.value_list_item": "Stripe.Fraud.ValueListItems.ValueListItem",
-    "reporting.report_run": "ReportRun",
-    "reporting.report_type": "ReportType",
-    "scheduled_query_run": "ScheduledQueryRun",
-    "setup_attempt": "Stripe.Setup.Attempt",
-    "source": "Source",
-    "terminal.configuration": "TerminalConfiguration",
-    "terminal.connection_token": "TerminalConnectionToken",
-    "terminal.reader": "Stripe.Terminal.Readers.Reader",
-    "webhook_endpoint": "Webhook",
-    "climate.order": "Stripe.Climate.Order",
-    "climate.product": "Stripe.Climate.Product",
-    "tax.settings": "Stripe.Tax.Settings",
-    "tax.transaction": "Stripe.Tax.Transaction",
-    "financial_connections.session": "FinancialConnections.Session",
-    "financial_connections.transaction": "FinancialConnections.Transaction",
-    "account_session": "Stripe.Connect.Account.Session",
-    "balance": "Stripe.Balance",
-    "billing.credit_balance_summary": "Stripe.Billing.Credit.Balance.Summary",
-    "billing_portal.session": "Stripe.Billing.Customer.Portal.Session",
-    "confirmation_token": "ConfirmationToken",
-    "credit_note": "Stripe.Billing.Credit.Note",
-    "file": "Stripe.Files.File",
-    "line_item": "Stripe.Billing.Invoice.LineItem",
-    "login_link": "Stripe.Connect.Account.LoginLink",
-    "mandate": "Stripe.Mandates.Mandate",
-    "payment_method_configuration": "Stripe.PaymentMethodConfigurations.Configuration",
-    "quote": "Stripe.Billing.Quote",
-    "radar.value_list": "Stripe.Fraud.ValueLists.ValueList",
-    "refund": "Stripe.Refunds.Refund",
-    "tax.calculation": "Stripe.Tax.Calculation",
-    "tax_id": "Stripe.Tax.ID",
-    "tax_rate": "Stripe.Tax.Rate",
-    "terminal.location": "Stripe.Terminal.Locations.Location",
-    "transfer_reversal": "Stripe.Connect.Transfer.Reversal",
-    "account": "Stripe.Connect.Account",
-    "billing.credit_grant": "Stripe.Billing.Credit.Grant",
-    "billing_portal.configuration": "Stripe.Billing.Customer.Portal.Configuration",
-    "coupon": "Stripe.Products.Coupon",
-    "forwarding.request": "Stripe.Forwarding.Request",
-    "payment_method": "Stripe.PaymentMethods.PaymentMethod",
-    "payout": "Stripe.Payouts.Payout",
-    "plan": "Stripe.Billing.Plan",
-    "promotion_code": "Promotion.Code",
-    "setup_intent": "Stripe.Setup.Intent",
-    "shipping_rate": "Stripe.Products.Shipping.Rate",
-    "transfer": "Stripe.Connect.Transfer",
-    "payment_link": "Stripe.PaymentLink",
-    "subscription_schedule": "Stripe.Billing.Subscription.Schedule",
-    # everything else is the hand-written Stripe type
-    "billing_portal.configuration": "Stripe.Billing.Customer.Portal.Configuration",
-    "tax_id": "Stripe.Tax.ID",
-    "issuing.authorization": "Authorization",
-    "application": "Stripe.Connect.Application",
-    # Not the top-level `CashBalance`: inside Customer that name resolves to the empty request
-    # namespace `Stripe.Customers.CashBalance`. This is the type the hand Customer used.
-    "discount": "Stripe.Products.Discount",
     "deleted_discount": "Stripe.Products.Discount",
-    "issuing.token": "Stripe.Issuing.Token",
-    "payment_record": "Stripe.PaymentRecord",
     "payment_source": "Stripe.PaymentSource",
     "external_account": "Stripe.ExternalAccount",
     "balance_transaction_source": "Stripe.BalanceTransactionSource",
     "deleted_external_account": "Stripe.DeletedExternalAccount",
 }
 
-# Resources with no Swift type at all. A reference to one is kept as its id, never expanded.
 # Schemas that are `anyOf` several resources, told apart by `object`: generated as enums.
 UNION_RESOURCES: dict[str, str] = {
     "payment_source": "PaymentSource",
@@ -372,18 +221,153 @@ UNION_RESOURCES: dict[str, str] = {
     "deleted_external_account": "DeletedExternalAccount",
 }
 
-ID_ONLY_RESOURCES: set[str] = {
-    # no hand type, and a top-level placement the generator does not do yet
-}
+for _name, _path in RESOURCES.items():
+    RESOURCE_TYPES[_name] = _path.lstrip("/") if _path.startswith("/") else f"Stripe.{_path}"
 
 # Types the generator emits; a resource embedded by value in another is boxed to break cycles.
 GENERATED_TYPES: set[str] = {RESOURCE_TYPES[n] for n in list(RESOURCES) + list(UNION_RESOURCES) if n in RESOURCE_TYPES}
+
+# Enumerations a response must never be rejected for. Stripe adds error codes outside its API
+# versions, and an error that failed to decode would lose its message along with its code.
+OPEN_ENUMS: dict[str, set[str]] = {
+    "api_errors": {"Code", "Type"},
+}
 
 # Non-resource schemas that already have a hand-written shared type worth reusing.
 SHARED_TYPES: dict[str, str] = {
     "address": "Address",
     "shipping": "ShippingLabel",
 }
+
+# --------------------------------------------------------------------------------------------
+# Modules
+# --------------------------------------------------------------------------------------------
+
+# Where a resource lives: its model, requests and client are one module, so an application
+# compiles only the parts of the API it uses. A namespace (`Billing.Invoice`) belongs to one
+# module; a resource with no namespace is placed by its schema's dotted prefix, or by name.
+CORE_MODULE = "StripeCore"
+MODULE_BY_NAMESPACE: dict[str, str] = {
+    "Balance": "StripePayments",
+    "Billing": "StripeBilling",
+    "Charges": "StripePayments",
+    "Checkout": "StripeCheckout",
+    "Climate": "StripeClimate",
+    "Connect": "StripeConnect",
+    "Customers": "StripeCustomers",
+    "Disputes": "StripePayments",
+    "Entitlements": "StripeEntitlements",
+    "Events": "StripeWebhooks",
+    "FileLinks": "StripeFiles",
+    "Files": "StripeFiles",
+    "FinancialConnections": "StripeFinancialConnections",
+    "Forwarding": "StripeForwarding",
+    "Fraud": "StripeRadar",
+    "Issuing": "StripeIssuing",
+    "Mandates": "StripePaymentMethods",
+    "PaymentIntents": "StripePayments",
+    "PaymentMethodConfigurations": "StripePaymentMethods",
+    "PaymentMethods": "StripePaymentMethods",
+    "Payouts": "StripePayments",
+    "Products": "StripeProducts",
+    "Promotion": "StripeProducts",
+    "Refunds": "StripePayments",
+    "Reserve": "StripePayments",
+    "Setup": "StripePayments",
+    "Tax": "StripeTax",
+    "Terminal": "StripeTerminal",
+    "ThreeDSecure": "StripePayments",
+    "Tokens": "StripePaymentMethods",
+    "Treasury": "StripeTreasury",
+}
+MODULE_BY_PREFIX: dict[str, str] = {
+    "identity": "StripeIdentity",
+    "issuing": "StripeIssuing",
+    "reporting": "StripeReporting",
+    "terminal": "StripeTerminal",
+}
+MODULE_BY_RESOURCE: dict[str, str] = {
+    "apple_pay_domain": "StripePaymentMethods",
+    "balance": "StripePayments",
+    "balance_settings": "StripePayments",
+    "balance_transaction_source": "StripePayments",
+    "bank_account": "StripePaymentMethods",
+    "card": "StripePaymentMethods",
+    "confirmation_token": "StripePayments",
+    "deleted_external_account": "StripePaymentMethods",
+    "ephemeral_key": "StripeCustomers",
+    "event": "StripeWebhooks",
+    "exchange_rate": "StripePayments",
+    "external_account": "StripePaymentMethods",
+    "funding_instructions": "StripeCustomers",
+    "payment_attempt_record": "StripePayments",
+    "payment_link": "StripeCheckout",
+    "payment_method_domain": "StripePaymentMethods",
+    "payment_record": "StripePayments",
+    "payment_source": "StripePaymentMethods",
+    "scheduled_query_run": "StripeReporting",
+    "source": "StripePaymentMethods",
+    "source_mandate_notification": "StripePaymentMethods",
+    "source_transaction": "StripePaymentMethods",
+    "tax_deducted_at_source": "StripePayments",
+    "webhook_endpoint": "StripeWebhooks",
+}
+
+
+def module_for(resource: str) -> str:
+    """The module a resource belongs to."""
+    if resource in MODULE_BY_RESOURCE:
+        return MODULE_BY_RESOURCE[resource]
+    path = RESOURCES.get(resource, "").lstrip("/")
+    if "." in path:
+        return MODULE_BY_NAMESPACE[path.split(".")[0]]
+    prefix = resource.split(".")[0] if "." in resource else ""
+    if prefix not in MODULE_BY_PREFIX:
+        raise SystemExit(f"{resource}: no module; add it to MODULE_BY_RESOURCE or MODULE_BY_NAMESPACE")
+    return MODULE_BY_PREFIX[prefix]
+
+
+_dependencies: dict[str, list[str]] = {}
+
+
+def module_dependencies() -> dict[str, list[str]]:
+    """target -> the package's own targets it depends on, from Package.swift. The manifest is the
+    one place dependencies are stated: it decides what a generated file imports, and which
+    resources it can name outright rather than through `Stripe.Resource`."""
+    if not _dependencies:
+        dumped = subprocess.run(["swift", "package", "dump-package"], cwd=REPO, check=True, capture_output=True, text=True)
+        package = json.loads(dumped.stdout)
+        targets = {t["name"] for t in package["targets"]}
+        for t in package["targets"]:
+            _dependencies[t["name"]] = sorted(d["byName"][0] for d in t["dependencies"] if "byName" in d and d["byName"][0] in targets)
+    return _dependencies
+
+
+def visible_modules(module: str) -> set[str]:
+    """The module and everything it depends on, directly or not."""
+    dependencies = module_dependencies()
+    if module not in dependencies:
+        raise SystemExit(f"{module} is not a target in Package.swift; add it, and its dependencies, there")
+    seen: set[str] = set()
+    pending = [module]
+    while pending:
+        m = pending.pop()
+        if m not in seen:
+            seen.add(m)
+            pending += dependencies[m]
+    return seen
+
+
+def module_imports(module: str, *extra: str) -> str:
+    """The import block of a generated file in `module`."""
+    visible_modules(module)     # reports a module the manifest does not declare
+    return "".join(f"import {n}\n" for n in sorted({*extra, *module_dependencies()[module]}))
+
+
+def placeholder(resource: str) -> str:
+    """The placeholder in `Stripe.Ref` that stands for a resource's type."""
+    return pascal(resource.replace(".", "_"))
+
 
 SWIFT_KEYWORDS = {
     "type", "self", "default", "operator", "protocol", "class", "struct", "enum", "func", "var",
@@ -462,6 +446,8 @@ class Generator:
         # schema name -> set of parents that reach it, for shared-type detection
         self.ref_parents: dict[str, set[str]] = defaultdict(set)
         self.ref_prop_names: dict[str, Counter] = defaultdict(Counter)
+        # the module being emitted: what it depends on decides which resources it can name
+        self.module = CORE_MODULE
 
     def ref_name(self, node: dict) -> str | None:
         if "$ref" in node:
@@ -469,7 +455,7 @@ class Generator:
         return None
 
     def is_resource(self, name: str) -> bool:
-        return "x-resourceId" in self.schemas.get(name, {}) and name not in INLINE_RESOURCES
+        return ("x-resourceId" in self.schemas.get(name, {}) or name in RESOURCES) and name not in INLINE_RESOURCES
 
     # ---- pass 1: discover which nested schemas are shared -------------------------------
 
@@ -540,21 +526,18 @@ class Generator:
             items = node.get("items", {})
             item_refs = [r for r in self.refs_in(items) if r]
             if expandable and item_refs:
-                t = self.type_for_ref(item_refs[0], prop, owner)
                 return Field(name, prop, "[String]", description,
-                             wrapper=f"@ExpandableCollection<{t}>", collection_wrapper=True)
+                             wrapper=f"@ExpandableCollection<{self.reference_for(item_refs[0], prop, owner)}>",
+                             collection_wrapper=True)
             elem = self.element_type(items, prop, owner)
             return Field(name, prop, f"[{elem}]", description)
 
         # expandable single
         if expandable:
             refs = [r for r in self.refs_in(node) if r]
-            if refs and refs[0] in ID_ONLY_RESOURCES:
-                return Field(name, prop, "String", description)
             if refs:
-                t = self.type_for_ref(refs[0], prop, owner)
                 return Field(name, prop, "String", description,
-                             wrapper=f"@Expandable<{t}, String>", id_wrapper=True)
+                             wrapper=f"@Expandable<{self.reference_for(refs[0], prop, owner)}>", id_wrapper=True)
 
         swift_type = self.element_type(node, prop, owner)
         # A full resource embedded by value in another resource: box it, since these are the
@@ -577,9 +560,9 @@ class Generator:
         if members:
             if len(members) > 1:
                 refs = {self.ref_name(m) for m in members}
-                for union, name in UNION_RESOURCES.items():
+                for union in UNION_RESOURCES:
                     if refs <= self.union_alternatives(union):
-                        return f"Stripe.{name}"
+                        return self.type_for_ref(union, prop, owner)
                 self.unions.append(f"{owner.path}.{prop}: {sorted(refs)}")
             return self.type_for_ref(self.ref_name(members[0]), prop, owner)
 
@@ -621,15 +604,11 @@ class Generator:
         return hand_type
 
     def type_for_ref(self, ref: str, prop: str, owner: "Struct") -> str:
-        if ref in ID_ONLY_RESOURCES:
-            return "String"
-        if ref in UNION_RESOURCES:
-            return f"Stripe.{UNION_RESOURCES[ref]}"
-        if self.is_resource(ref):
+        if ref in UNION_RESOURCES or self.is_resource(ref):
             if ref not in RESOURCE_TYPES:
                 self.unmapped.add(ref)
                 return "String"
-            return self.qualified(RESOURCE_TYPES[ref])
+            return self.resource_type(ref)
         if ref in SHARED_TYPES:
             return self.qualified(SHARED_TYPES[ref])
         if self.is_shared(ref):
@@ -640,11 +619,44 @@ class Generator:
         owner.nested.append(nested)
         return pascal(prop)
 
+    def resource_type(self, ref: str) -> str:
+        """A resource's type as the module being emitted can name it: the model itself when the
+        module sees the one that declares it, otherwise `Stripe.Resource` over its placeholder."""
+        if module_for(live_resource(ref)) in visible_modules(self.module):
+            return self.qualified(RESOURCE_TYPES[ref])
+        return f"Stripe.Resource<Stripe.Ref.{placeholder(live_resource(ref))}>"
+
+    def reference_for(self, ref: str, prop: str, owner: "Struct") -> str:
+        """What stands for an expandable field's object. Always the placeholder for a resource, so
+        the property reads the same wherever the resource is modelled; an object that is not a
+        resource is its own reference."""
+        if ref in UNION_RESOURCES or self.is_resource(ref):
+            if ref not in RESOURCE_TYPES:
+                self.unmapped.add(ref)
+            return f"Stripe.Ref.{placeholder(live_resource(ref))}"
+        t = self.type_for_ref(ref, prop, owner)
+        if self.is_shared(ref):
+            self.shared_references.add(ref)
+        else:
+            owner.nested[-1].is_reference = True
+        return t
+
+    def shared_home(self, ref: str) -> str:
+        """The module that declares a shared type: the one deepest in the package that every
+        module using the type can see, so only what nothing else could hold lands in the core."""
+        users = {module_for(parent) for parent in self.ref_parents[ref]}
+        common = set.intersection(*(visible_modules(m) for m in users))
+        return max(common, key=lambda m: (len(visible_modules(m)), m))
+
     def emit_shared(self, ref: str, name: str) -> None:
         if ref in self.shared_done:
             return
         self.shared_done[ref] = None   # reserve first: shared types can reference each other
-        self.shared_done[ref] = self.build_struct(name, self.schemas[ref], f"Stripe.Shared.{name}")
+        outer, self.module = self.module, self.shared_home(ref)
+        self.shared_done[ref] = built = self.build_struct(name, self.schemas[ref], f"Stripe.Shared.{name}")
+        for enum in built.enums:
+            enum.open = enum.name in OPEN_ENUMS.get(ref, set())
+        self.module = outer
 
     def build_struct(self, name: str, schema: dict, path: str, root: bool = False) -> "Struct":
         s = Struct(name, path, doc(schema.get("description")))
@@ -693,21 +705,20 @@ class Generator:
         s.union = Union("Details" if "Details" not in taken else "Kind", cases, keywords, enum is None)
 
     def render_union_resource(self, union: str, name: str) -> str:
+        self.module = module_for(union)
         alts = []
         for alt in sorted(self.union_alternatives(union)):
             deleted = alt.startswith("deleted_")
             base = alt[len("deleted_"):] if deleted else alt
             if base in RESOURCE_TYPES:
-                t = self.qualified(RESOURCE_TYPES[base])
-            elif base in RESOURCES:
-                t = RESOURCES[base].lstrip("/") if RESOURCES[base].startswith("/") else f"Stripe.{RESOURCES[base]}"
+                t = self.resource_type(base)
             else:
                 self.unions.append(f"{union}: alternative {alt} has no Swift type; decodes as .unknown")
                 continue
             wire = self.schemas[alt]["properties"]["object"]["enum"][0]
             alts.append((camel(base), wire, f"DeletedObject<{t}>" if deleted else t))
         d = doc(self.schemas[union].get("description"))
-        out = HEADER.format(version=self.version, schema=union) + f"extension {self.ns} {{\n"
+        out = self.header() + f"extension {self.ns} {{\n"
         if d:
             out += f"    /// {d}\n"
         out += f"    public indirect enum {name}: Codable, Hashable, Sendable {{\n"
@@ -728,62 +739,55 @@ class Generator:
             out += f"            case .{ident(case)}(let value): try value.encode(to: encoder)\n"
         out += "            case .unknown(let object):\n                var container = encoder.container(keyedBy: CodingKeys.self)\n"
         out += "                try container.encode(object, forKey: .object)\n            }\n        }\n    }\n}\n"
-        return out
+        return out + self.render_reference(union, f"Stripe.{name}")
 
-    def render_event_object(self) -> str:
-        """`Event.Object`: one case per resource any event carries, told apart by `object`."""
-        targets: dict[str, str] = {}   # resource -> object wire value
-        for name, schema in self.schemas.items():
-            if "x-stripeEvent" not in schema:
-                continue
-            node = schema["properties"].get("object", {})
-            refs = [self.ref_name(node)] if "$ref" in node else [self.ref_name(a) for a in node.get("anyOf", []) if "$ref" in a]
-            for ref in refs:
-                wire = self.schemas[ref].get("properties", {}).get("object", {}).get("enum", [None])[0]
-                if wire:
-                    targets[ref] = wire
-        cases = []
-        for ref, wire in sorted(targets.items(), key=lambda kv: kv[1]):
-            if ref in RESOURCE_TYPES:
-                t = self.qualified(RESOURCE_TYPES[ref])
-            elif ref in RESOURCES:
-                t = RESOURCES[ref].lstrip("/") if RESOURCES[ref].startswith("/") else f"Stripe.{RESOURCES[ref]}"
-            else:
-                self.unions.append(f"event: {ref} has no Swift type; decodes as .unknown")
-                continue
-            cases.append((ident(camel(ref)), wire, t))
-        out = HEADER.format(version=self.version, schema="event (data.object across every event type)")
-        out += f"extension {self.ns}.Events.Event {{\n"
-        out += "    /// The object an event carries, told apart by its `object` value.\n"
-        out += "    ///\n    /// `indirect` keeps the payload off the stack: the largest resources are kilobytes wide, and\n"
-        out += "    /// musl gives a thread 128 KiB. The decoder is split into small groups for the same reason.\n"
-        out += "    public indirect enum Object: Codable, Hashable, Sendable {\n        case unknown(type: String)\n"
-        for case, _, t in cases:
-            out += f"        case {case}({t})\n"
-        out += "\n        private enum CodingKeys: String, CodingKey {\n            case object\n        }\n\n"
-        groups = [cases[i:i + 8] for i in range(0, len(cases), 8)]
-        out += "        public init(from decoder: any Decoder) throws {\n"
-        out += "            let object = try decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .object)\n"
-        for i in range(len(groups)):
-            out += f"            if let value = try Self.decodeGroup{i}(object, decoder) {{ self = value; return }}\n"
-        out += "            self = .unknown(type: object)\n        }\n"
-        for i, group in enumerate(groups):
-            out += f"\n        @inline(never)\n        private static func decodeGroup{i}("
-            out += "_ object: String, _ decoder: any Decoder) throws -> Object? {\n"
-            out += "            switch object {\n"
-            for case, wire, t in group:
-                out += f'            case "{wire}": return .{case}(try {t}(from: decoder))\n'
-            out += "            default: return nil\n            }\n        }\n"
-        out += "\n        public func encode(to encoder: any Encoder) throws {\n            switch self {\n"
-        for case, _, _ in cases:
-            out += f"            case .{case}(let value): try value.encode(to: encoder)\n"
-        out += "            case .unknown(let type):\n                var container = encoder.container(keyedBy: CodingKeys.self)\n"
-        out += "                try container.encode(type, forKey: .object)\n            }\n        }\n    }\n}\n"
+    def header(self) -> str:
+        return HEADER.format(imports=import_block(module_imports(self.module)))
+
+    def render_reference(self, resource: str, swift_type: str) -> str:
+        """Conforms a resource's placeholder to the type it stands for. Kept in the model's own
+        file, so that a program linking the model links the conformance with it."""
+        if "." not in swift_type:       # a module-level type can share its placeholder's name
+            swift_type = f"{self.module}.{swift_type}"
+        return f"\nextension Stripe.Ref.{placeholder(resource)}: Stripe.ResourceReference {{\n" \
+               f"    public typealias Model = {swift_type}\n}}\n"
+
+    def event_objects(self) -> set[str]:
+        """Every schema some event carries as its object."""
+        found: set[str] = set()
+        for schema in self.schemas.values():
+            if "x-stripeEvent" in schema:
+                found.update(self.refs_in(schema["properties"].get("object", {})))
+        return found
+
+    def render_references(self) -> str:
+        """`Stripe.Ref`: a placeholder per resource, and the one each `object` value names."""
+        self.module = CORE_MODULE
+        self.unmapped |= self.event_objects() - RESOURCES.keys() - UNION_RESOURCES.keys()
+        out = self.header() + f"extension {self.ns} {{\n"
+        out += "    /// A placeholder for each resource Stripe documents.\n    ///\n"
+        out += "    /// The module that models a resource conforms its placeholder to\n"
+        out += "    /// ``Stripe/ResourceReference``; see ``Stripe/Resource``.\n    public enum Ref {\n"
+        for name in sorted(map(placeholder, [*RESOURCES, *UNION_RESOURCES])):
+            out += f"        public enum {ident(name)} {{}}\n"
+        out += "    }\n}\n\nextension Stripe.Ref {\n"
+        out += "    /// The placeholder for the resource whose `object` is `name`.\n"
+        out += "    package static func named(_ name: String) -> Any.Type? {\n        switch name {\n"
+        wires: dict[str, str] = {}
+        for resource in RESOURCES:
+            wire = self.schemas[resource].get("properties", {}).get("object", {}).get("enum", [None])[0]
+            if wire:
+                assert wire not in wires, f"{resource} and {wires[wire]} are both `{wire}`"
+                wires[wire] = resource
+        for wire, resource in sorted(wires.items()):
+            out += f'        case "{wire}": {ident(placeholder(resource))}.self\n'
+        out += "        default: nil\n        }\n    }\n}\n"
         return out
 
     def render_event_type(self) -> str:
         names = sorted(n for n, sc in self.schemas.items() if "x-stripeEvent" in sc)
-        out = HEADER.format(version=self.version, schema="event (every event type)")
+        self.module = module_for("event")
+        out = self.header()
         out += f"extension {self.ns}.Events.Event {{\n"
         out += "    /// Every event type Stripe documents.\n    ///\n"
         out += "    /// An event of a newer type decodes with `type == nil` and its `rawType` set.\n"
@@ -797,6 +801,7 @@ class Generator:
         self.shared_done: dict[str, "Struct | None"] = {}
         self.shared_refs_by_name: dict[str, str] = {}
         self.shared_names_by_ref: dict[str, str] = {}
+        self.shared_references: set[str] = set()
         # The survey always covers every resource, whatever --only emits: which schemas count as
         # shared, and what they are named, must not depend on which subset is being written.
         for name in RESOURCES:
@@ -806,30 +811,30 @@ class Generator:
             # build every shared type up front so the Shared file is complete and stable.
             for ref, parents in list(self.ref_parents.items()):
                 if len(parents) > 1:
+                    self.module = self.shared_home(ref)
                     self.type_for_ref(ref, next(iter(self.ref_prop_names[ref])), Struct("_", "_", None))
         files: dict[str, str] = {}
-        self.emitted: set[str] = set()
         places = layout()
         for name, swift_path in RESOURCES.items():
             if self.only and name not in self.only:
                 continue
             path = swift_path.lstrip("/")
+            self.module = module_for(name)
             root = self.build_struct(path.split(".")[-1], self.schemas[name],
                                      path if swift_path.startswith("/") else f"{self.ns}.{path}", root=True)
-            files[model_file(*places[name])] = self.render_resource(name, swift_path, root)
-            self.emitted.add(model_file(*places[name]))
+            files[place(name, places[name], "Models")] = self.render_resource(name, swift_path, root)
         for union, name in UNION_RESOURCES.items():
             if not self.only or union in self.only:
-                files[model_file(*places[union])] = self.render_union_resource(union, name)
+                files[place(union, places[union], "Models")] = self.render_union_resource(union, name)
+        files[f"{CORE_MODULE}/Models/Ref.swift"] = self.render_references()
         if not self.only:
-            files["Events/Event.Object.swift"] = self.render_event_object()
-            files["Events/Event.Type.swift"] = self.render_event_type()
-            files["APIVersion.swift"] = HEADER.format(version=self.version, schema="(the spec's API version)") + \
+            files[place("event", ("Events", "Event.Type"), "Models")] = self.render_event_type()
+            self.module = CORE_MODULE
+            files[f"{CORE_MODULE}/Models/APIVersion.swift"] = self.header() + \
                 f"extension {self.ns} {{\n    /// The Stripe API version the generated models describe; ``StripeConfiguration`` sends\n" \
                 f"    /// it as `Stripe-Version` unless told otherwise.\n    public static let generatedAPIVersion = \"{self.version}\"\n}}\n"
-        files["Shared.swift"] = self.render_shared()
-        if True:
-            files["Namespaces.swift"] = self.render_missing_namespaces()
+        files.update(self.render_shared())
+        files.update(self.render_namespaces())
         return files
 
     # ---- rendering ------------------------------------------------------------------------
@@ -843,45 +848,63 @@ class Generator:
             self.ns + ("." + ".".join(parts[:-1]) if len(parts) > 1 else "")
         if not container:
             # "/Webhook": a module-level struct, the way the hand sources declared it
-            return HEADER.format(version=self.version, schema=schema_name) + root.render(indent="")
+            return self.header() + root.render(indent="") + self.render_reference(schema_name, swift_path.lstrip("/"))
         body = root.render(indent="    ")
-        return HEADER.format(version=self.version, schema=schema_name) + \
-            f"extension {container} {{\n{body}}}\n"
+        return self.header() + f"extension {container} {{\n{body}}}\n" + \
+            self.render_reference(schema_name, ".".join(parts) if top_level else f"{self.ns}.{'.'.join(parts)}")
 
-    def render_shared(self) -> str:
-        out = HEADER.format(version=self.version, schema="(schemas reached from more than one resource)")
-        out += f"extension {self.ns} {{\n    public enum Shared {{}}\n}}\n\n"
+    def render_shared(self) -> dict[str, str]:
+        """The schemas reached from more than one resource, a file in each module that holds some."""
+        files: dict[str, str] = {}
+        by_module: dict[str, list[tuple[str, "Struct"]]] = defaultdict(list)
         for ref, s in sorted(self.shared_done.items(), key=lambda kv: kv[1].name):
-            out += f"// {ref}\nextension {self.ns}.Shared {{\n{s.render(indent='    ')}}}\n\n"
-        return out
+            s.is_reference = ref in self.shared_references
+            by_module[self.shared_home(ref)].append((ref, s))
+        for self.module, shared in by_module.items():
+            out = self.header()
+            if self.module == CORE_MODULE:
+                out += f"extension {self.ns} {{\n    /// Objects more than one resource embeds.\n    public enum Shared {{}}\n}}\n\n"
+            for ref, s in shared:
+                out += f"// {ref}\nextension {self.ns}.Shared {{\n{s.render(indent='    ')}}}\n\n"
+            files[f"{self.module}/Models/Shared.swift"] = out
+        return files
 
-    def writes(self, path: pathlib.Path) -> bool:
-        """Whether this run emits `path` — a hand-source scan must not read last run's output."""
-        try:
-            rel = str(pathlib.Path(path).resolve().relative_to(REPO / MODELS_OUT))
-        except ValueError:
-            return False
-        return rel in self.emitted
+    def render_namespaces(self) -> dict[str, str]:
+        """The enums resources are nested in (`Stripe.Billing`, `Stripe.Billing.Credit`), in the
+        module that owns them, save those a hand-written file there declares as something more."""
+        files: dict[str, str] = {}
+        resources = {path for path in RESOURCES.values()}
+        wanted: dict[str, set[str]] = defaultdict(set)
+        containers: dict[str, set[str]] = defaultdict(set)      # "/Promotion.Code": outside `Stripe`
+        for name, path in RESOURCES.items():
+            parts = path.split(".")
+            if not path.startswith("/"):
+                wanted[module_for(name)] |= {".".join(parts[:i]) for i in range(1, len(parts))} - resources
+            elif len(parts) > 1:
+                containers[module_for(name)].add(parts[0].lstrip("/"))
+        for self.module in sorted(wanted.keys() | containers.keys()):
+            namespaces = wanted[self.module]
+            hand = "\n".join(p.read_text() for p in (REPO / "Sources" / self.module).rglob("*.swift") if not is_generated(p))
 
-    def render_missing_namespaces(self) -> str:
-        """Declares first-level containers (`Stripe.Treasury`) the hand sources do not."""
-        hand = "\n".join(p.read_text() for p in pathlib.Path("Sources").rglob("*.swift")
-                         if not is_generated(p) and not self.writes(p))
-        wanted = sorted({p.split(".")[0] for p in RESOURCES.values() if "." in p and not p.startswith("/")})
-
-        def exists(e):   # `Stripe.X` in use, or declared directly inside the root enum's extension
-            return re.search(rf"\bStripe\.{e}\b", hand) or re.search(rf"^    public enum {e}\b", hand, re.M)
-        missing = [e for e in wanted if not exists(e)]
-        out = HEADER.format(version=self.version, schema="(namespaces the hand sources do not declare)")
-        out += "extension Stripe {\n" + "".join(f"    public enum {e} {{}}\n" for e in missing) + "}\n"
-        return out
+            def declared(path: str) -> bool:
+                *outer, leaf = path.split(".")
+                extended = re.escape(".".join([self.ns, *outer]))
+                return bool(re.search(rf"^extension {extended} \{{(?:(?!^\}}).)*?^    public (?:enum|struct) {leaf}\b", hand, re.M | re.S))
+            by_container: dict[str, list[str]] = defaultdict(list)
+            for path in sorted(namespaces):
+                if not declared(path):
+                    *outer, leaf = path.split(".")
+                    by_container[".".join([self.ns, *outer])].append(leaf)
+            declarations = [f"public enum {leaf} {{}}\n" for leaf in sorted(containers[self.module])]
+            declarations += [f"extension {container} {{\n" + "".join(f"    public enum {leaf} {{}}\n" for leaf in leaves) + "}\n"
+                             for container, leaves in sorted(by_container.items())]
+            if declarations:
+                files[f"{self.module}/Models/Namespaces.swift"] = self.header() + "\n".join(declarations)
+        return files
 
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = REPO / "Scripts" / "generated-files.txt"
-# Stripe's object graph is cyclic across products, so every model lives in one module. The
-# request and client layers are split by feature; see `module_for` in generate-requests.py.
-MODELS_OUT = "Sources/StripeModels/Models"
 
 
 def manifest() -> set[str]:
@@ -899,21 +922,21 @@ def is_generated(path: pathlib.Path) -> bool:
         return False
 
 
-def owned_by(root: pathlib.Path, entry: str, outside: str | None) -> bool:
-    """Whether a manifest entry lies under `root` and not under `outside`. The request generator
-    writes across `Sources`, every module but the models', which belong to this script."""
-    path = REPO / entry
-    return path.is_relative_to(pathlib.Path(root).resolve()) and not (outside and path.is_relative_to(REPO / outside))
+def owned_by(root: pathlib.Path, entry: str, models: bool) -> bool:
+    """Whether a manifest entry under `root` is this script's (`<module>/Models/…`) or the request
+    generator's (`<module>/Requests/…` and `<module>/Clients/…`)."""
+    path, root = REPO / entry, pathlib.Path(root).resolve()
+    return path.is_relative_to(root) and (path.relative_to(root).parts[1] == "Models") == models
 
 
-def generated_files(root: pathlib.Path, outside: str | None = None) -> list[pathlib.Path]:
-    return [REPO / m for m in sorted(manifest()) if owned_by(root, m, outside) and (REPO / m).exists()]
+def generated_files(root: pathlib.Path, models: bool) -> list[pathlib.Path]:
+    return [REPO / m for m in sorted(manifest()) if owned_by(root, m, models) and (REPO / m).exists()]
 
 
-def record_generated(root: pathlib.Path, names, outside: str | None = None) -> None:
+def record_generated(root: pathlib.Path, names, models: bool) -> None:
     """Replaces the manifest's entries under `root` with `names` (relative to it)."""
     root = pathlib.Path(root).resolve()
-    kept = {m for m in manifest() if not owned_by(root, m, outside)}
+    kept = {m for m in manifest() if not owned_by(root, m, models)}
     kept |= {str((root / n).relative_to(REPO)) for n in names}
     MANIFEST.write_text("\n".join(sorted(kept)) + "\n")
 
@@ -940,8 +963,7 @@ def shortest_unique(dotted: dict[str, str], taken: set[str]) -> dict[str, str]:
 
 def layout(source_root: str = "Sources") -> dict[str, tuple[str, str]]:
     """resource -> (folder, stem) of its generated model file. Requests (`stem+Requests.swift`)
-    and retained hand types (`stem+Retained.swift`) share the stem, so a resource's files sit
-    together. Hand-written files count as taken names, so a generated file lengthens rather
+    share the stem. Hand-written files count as taken names, so a generated file lengthens rather
     than collide with one."""
     dotted = {n: p.lstrip("/") for n, p in RESOURCES.items()}
     dotted.update(UNION_RESOURCES)
@@ -953,6 +975,22 @@ def layout(source_root: str = "Sources") -> dict[str, tuple[str, str]]:
                 taken.add(p.name[:-len(".swift")])
     stems = shortest_unique(dotted, taken)
     return {n: ("/".join(dotted[n].split(".")[:-1]), stems[n]) for n in dotted}
+
+
+def live_resource(name: str) -> str:
+    """`deleted_customer` is a customer as far as types go."""
+    return name[len("deleted_"):] if name.startswith("deleted_") and name not in UNION_RESOURCES else name
+
+
+def place(resource: str, where: tuple[str, str], kind: str, suffix: str = "") -> str:
+    """The path of one of a resource's files, relative to `Sources`: its module, what it is
+    (`Models`, `Requests`), then its namespace, less the part the module already stands for."""
+    folder, stem = where
+    module = module_for(resource)
+    first, *rest = folder.split("/")
+    if f"Stripe{first}" == module:
+        folder = "/".join(rest)
+    return f"{module}/{kind}/{model_file(folder, stem, suffix)}"
 
 
 def swift_format(paths: list[pathlib.Path]) -> None:
@@ -1005,7 +1043,7 @@ LICENSE_HEADER = """//===-------------------------------------------------------
 """
 
 HEADER = LICENSE_HEADER + """
-#if canImport(FoundationEssentials)
+{imports}#if canImport(FoundationEssentials)
 import FoundationEssentials
 #else
 import Foundation
@@ -1014,14 +1052,30 @@ import Foundation
 """
 
 
+def import_block(imports: str) -> str:
+    return imports + "\n" if imports else ""
+
+
 class Enum:
     def __init__(self, name: str, values: list[str], description: str | None):
         self.name, self.values, self.description = name, values, description
+        self.open = False       # decodes a value the spec does not list
 
     def render(self, indent: str) -> str:
         out = ""
+        if self.open:
+            # `incorrectPostalCode` in `Code` is Stripe's name for it, not a repetition of the type's
+            out += f"{indent}// swift-format-ignore: DontRepeatTypeInStaticProperties\n"
         if self.description:
             out += f"{indent}/// {self.description}\n"
+        if self.open:
+            out += f"{indent}///\n{indent}/// Stripe adds values over time; one not listed here still decodes, as its ``rawValue``.\n"
+            out += f"{indent}public struct {ident(self.name)}: RawRepresentable, Codable, Hashable, Sendable {{\n"
+            out += f"{indent}    public let rawValue: String\n\n"
+            out += f"{indent}    public init(rawValue: String) {{ self.rawValue = rawValue }}\n\n"
+            for v in self.values:
+                out += f'{indent}    public static let {enum_case(v)} = Self(rawValue: "{v}")\n'
+            return out + f"{indent}}}\n"
         out += f"{indent}public enum {ident(self.name)}: String, Codable, Hashable, Sendable {{\n"
         for v in self.values:
             c = enum_case(v)
@@ -1053,6 +1107,7 @@ class Struct:
         self.has_id = False
         self.id_optional = False
         self.has_object = False
+        self.is_reference = False       # an expandable object that is not a resource
         self.union: Union | None = None
 
     @staticmethod
@@ -1063,11 +1118,14 @@ class Struct:
 
     def render(self, indent: str) -> str:
         i = indent
-        conformances = "Codable, Hashable, Sendable" + (", Identifiable" if self.has_id and not self.id_optional else "")
+        conformances = "Codable, Hashable, Sendable" + (", Identifiable" if self.has_id and not self.id_optional else "") + \
+            (", Stripe.ResourceReference" if self.is_reference else "")
         out = ""
         if self.description:
             out += f"{i}/// {self.description}\n"
         out += f"{i}public struct {ident(self.name)}: {conformances} {{\n"
+        if self.is_reference:
+            out += f"{i}    public typealias Model = Self\n"
         if self.has_id:
             decl = "public var id: ID?" if self.id_optional else "public let id: ID"
             out += f"{i}    public typealias ID = String\n{i}    {decl}\n"
@@ -1215,7 +1273,7 @@ class Struct:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("spec")
-    ap.add_argument("--out", default=MODELS_OUT)
+    ap.add_argument("--out", default="Sources")
     ap.add_argument("--check", action="store_true", help="exit 1 if the files on disk differ from what would be written")
     ap.add_argument("--only", nargs="*", help="emit only these schemas (Shared is always emitted)")
     ap.add_argument("--keep", action="store_true", help="do not delete other generated files under --out")
@@ -1226,7 +1284,7 @@ def main() -> int:
 
     print(f"spec {gen.version}: {len(RESOURCES)} resources, {len(gen.shared_done)} shared types")
     if gen.unions:
-        print(f"\n{len(gen.unions)} union(s) emitted as their first member (stage 3):")
+        print(f"\n{len(gen.unions)} union(s) emitted as their first member:")
         for u in gen.unions:
             print(f"  {u}")
     if gen.unmapped:
@@ -1238,7 +1296,7 @@ def main() -> int:
     if args.check:
         files = formatted(files)
         stale = [n for n, body in files.items() if not (out / n).exists() or (out / n).read_text() != body]
-        extra = [p for p in generated_files(out) if str(p.relative_to(out.resolve())) not in files]
+        extra = [p for p in generated_files(out, models=True) if str(p.relative_to(out.resolve())) not in files]
         for n in stale:
             print(f"out of date: {out / n}")
         for p in extra:
@@ -1246,7 +1304,7 @@ def main() -> int:
         return 1 if stale or extra else 0
 
     if not args.keep:
-        for p in generated_files(out):
+        for p in generated_files(out, models=True):
             if str(p.relative_to(out.resolve())) not in files:
                 p.unlink()
     for name, content in files.items():
@@ -1254,7 +1312,7 @@ def main() -> int:
         (out / name).write_text(content)
     swift_format([out / name for name in files])
     if not args.keep:
-        record_generated(out, files)
+        record_generated(out, files, models=True)
     for d in sorted((d for d in out.rglob("*") if d.is_dir()), reverse=True):
         if not any(d.iterdir()):
             d.rmdir()
