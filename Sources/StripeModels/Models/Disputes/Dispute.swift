@@ -27,7 +27,7 @@ extension Stripe.Disputes {
         public let object: String
         /// Disputed amount.
         public var amount: Int?
-        /// List of zero, one, or two balance transactions that show funds withdrawn and reinstated to your Stripe account as a.
+        /// List of balance transactions that show funds withdrawn and reinstated to your Stripe account as a result of this.
         public var balanceTransactions: [Stripe.Balance.Transaction]?
         /// ID of the charge that's disputed.
         @Expandable<Stripe.Charges.Charge, String> public var charge: String?
@@ -39,6 +39,8 @@ extension Stripe.Disputes {
         public var enhancedEligibilityTypes: [EnhancedEligibilityTypes]?
         public var evidence: Evidence?
         public var evidenceDetails: EvidenceDetails?
+        /// Intended submission method for the dispute.
+        public var intendedSubmissionMethod: IntendedSubmissionMethod?
         /// If true, it's still possible to refund the disputed payment.
         public var isChargeRefundable: Bool?
         /// If the object exists in live mode, the value is `true`.
@@ -66,6 +68,7 @@ extension Stripe.Disputes {
             enhancedEligibilityTypes: [EnhancedEligibilityTypes]? = nil,
             evidence: Evidence? = nil,
             evidenceDetails: EvidenceDetails? = nil,
+            intendedSubmissionMethod: IntendedSubmissionMethod? = nil,
             isChargeRefundable: Bool? = nil,
             livemode: Bool? = nil,
             metadata: [String: String]? = nil,
@@ -85,6 +88,7 @@ extension Stripe.Disputes {
             self.enhancedEligibilityTypes = enhancedEligibilityTypes
             self.evidence = evidence
             self.evidenceDetails = evidenceDetails
+            self.intendedSubmissionMethod = intendedSubmissionMethod
             self.isChargeRefundable = isChargeRefundable
             self.livemode = livemode
             self.metadata = metadata
@@ -101,8 +105,18 @@ extension Stripe.Disputes {
             case visaCompliance = "visa_compliance"
         }
 
+        /// Intended submission method for the dispute.
+        public enum IntendedSubmissionMethod: String, Codable, Hashable, Sendable {
+            case manual
+            case preferManual = "prefer_manual"
+            case preferSmartDisputes = "prefer_smart_disputes"
+            case smartDisputes = "smart_disputes"
+        }
+
         /// The current status of a dispute.
         public enum Status: String, Codable, Hashable, Sendable {
+            case appealNeedsResponse = "appeal_needs_response"
+            case appealUnderReview = "appeal_under_review"
             case lost
             case needsResponse = "needs_response"
             case prevented
@@ -116,6 +130,8 @@ extension Stripe.Disputes {
         public struct Evidence: Codable, Hashable, Sendable {
             /// Any server or activity logs showing proof that the customer accessed or downloaded the purchased digital product.
             public var accessActivityLog: String?
+            /// Appeal evidence submitted during the appeal stage.
+            public var appeal: Appeal?
             /// The billing address provided by the customer.
             public var billingAddress: String?
             /// Your subscription cancellation policy, as shown to the customer.
@@ -172,6 +188,7 @@ extension Stripe.Disputes {
 
             public init(
                 accessActivityLog: String? = nil,
+                appeal: Appeal? = nil,
                 billingAddress: String? = nil,
                 cancellationPolicy: String? = nil,
                 cancellationPolicyDisclosure: String? = nil,
@@ -201,6 +218,7 @@ extension Stripe.Disputes {
                 uncategorizedText: String? = nil
             ) {
                 self.accessActivityLog = accessActivityLog
+                self.appeal = appeal
                 self.billingAddress = billingAddress
                 self._cancellationPolicy = Expandable(id: cancellationPolicy)
                 self.cancellationPolicyDisclosure = cancellationPolicyDisclosure
@@ -228,6 +246,31 @@ extension Stripe.Disputes {
                 self.shippingTrackingNumber = shippingTrackingNumber
                 self._uncategorizedFile = Expandable(id: uncategorizedFile)
                 self.uncategorizedText = uncategorizedText
+            }
+
+            public struct Appeal: Codable, Hashable, Sendable {
+                @Boxed public var card: Card?
+
+                public init(
+                    card: Card? = nil
+                ) {
+                    self._card = Boxed(wrappedValue: card)
+                }
+
+                public struct Card: Codable, Hashable, Sendable {
+                    /// The reason for filing the appeal.
+                    public var reasonForFiling: String?
+                    /// One or more document IDs returned by a file upload with a `purpose` value of `dispute_evidence` to support the appeal.
+                    public var supportingFiles: [String]?
+
+                    public init(
+                        reasonForFiling: String? = nil,
+                        supportingFiles: [String]? = nil
+                    ) {
+                        self.reasonForFiling = reasonForFiling
+                        self.supportingFiles = supportingFiles
+                    }
+                }
             }
 
             public struct EnhancedEvidence: Codable, Hashable, Sendable {
@@ -440,19 +483,30 @@ extension Stripe.Disputes {
             public var pastDue: Bool?
             /// The number of times evidence has been submitted.
             public var submissionCount: Int?
+            /// Whether the dispute was submitted manually, with Smart Disputes, or not submitted.
+            public var submissionMethod: SubmissionMethod?
 
             public init(
                 dueBy: Date? = nil,
                 enhancedEligibility: EnhancedEligibility? = nil,
                 hasEvidence: Bool? = nil,
                 pastDue: Bool? = nil,
-                submissionCount: Int? = nil
+                submissionCount: Int? = nil,
+                submissionMethod: SubmissionMethod? = nil
             ) {
                 self.dueBy = dueBy
                 self.enhancedEligibility = enhancedEligibility
                 self.hasEvidence = hasEvidence
                 self.pastDue = pastDue
                 self.submissionCount = submissionCount
+                self.submissionMethod = submissionMethod
+            }
+
+            /// Whether the dispute was submitted manually, with Smart Disputes, or not submitted.
+            public enum SubmissionMethod: String, Codable, Hashable, Sendable {
+                case manual
+                case notSubmitted = "not_submitted"
+                case smartDisputes = "smart_disputes"
             }
 
             public struct EnhancedEligibility: Codable, Hashable, Sendable {

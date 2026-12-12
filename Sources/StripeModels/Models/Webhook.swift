@@ -24,7 +24,7 @@ public struct Webhook: Codable, Hashable, Sendable, Identifiable {
     public let id: ID
     /// String representing the object's type.
     public let object: String
-    /// The API version events are rendered as for this webhook endpoint.
+    /// The API version that events are rendered as for this webhook endpoint.
     public var apiVersion: String?
     /// The ID of the associated Connect application.
     public var application: String?

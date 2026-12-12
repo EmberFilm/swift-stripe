@@ -16,6 +16,7 @@
   },
   "name": "name_1",
   "product_description": "product_description_1",
+  "specified_commercial_transactions_act_url": "specified_commercial_transactions_act_url_1",
   "support_address": {
    "city": "city_1",
    "country": "country_1",
@@ -44,6 +45,7 @@
   "billie_payments": "active",
   "bizum_payments": "active",
   "blik_payments": "active",
+  "blik_recurring_payments": "active",
   "boleto_payments": "active",
   "card_issuing": "active",
   "card_payments": "active",
@@ -76,6 +78,7 @@
   "pay_by_bank_payments": "active",
   "payco_payments": "active",
   "paynow_payments": "active",
+  "paypay_payments": "active",
   "payto_payments": "active",
   "pix_payments": "active",
   "promptpay_payments": "active",
@@ -85,6 +88,7 @@
   "scalapay_payments": "active",
   "sepa_bank_transfer_payments": "active",
   "sepa_debit_payments": "active",
+  "sequra_payments": "active",
   "sofort_payments": "active",
   "sunbit_payments": "active",
   "swish_payments": "active",
@@ -96,6 +100,7 @@
   "upi_payments": "active",
   "us_bank_account_ach_payments": "active",
   "us_bank_transfer_payments": "active",
+  "wero_payments": "active",
   "zip_payments": "active"
  },
  "charges_enabled": true,
@@ -154,6 +159,14 @@
   },
   "ownership_exemption_reason": "qualified_entity_exceeds_ownership_threshold",
   "phone": "phone_1",
+  "physical_address": {
+   "city": "city_1",
+   "country": "country_1",
+   "line1": "line1_1",
+   "line2": "line2_1",
+   "postal_code": "postal_code_1",
+   "state": "state_1"
+  },
   "principal_place_of_business": {
    "city": "city_1",
    "country": "country_1",
@@ -521,6 +534,23 @@
     ]
    },
    "statement_descriptor": "EMBERFILM"
+  },
+  "paypay_payments": {
+   "additional_files": [
+    "additional_files_1"
+   ],
+   "goods_type": "digital_content",
+   "site": {
+    "accessible": {},
+    "in_development": {
+     "password_provided": true,
+     "username": "username_1"
+    },
+    "restricted": {
+     "payment_flow_file": "payment_flow_file_1"
+    },
+    "type": "accessible"
+   }
   },
   "sepa_debit_payments": {
    "creditor_id": "creditor_id_1"

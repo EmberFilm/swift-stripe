@@ -192,6 +192,11 @@ RESOURCES: dict[str, str] = {
     "product_feature": "Products.ProductFeature",
     "source_transaction": "SourceTransaction",
     "customer_cash_balance_transaction": "Customers.CashBalanceTransaction",
+    # new in 2026-09-30.endive
+    "apps.install": "Connect.AppInstall",
+    "product_catalog.trial_offer": "Products.TrialOffer",
+    "tax.location": "Tax.Location",
+    "three_d_secure.authentication": "ThreeDSecure.Authentication",
 }
 
 # Schemas that carry x-resourceId but are sub-objects of one parent, not standalone
@@ -252,6 +257,10 @@ RESOURCE_TYPES: dict[str, str] = {
     "product_feature": "Stripe.Products.ProductFeature",
     "source_transaction": "Stripe.SourceTransaction",
     "customer_cash_balance_transaction": "Stripe.Customers.CashBalanceTransaction",
+    "apps.install": "Stripe.Connect.AppInstall",
+    "product_catalog.trial_offer": "Stripe.Products.TrialOffer",
+    "tax.location": "Stripe.Tax.Location",
+    "three_d_secure.authentication": "Stripe.ThreeDSecure.Authentication",
     "entitlements.feature": "Stripe.Entitlements.Feature",
     "treasury.transaction": "Stripe.Treasury.Transaction",
     "application_fee": "Stripe.Connect.Application.Fee",

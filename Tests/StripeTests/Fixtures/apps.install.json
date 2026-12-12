@@ -1,0 +1,41 @@
+{
+ "account": "account_1",
+ "app": "app_1",
+ "approval_required": true,
+ "auth_code": "auth_code_1",
+ "channel": "private_live",
+ "content_security_policy_granted": {
+  "connect_src": [
+   "connect_src_1"
+  ],
+  "image_src": [
+   "image_src_1"
+  ]
+ },
+ "content_security_policy_pending": {
+  "connect_src": [
+   "connect_src_1"
+  ],
+  "image_src": [
+   "image_src_1"
+  ]
+ },
+ "created": 1700000000,
+ "created_by": "created_by_1",
+ "endpoints_granted": [
+  "endpoints_granted_1"
+ ],
+ "endpoints_pending": [
+  "endpoints_pending_1"
+ ],
+ "id": "apps.install_1",
+ "livemode": true,
+ "object": "apps.install",
+ "permissions_granted": [
+  "permissions_granted_1"
+ ],
+ "permissions_pending": [
+  "permissions_pending_1"
+ ],
+ "status": "install_failed"
+}

@@ -24,6 +24,7 @@ public struct Card: Codable, Hashable, Sendable, Identifiable {
     public let id: ID
     /// String representing the object's type.
     public let object: String
+    /// The account this card belongs to.
     @Expandable<Stripe.Connect.Account, String> public var account: String?
     /// City/District/Suburb/Town/Village.
     public var addressCity: String?

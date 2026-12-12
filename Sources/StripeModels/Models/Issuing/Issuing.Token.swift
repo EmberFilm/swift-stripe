@@ -161,11 +161,11 @@ extension Stripe.Issuing {
             }
 
             public struct Mastercard: Codable, Hashable, Sendable {
-                /// A unique reference ID from MasterCard to represent the card account number.
+                /// A unique reference ID from Mastercard to represent the card account number.
                 public var cardReferenceId: String?
                 /// The network-unique identifier for the token.
                 public var tokenReferenceId: String?
-                /// The ID of the entity requesting tokenization, specific to MasterCard.
+                /// The ID of the entity requesting tokenization, specific to Mastercard.
                 public var tokenRequestorId: String?
                 /// The name of the entity requesting tokenization, if known.
                 public var tokenRequestorName: String?

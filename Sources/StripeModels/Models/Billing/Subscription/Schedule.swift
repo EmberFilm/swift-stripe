@@ -47,6 +47,8 @@ extension Stripe.Billing.Subscription {
         public var livemode: Bool?
         /// Set of key-value pairs that you can attach to an object.
         public var metadata: [String: String]?
+        /// The pause schedules for this subscription schedule.
+        public var pauseSchedules: [PauseSchedules]?
         /// Configuration for the subscription schedule's phases.
         public var phases: [Phases]?
         /// Time at which the subscription schedule was released.
@@ -75,6 +77,7 @@ extension Stripe.Billing.Subscription {
             endBehavior: EndBehavior? = nil,
             livemode: Bool? = nil,
             metadata: [String: String]? = nil,
+            pauseSchedules: [PauseSchedules]? = nil,
             phases: [Phases]? = nil,
             releasedAt: Date? = nil,
             releasedSubscription: String? = nil,
@@ -96,6 +99,7 @@ extension Stripe.Billing.Subscription {
             self.endBehavior = endBehavior
             self.livemode = livemode
             self.metadata = metadata
+            self.pauseSchedules = pauseSchedules
             self.phases = phases
             self.releasedAt = releasedAt
             self.releasedSubscription = releasedSubscription
@@ -238,6 +242,243 @@ extension Stripe.Billing.Subscription {
                     self.description = description
                     self.footer = footer
                     self.issuer = issuer
+                }
+            }
+        }
+
+        public struct PauseSchedules: Codable, Hashable, Sendable {
+            /// A unique identifier for this pause schedule.
+            public var key: String?
+            public var pause: Pause?
+            /// Details about when and how the subscription resumes.
+            public var resume: Resume?
+
+            public init(
+                key: String? = nil,
+                pause: Pause? = nil,
+                resume: Resume? = nil
+            ) {
+                self.key = key
+                self.pause = pause
+                self.resume = resume
+            }
+
+            public struct Pause: Codable, Hashable, Sendable {
+                /// Time at which the subscription pauses.
+                public var pauseAt: Date?
+                /// Settings controlling billing behavior during the pause.
+                public var settings: Settings?
+                public var status: Status?
+
+                public init(
+                    pauseAt: Date? = nil,
+                    settings: Settings? = nil,
+                    status: Status? = nil
+                ) {
+                    self.pauseAt = pauseAt
+                    self.settings = settings
+                    self.status = status
+                }
+
+                public struct Settings: Codable, Hashable, Sendable {
+                    public var billFor: BillFor?
+                    /// Determines how to handle debits and credits when pausing.
+                    public var invoicingBehavior: InvoicingBehavior?
+                    /// The type of pause settings.
+                    public var `type`: String?
+
+                    public init(
+                        billFor: BillFor? = nil,
+                        invoicingBehavior: InvoicingBehavior? = nil,
+                        `type`: String? = nil
+                    ) {
+                        self.billFor = billFor
+                        self.invoicingBehavior = invoicingBehavior
+                        self.`type` = `type`
+                    }
+
+                    /// Determines how to handle debits and credits when pausing.
+                    public enum InvoicingBehavior: String, Codable, Hashable, Sendable {
+                        case invoice
+                        case pendingInvoiceItem = "pending_invoice_item"
+                    }
+
+                    public struct BillFor: Codable, Hashable, Sendable {
+                        public var outstandingUsageThrough: OutstandingUsageThrough?
+                        public var unusedTimeFrom: UnusedTimeFrom?
+
+                        public init(
+                            outstandingUsageThrough: OutstandingUsageThrough? = nil,
+                            unusedTimeFrom: UnusedTimeFrom? = nil
+                        ) {
+                            self.outstandingUsageThrough = outstandingUsageThrough
+                            self.unusedTimeFrom = unusedTimeFrom
+                        }
+
+                        public struct OutstandingUsageThrough: Codable, Hashable, Sendable {
+                            /// The type of outstanding usage billing behavior.
+                            public var `type`: Type?
+
+                            public init(
+                                `type`: Type? = nil
+                            ) {
+                                self.`type` = `type`
+                            }
+
+                            /// The type of outstanding usage billing behavior.
+                            public enum `Type`: String, Codable, Hashable, Sendable {
+                                case none
+                                case pauseAt = "pause_at"
+                            }
+                        }
+
+                        public struct UnusedTimeFrom: Codable, Hashable, Sendable {
+                            /// The type of unused time credit behavior.
+                            public var `type`: Type?
+
+                            public init(
+                                `type`: Type? = nil
+                            ) {
+                                self.`type` = `type`
+                            }
+
+                            /// The type of unused time credit behavior.
+                            public enum `Type`: String, Codable, Hashable, Sendable {
+                                case itemCurrentPeriodStart = "item_current_period_start"
+                                case none
+                                case pauseAt = "pause_at"
+                            }
+                        }
+                    }
+                }
+
+                public struct Status: Codable, Hashable, Sendable {
+                    public var error: Error?
+                    /// The lifecycle state of the pause operation.
+                    public var `type`: Type?
+
+                    public init(
+                        error: Error? = nil,
+                        `type`: Type? = nil
+                    ) {
+                        self.error = error
+                        self.`type` = `type`
+                    }
+
+                    /// The lifecycle state of the pause operation.
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case error
+                        case scheduled
+                        case succeeded
+                    }
+
+                    public struct Error: Codable, Hashable, Sendable {
+                        /// A machine-readable error code.
+                        public var code: String?
+                        /// A description of the error.
+                        public var message: String?
+
+                        public init(
+                            code: String? = nil,
+                            message: String? = nil
+                        ) {
+                            self.code = code
+                            self.message = message
+                        }
+                    }
+                }
+            }
+
+            public struct Resume: Codable, Hashable, Sendable {
+                /// Time at which the subscription resumes.
+                public var resumeAt: Date?
+                public var settings: Settings?
+                public var status: Status?
+
+                public init(
+                    resumeAt: Date? = nil,
+                    settings: Settings? = nil,
+                    status: Status? = nil
+                ) {
+                    self.resumeAt = resumeAt
+                    self.settings = settings
+                    self.status = status
+                }
+
+                public struct Settings: Codable, Hashable, Sendable {
+                    /// The billing cycle anchor that applies when the subscription is resumed.
+                    public var billingCycleAnchor: BillingCycleAnchor?
+                    /// Controls whether Stripe attempts payment on the resumption invoice and how that affects the subscription's status.
+                    public var paymentBehavior: PaymentBehavior?
+                    /// Determines how to handle prorations resulting from the billing_cycle_anchor change on resume.
+                    public var prorationBehavior: ProrationBehavior?
+
+                    public init(
+                        billingCycleAnchor: BillingCycleAnchor? = nil,
+                        paymentBehavior: PaymentBehavior? = nil,
+                        prorationBehavior: ProrationBehavior? = nil
+                    ) {
+                        self.billingCycleAnchor = billingCycleAnchor
+                        self.paymentBehavior = paymentBehavior
+                        self.prorationBehavior = prorationBehavior
+                    }
+
+                    /// The billing cycle anchor that applies when the subscription is resumed.
+                    public enum BillingCycleAnchor: String, Codable, Hashable, Sendable {
+                        case resumeAt = "resume_at"
+                        case unchanged
+                    }
+
+                    /// Controls whether Stripe attempts payment on the resumption invoice and how that affects the subscription's status.
+                    public enum PaymentBehavior: String, Codable, Hashable, Sendable {
+                        case resumeOnPaymentAttempt = "resume_on_payment_attempt"
+                        case resumeOnPaymentSuccess = "resume_on_payment_success"
+                    }
+
+                    /// Determines how to handle prorations resulting from the billing_cycle_anchor change on resume.
+                    public enum ProrationBehavior: String, Codable, Hashable, Sendable {
+                        case alwaysInvoice = "always_invoice"
+                        case createProrations = "create_prorations"
+                        case none
+                    }
+                }
+
+                public struct Status: Codable, Hashable, Sendable {
+                    public var error: Error?
+                    /// The lifecycle state of the resume operation.
+                    public var `type`: Type?
+
+                    public init(
+                        error: Error? = nil,
+                        `type`: Type? = nil
+                    ) {
+                        self.error = error
+                        self.`type` = `type`
+                    }
+
+                    /// The lifecycle state of the resume operation.
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case error
+                        case pending
+                        case requiresAction = "requires_action"
+                        case scheduled
+                        case succeeded
+                    }
+
+                    public struct Error: Codable, Hashable, Sendable {
+                        /// A machine-readable error code.
+                        public var code: String?
+                        /// A description of the error.
+                        public var message: String?
+
+                        public init(
+                            code: String? = nil,
+                            message: String? = nil
+                        ) {
+                            self.code = code
+                            self.message = message
+                        }
+                    }
                 }
             }
         }

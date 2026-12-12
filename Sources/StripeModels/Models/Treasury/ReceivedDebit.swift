@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Treasury {
-    /// ReceivedDebits represent funds pulled from a FinancialAccount.
+    /// Legacy ReceivedDebits are part of the v1 version of Treasury for platforms and do not support many of the features.
     public struct ReceivedDebit: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID

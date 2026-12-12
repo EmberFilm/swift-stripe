@@ -36,6 +36,18 @@
    "mode": "at_period_end",
    "proration_behavior": "always_invoice"
   },
+  "subscription_pause": {
+   "duration": {
+    "interval_options": [
+     {
+      "interval": "day",
+      "interval_count": 1
+     }
+    ],
+    "type": "indefinite"
+   },
+   "enabled": true
+  },
   "subscription_update": {
    "billing_cycle_anchor": "now",
    "default_allowed_updates": [

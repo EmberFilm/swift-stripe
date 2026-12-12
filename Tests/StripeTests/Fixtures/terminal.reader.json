@@ -58,7 +58,9 @@
     "object": "payment_intent",
     "on_behalf_of": "account_1",
     "payment_details": {
+     "car_rental_data": [],
      "customer_reference": "customer_reference_1",
+     "lodging_data": [],
      "order_reference": "order_reference_1"
     },
     "payment_method": "payment_method_1",
@@ -70,6 +72,7 @@
     "payment_method_types": [
      "payment_method_types_1"
     ],
+    "payment_record": "payment_record_1",
     "presentment_details": {
      "presentment_amount": 1,
      "presentment_currency": "usd"
@@ -260,6 +263,7 @@
      "payer_email": "payer_email_1",
      "payer_id": "payer_id_1"
     },
+    "paypay": {},
     "payto": {
      "bsb_number": "bsb_number_1",
      "last4": "last4_1",
@@ -283,6 +287,7 @@
      "fingerprint": "fingerprint_1",
      "last4": "last4_1"
     },
+    "sequra": {},
     "sofort": {
      "country": "country_1"
     },
@@ -577,6 +582,7 @@
      "payer_email": "payer_email_1",
      "payer_id": "payer_id_1"
     },
+    "paypay": {},
     "payto": {
      "bsb_number": "bsb_number_1",
      "last4": "last4_1",
@@ -600,6 +606,7 @@
      "fingerprint": "fingerprint_1",
      "last4": "last4_1"
     },
+    "sequra": {},
     "sofort": {
      "country": "country_1"
     },

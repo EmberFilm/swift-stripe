@@ -386,6 +386,7 @@ extension Stripe.Terminal.Readers.Reader.List {
             case mobilePhoneReader = "mobile_phone_reader"
             case simulatedStripeS700 = "simulated_stripe_s700"
             case simulatedStripeS710 = "simulated_stripe_s710"
+            case simulatedStripeT600 = "simulated_stripe_t600"
             case simulatedVerifoneM425 = "simulated_verifone_m425"
             case simulatedVerifoneP630 = "simulated_verifone_p630"
             case simulatedVerifoneUx700 = "simulated_verifone_ux700"
@@ -393,12 +394,18 @@ extension Stripe.Terminal.Readers.Reader.List {
             case simulatedWiseposE = "simulated_wisepos_e"
             case stripeM2 = "stripe_m2"
             case stripeS700 = "stripe_s700"
+            case stripeS700Devkit = "stripe_s700_devkit"
             case stripeS710 = "stripe_s710"
+            case stripeS710Devkit = "stripe_s710_devkit"
+            case stripeT600 = "stripe_t600"
+            case stripeT600Devkit = "stripe_t600_devkit"
             case verifoneP400 = "verifone_P400"
             case verifoneM425 = "verifone_m425"
             case verifoneP630 = "verifone_p630"
             case verifoneUx700 = "verifone_ux700"
+            case verifoneUx700Devkit = "verifone_ux700_devkit"
             case verifoneV660p = "verifone_v660p"
+            case verifoneV660pDevkit = "verifone_v660p_devkit"
         }
 
         public enum Status: String, Codable, Hashable, Sendable {

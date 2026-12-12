@@ -49,7 +49,7 @@ extension Stripe.Payouts.Payout.Cancel {
 // POST /v1/payouts
 extension Stripe.Payouts.Payout.Create {
     public struct Request: Codable, Hashable, Sendable {
-        /// A positive integer in cents representing how much to payout.
+        /// A positive integer in cents representing how much to pay out.
         public var amount: Int
         /// Three-letter ISO currency code, in lowercase.
         public var currency: Stripe.Currency

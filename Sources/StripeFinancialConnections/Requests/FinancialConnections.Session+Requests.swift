@@ -113,18 +113,18 @@ extension FinancialConnections.Session.Create {
         public struct Filters: Codable, Hashable, Sendable {
             /// Restricts the Session to subcategories of accounts that can be linked.
             public var accountSubcategories: [AccountSubcategories]?
-            /// List of countries from which to collect accounts.
-            public var countries: [String]?
+            /// Country from which to collect accounts.
+            public var country: String?
             /// Whether the session should require payment method support and successful account number retrieval before completion.
             public var requirePaymentMethodSupport: RequirePaymentMethodSupport?
 
             public init(
                 accountSubcategories: [AccountSubcategories]? = nil,
-                countries: [String]? = nil,
+                country: String? = nil,
                 requirePaymentMethodSupport: RequirePaymentMethodSupport? = nil
             ) {
                 self.accountSubcategories = accountSubcategories
-                self.countries = countries
+                self.country = country
                 self.requirePaymentMethodSupport = requirePaymentMethodSupport
             }
 

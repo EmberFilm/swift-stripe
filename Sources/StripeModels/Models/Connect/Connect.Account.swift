@@ -141,6 +141,8 @@ extension Stripe.Connect {
             public var name: String?
             /// Internal-only description of the product sold or service provided by the business.
             public var productDescription: String?
+            /// A link to the business's publicly available terms related to the Specified Commercial Transaction Act.
+            public var specifiedCommercialTransactionsActUrl: String?
             /// A publicly available mailing address for sending support issues to.
             public var supportAddress: Address?
             /// A publicly available email address for sending support issues to.
@@ -160,6 +162,7 @@ extension Stripe.Connect {
                 monthlyEstimatedRevenue: MonthlyEstimatedRevenue? = nil,
                 name: String? = nil,
                 productDescription: String? = nil,
+                specifiedCommercialTransactionsActUrl: String? = nil,
                 supportAddress: Address? = nil,
                 supportEmail: String? = nil,
                 supportPhone: String? = nil,
@@ -173,6 +176,7 @@ extension Stripe.Connect {
                 self.monthlyEstimatedRevenue = monthlyEstimatedRevenue
                 self.name = name
                 self.productDescription = productDescription
+                self.specifiedCommercialTransactionsActUrl = specifiedCommercialTransactionsActUrl
                 self.supportAddress = supportAddress
                 self.supportEmail = supportEmail
                 self.supportPhone = supportPhone
@@ -250,6 +254,8 @@ extension Stripe.Connect {
             public var bizumPayments: BizumPayments?
             /// The status of the blik payments capability of the account, or whether the account can directly process blik charges.
             public var blikPayments: BlikPayments?
+            /// The status of the BLIK recurring payments capability of the account, or whether the account can accept recurring and.
+            public var blikRecurringPayments: BlikRecurringPayments?
             /// The status of the boleto payments capability of the account, or whether the account can directly process boleto.
             public var boletoPayments: BoletoPayments?
             /// The status of the card issuing capability of the account, or whether you can use Issuing to distribute funds on cards.
@@ -314,6 +320,8 @@ extension Stripe.Connect {
             public var paycoPayments: PaycoPayments?
             /// The status of the paynow payments capability of the account, or whether the account can directly process paynow.
             public var paynowPayments: PaynowPayments?
+            /// The status of the Paypay capability of the account, or whether the account can directly process Paypay payments.
+            public var paypayPayments: PaypayPayments?
             /// The status of the PayTo capability of the account, or whether the account can directly process PayTo charges.
             public var paytoPayments: PaytoPayments?
             /// The status of the pix payments capability of the account, or whether the account can directly process pix charges.
@@ -332,6 +340,8 @@ extension Stripe.Connect {
             public var sepaBankTransferPayments: SepaBankTransferPayments?
             /// The status of the SEPA Direct Debits payments capability of the account, or whether the account can directly process.
             public var sepaDebitPayments: SepaDebitPayments?
+            /// The status of the SeQura capability of the account, or whether the account can directly process SeQura payments.
+            public var sequraPayments: SequraPayments?
             /// The status of the Sofort payments capability of the account, or whether the account can directly process Sofort.
             public var sofortPayments: SofortPayments?
             /// The status of the Sunbit capability of the account, or whether the account can directly process Sunbit payments.
@@ -354,6 +364,8 @@ extension Stripe.Connect {
             public var usBankAccountAchPayments: UsBankAccountAchPayments?
             /// The status of the US customer_balance payments (USD currency) capability of the account, or whether the account can.
             public var usBankTransferPayments: UsBankTransferPayments?
+            /// The status of the Wero capability of the account, or whether the account can directly process Wero payments.
+            public var weroPayments: WeroPayments?
             /// The status of the Zip capability of the account, or whether the account can directly process Zip charges.
             public var zipPayments: ZipPayments?
 
@@ -371,6 +383,7 @@ extension Stripe.Connect {
                 billiePayments: BilliePayments? = nil,
                 bizumPayments: BizumPayments? = nil,
                 blikPayments: BlikPayments? = nil,
+                blikRecurringPayments: BlikRecurringPayments? = nil,
                 boletoPayments: BoletoPayments? = nil,
                 cardIssuing: CardIssuing? = nil,
                 cardPayments: CardPayments? = nil,
@@ -403,6 +416,7 @@ extension Stripe.Connect {
                 payByBankPayments: PayByBankPayments? = nil,
                 paycoPayments: PaycoPayments? = nil,
                 paynowPayments: PaynowPayments? = nil,
+                paypayPayments: PaypayPayments? = nil,
                 paytoPayments: PaytoPayments? = nil,
                 pixPayments: PixPayments? = nil,
                 promptpayPayments: PromptpayPayments? = nil,
@@ -412,6 +426,7 @@ extension Stripe.Connect {
                 scalapayPayments: ScalapayPayments? = nil,
                 sepaBankTransferPayments: SepaBankTransferPayments? = nil,
                 sepaDebitPayments: SepaDebitPayments? = nil,
+                sequraPayments: SequraPayments? = nil,
                 sofortPayments: SofortPayments? = nil,
                 sunbitPayments: SunbitPayments? = nil,
                 swishPayments: SwishPayments? = nil,
@@ -423,6 +438,7 @@ extension Stripe.Connect {
                 upiPayments: UpiPayments? = nil,
                 usBankAccountAchPayments: UsBankAccountAchPayments? = nil,
                 usBankTransferPayments: UsBankTransferPayments? = nil,
+                weroPayments: WeroPayments? = nil,
                 zipPayments: ZipPayments? = nil
             ) {
                 self.acssDebitPayments = acssDebitPayments
@@ -438,6 +454,7 @@ extension Stripe.Connect {
                 self.billiePayments = billiePayments
                 self.bizumPayments = bizumPayments
                 self.blikPayments = blikPayments
+                self.blikRecurringPayments = blikRecurringPayments
                 self.boletoPayments = boletoPayments
                 self.cardIssuing = cardIssuing
                 self.cardPayments = cardPayments
@@ -470,6 +487,7 @@ extension Stripe.Connect {
                 self.payByBankPayments = payByBankPayments
                 self.paycoPayments = paycoPayments
                 self.paynowPayments = paynowPayments
+                self.paypayPayments = paypayPayments
                 self.paytoPayments = paytoPayments
                 self.pixPayments = pixPayments
                 self.promptpayPayments = promptpayPayments
@@ -479,6 +497,7 @@ extension Stripe.Connect {
                 self.scalapayPayments = scalapayPayments
                 self.sepaBankTransferPayments = sepaBankTransferPayments
                 self.sepaDebitPayments = sepaDebitPayments
+                self.sequraPayments = sequraPayments
                 self.sofortPayments = sofortPayments
                 self.sunbitPayments = sunbitPayments
                 self.swishPayments = swishPayments
@@ -490,6 +509,7 @@ extension Stripe.Connect {
                 self.upiPayments = upiPayments
                 self.usBankAccountAchPayments = usBankAccountAchPayments
                 self.usBankTransferPayments = usBankTransferPayments
+                self.weroPayments = weroPayments
                 self.zipPayments = zipPayments
             }
 
@@ -579,6 +599,13 @@ extension Stripe.Connect {
 
             /// The status of the blik payments capability of the account, or whether the account can directly process blik charges.
             public enum BlikPayments: String, Codable, Hashable, Sendable {
+                case active
+                case inactive
+                case pending
+            }
+
+            /// The status of the BLIK recurring payments capability of the account, or whether the account can accept recurring and.
+            public enum BlikRecurringPayments: String, Codable, Hashable, Sendable {
                 case active
                 case inactive
                 case pending
@@ -808,6 +835,13 @@ extension Stripe.Connect {
                 case pending
             }
 
+            /// The status of the Paypay capability of the account, or whether the account can directly process Paypay payments.
+            public enum PaypayPayments: String, Codable, Hashable, Sendable {
+                case active
+                case inactive
+                case pending
+            }
+
             /// The status of the PayTo capability of the account, or whether the account can directly process PayTo charges.
             public enum PaytoPayments: String, Codable, Hashable, Sendable {
                 case active
@@ -866,6 +900,13 @@ extension Stripe.Connect {
 
             /// The status of the SEPA Direct Debits payments capability of the account, or whether the account can directly process.
             public enum SepaDebitPayments: String, Codable, Hashable, Sendable {
+                case active
+                case inactive
+                case pending
+            }
+
+            /// The status of the SeQura capability of the account, or whether the account can directly process SeQura payments.
+            public enum SequraPayments: String, Codable, Hashable, Sendable {
                 case active
                 case inactive
                 case pending
@@ -948,6 +989,13 @@ extension Stripe.Connect {
                 case pending
             }
 
+            /// The status of the Wero capability of the account, or whether the account can directly process Wero payments.
+            public enum WeroPayments: String, Codable, Hashable, Sendable {
+                case active
+                case inactive
+                case pending
+            }
+
             /// The status of the Zip capability of the account, or whether the account can directly process Zip charges.
             public enum ZipPayments: String, Codable, Hashable, Sendable {
                 case active
@@ -987,6 +1035,7 @@ extension Stripe.Connect {
             public var ownershipExemptionReason: OwnershipExemptionReason?
             /// The company's phone number (used for verification).
             public var phone: String?
+            public var physicalAddress: Address?
             public var principalPlaceOfBusiness: Address?
             public var registrationDate: RegistrationDate?
             /// This hash is used to attest that the representative is authorized to act as the representative of their legal entity.
@@ -1019,6 +1068,7 @@ extension Stripe.Connect {
                 ownershipDeclaration: OwnershipDeclaration? = nil,
                 ownershipExemptionReason: OwnershipExemptionReason? = nil,
                 phone: String? = nil,
+                physicalAddress: Address? = nil,
                 principalPlaceOfBusiness: Address? = nil,
                 registrationDate: RegistrationDate? = nil,
                 representativeDeclaration: RepresentativeDeclaration? = nil,
@@ -1044,6 +1094,7 @@ extension Stripe.Connect {
                 self.ownershipDeclaration = ownershipDeclaration
                 self.ownershipExemptionReason = ownershipExemptionReason
                 self.phone = phone
+                self.physicalAddress = physicalAddress
                 self.principalPlaceOfBusiness = principalPlaceOfBusiness
                 self.registrationDate = registrationDate
                 self.representativeDeclaration = representativeDeclaration
@@ -1451,6 +1502,7 @@ extension Stripe.Connect {
             public var invoices: Invoices?
             public var payments: Payments?
             public var payouts: Payouts?
+            public var paypayPayments: PaypayPayments?
             public var sepaDebitPayments: SepaDebitPayments?
             public var treasury: Treasury?
 
@@ -1463,6 +1515,7 @@ extension Stripe.Connect {
                 invoices: Invoices? = nil,
                 payments: Payments? = nil,
                 payouts: Payouts? = nil,
+                paypayPayments: PaypayPayments? = nil,
                 sepaDebitPayments: SepaDebitPayments? = nil,
                 treasury: Treasury? = nil
             ) {
@@ -1474,6 +1527,7 @@ extension Stripe.Connect {
                 self.invoices = invoices
                 self.payments = payments
                 self.payouts = payouts
+                self.paypayPayments = paypayPayments
                 self.sepaDebitPayments = sepaDebitPayments
                 self.treasury = treasury
             }
@@ -1699,6 +1753,87 @@ extension Stripe.Connect {
                         case thursday
                         case tuesday
                         case wednesday
+                    }
+                }
+            }
+
+            public struct PaypayPayments: Codable, Hashable, Sendable {
+                /// Additional files that are required to support the onboarding process of your business.
+                public var additionalFiles: [String]?
+                /// The type of goods your business sells.
+                public var goodsType: GoodsType?
+                public var site: Site?
+
+                public init(
+                    additionalFiles: [String]? = nil,
+                    goodsType: GoodsType? = nil,
+                    site: Site? = nil
+                ) {
+                    self.additionalFiles = additionalFiles
+                    self.goodsType = goodsType
+                    self.site = site
+                }
+
+                /// The type of goods your business sells.
+                public enum GoodsType: String, Codable, Hashable, Sendable {
+                    case digitalContent = "digital_content"
+                    case other
+                }
+
+                public struct Site: Codable, Hashable, Sendable {
+                    public var accessible: Accessible?
+                    public var inDevelopment: InDevelopment?
+                    public var restricted: Restricted?
+                    /// The status of your business's website.
+                    public var `type`: Type?
+
+                    public init(
+                        accessible: Accessible? = nil,
+                        inDevelopment: InDevelopment? = nil,
+                        restricted: Restricted? = nil,
+                        `type`: Type? = nil
+                    ) {
+                        self.accessible = accessible
+                        self.inDevelopment = inDevelopment
+                        self.restricted = restricted
+                        self.`type` = `type`
+                    }
+
+                    /// The status of your business's website.
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case accessible
+                        case inDevelopment = "in_development"
+                        case restricted
+                    }
+
+                    public struct Accessible: Codable, Hashable, Sendable {
+                        public init() {}
+                    }
+
+                    public struct InDevelopment: Codable, Hashable, Sendable {
+                        /// Field to indicate that the website password has been provided.
+                        public var passwordProvided: Bool?
+                        /// The username needed to access your business's website.
+                        public var username: String?
+
+                        public init(
+                            passwordProvided: Bool? = nil,
+                            username: String? = nil
+                        ) {
+                            self.passwordProvided = passwordProvided
+                            self.username = username
+                        }
+                    }
+
+                    public struct Restricted: Codable, Hashable, Sendable {
+                        /// File explaining the payment flow for your business.
+                        public var paymentFlowFile: String?
+
+                        public init(
+                            paymentFlowFile: String? = nil
+                        ) {
+                            self.paymentFlowFile = paymentFlowFile
+                        }
                     }
                 }
             }

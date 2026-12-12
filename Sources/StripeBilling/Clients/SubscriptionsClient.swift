@@ -49,6 +49,11 @@ public protocol SubscriptionsAPI: Sendable {
         _ request: Stripe.Billing.Subscription.Migrate.Request,
         idempotencyKey: String?
     ) async throws -> Stripe.Billing.Subscription.Migrate.Response
+    func pause(
+        id: Stripe.Billing.Subscription.ID,
+        _ request: Stripe.Billing.Subscription.Pause.Request,
+        idempotencyKey: String?
+    ) async throws -> Stripe.Billing.Subscription.Pause.Response
     func resume(
         id: Stripe.Billing.Subscription.ID,
         _ request: Stripe.Billing.Subscription.Resume.Request,
@@ -103,6 +108,14 @@ public struct SubscriptionsClient: SubscriptionsAPI {
         idempotencyKey: String?
     ) async throws -> Stripe.Billing.Subscription.Migrate.Response {
         try await api.send(.POST, "v1/subscriptions/\(id)/migrate", body: request, idempotencyKey: idempotencyKey)
+    }
+
+    public func pause(
+        id: Stripe.Billing.Subscription.ID,
+        _ request: Stripe.Billing.Subscription.Pause.Request,
+        idempotencyKey: String?
+    ) async throws -> Stripe.Billing.Subscription.Pause.Response {
+        try await api.send(.POST, "v1/subscriptions/\(id)/pause", body: request, idempotencyKey: idempotencyKey)
     }
 
     public func resume(
@@ -169,6 +182,17 @@ extension SubscriptionsAPI {
         _ request: Stripe.Billing.Subscription.Migrate.Request
     ) async throws -> Stripe.Billing.Subscription.Migrate.Response {
         try await migrate(id: id, request, idempotencyKey: nil)
+    }
+
+    public func pause(
+        id: Stripe.Billing.Subscription.ID,
+        _ request: Stripe.Billing.Subscription.Pause.Request
+    ) async throws -> Stripe.Billing.Subscription.Pause.Response {
+        try await pause(id: id, request, idempotencyKey: nil)
+    }
+
+    public func pause(id: Stripe.Billing.Subscription.ID, idempotencyKey: String? = nil) async throws -> Stripe.Billing.Subscription.Pause.Response {
+        try await pause(id: id, .init(), idempotencyKey: idempotencyKey)
     }
 
     public func resume(

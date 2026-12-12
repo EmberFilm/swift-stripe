@@ -38,7 +38,15 @@
    "service_user_number": "service_user_number_1",
    "url": "url_1"
   },
-  "card": {},
+  "blik": {
+   "expires_at": 1700000000,
+   "type": "off_session"
+  },
+  "card": {
+   "india": {
+    "inactive_reason": "canceled"
+   }
+  },
   "cashapp": {},
   "kakao_pay": {},
   "klarna": {},

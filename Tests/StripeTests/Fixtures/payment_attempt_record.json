@@ -184,6 +184,7 @@
     "used": true
    },
    "network_transaction_id": "network_transaction_id_1",
+   "stored_credential_usage": "installment",
    "three_d_secure": {
     "authentication_flow": "challenge",
     "electronic_commerce_indicator": "01",
@@ -199,6 +200,7 @@
     },
     "dynamic_last4": "dynamic_last4_1",
     "google_pay": {},
+    "link": {},
     "type": "type_1"
    }
   },
@@ -256,7 +258,7 @@
   "crypto": {
    "buyer_address": "buyer_address_1",
    "network": "base",
-   "token_currency": "phantom_cash",
+   "token_currency": "ousd",
    "transaction_hash": "transaction_hash_1"
   },
   "custom": {
@@ -352,7 +354,8 @@
    "transaction_id": "transaction_id_1"
   },
   "link": {
-   "country": "country_1"
+   "country": "country_1",
+   "funding_source_group": "funding_source_group_1"
   },
   "mb_way": {},
   "mobilepay": {
@@ -363,6 +366,10 @@
     "exp_year": 1,
     "last4": "last4_1"
    }
+  },
+  "momo": {
+   "fingerprint": "fingerprint_1",
+   "mandate": "mandate_1"
   },
   "multibanco": {
    "entity": "entity_1",
@@ -412,6 +419,9 @@
     "status": "eligible"
    },
    "transaction_id": "transaction_id_1"
+  },
+  "paypay": {
+   "fingerprint": "fingerprint_1"
   },
   "payto": {
    "bsb_number": "bsb_number_1",
@@ -463,6 +473,9 @@
    "fingerprint": "fingerprint_1",
    "last4": "last4_1",
    "mandate": "mandate_1"
+  },
+  "sequra": {
+   "transaction_id": "transaction_id_1"
   },
   "sofort": {
    "bank_code": "bank_code_1",

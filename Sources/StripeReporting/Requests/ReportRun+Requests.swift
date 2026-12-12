@@ -63,6 +63,8 @@ extension ReportRun.Create {
             public var payout: String?
             /// Category of balance transactions to be included in the report run.
             public var reportingCategory: ReportingCategory?
+            /// The tax invoice month in YYYY-MM format.
+            public var taxInvoiceMonth: String?
             /// Defaults to `Etc/UTC`.
             public var timezone: String?
 
@@ -74,6 +76,7 @@ extension ReportRun.Create {
                 intervalStart: Date? = nil,
                 payout: String? = nil,
                 reportingCategory: ReportingCategory? = nil,
+                taxInvoiceMonth: String? = nil,
                 timezone: String? = nil
             ) {
                 self.columns = columns
@@ -83,6 +86,7 @@ extension ReportRun.Create {
                 self.intervalStart = intervalStart
                 self.payout = payout
                 self.reportingCategory = reportingCategory
+                self.taxInvoiceMonth = taxInvoiceMonth
                 self.timezone = timezone
             }
 

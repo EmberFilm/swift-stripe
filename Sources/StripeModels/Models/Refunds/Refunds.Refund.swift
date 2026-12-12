@@ -27,6 +27,8 @@ extension Stripe.Refunds {
         public let object: String
         /// Amount, in cents (or local equivalent).
         public var amount: Int?
+        /// ID of the Connect application that created the refund.
+        @Expandable<Stripe.Shared.Application, String> public var application: String?
         /// Balance transaction that describes the impact on your account balance.
         @Expandable<Stripe.Balance.Transaction, String> public var balanceTransaction: String?
         /// ID of the charge that's refunded.
@@ -73,6 +75,7 @@ extension Stripe.Refunds {
             id: ID,
             object: String,
             amount: Int? = nil,
+            application: String? = nil,
             balanceTransaction: String? = nil,
             charge: String? = nil,
             created: Date? = nil,
@@ -99,6 +102,7 @@ extension Stripe.Refunds {
             self.id = id
             self.object = object
             self.amount = amount
+            self._application = Expandable(id: application)
             self._balanceTransaction = Expandable(id: balanceTransaction)
             self._charge = Expandable(id: charge)
             self.created = created
@@ -152,6 +156,7 @@ extension Stripe.Refunds {
                 case alma
                 case amazonPay
                 case auBankTransfer
+                case bizum
                 case blik
                 case brBankTransfer
                 case card
@@ -179,6 +184,7 @@ extension Stripe.Refunds {
                 case swish
                 case thBankTransfer
                 case twint
+                case upi
                 case usBankTransfer
                 case wechatPay
                 case zip
@@ -209,7 +215,18 @@ extension Stripe.Refunds {
             }
 
             public struct AfterpayClearpay: Codable, Hashable, Sendable {
-                public init() {}
+                /// The reference assigned to the refund.
+                public var reference: String?
+                /// Status of the reference on the refund.
+                public var referenceStatus: String?
+
+                public init(
+                    reference: String? = nil,
+                    referenceStatus: String? = nil
+                ) {
+                    self.reference = reference
+                    self.referenceStatus = referenceStatus
+                }
             }
 
             public struct Alipay: Codable, Hashable, Sendable {
@@ -226,6 +243,21 @@ extension Stripe.Refunds {
 
             public struct AuBankTransfer: Codable, Hashable, Sendable {
                 public init() {}
+            }
+
+            public struct Bizum: Codable, Hashable, Sendable {
+                /// The reference assigned to the refund.
+                public var reference: String?
+                /// Status of the reference on the refund.
+                public var referenceStatus: String?
+
+                public init(
+                    reference: String? = nil,
+                    referenceStatus: String? = nil
+                ) {
+                    self.reference = reference
+                    self.referenceStatus = referenceStatus
+                }
             }
 
             public struct Blik: Codable, Hashable, Sendable {
@@ -369,7 +401,18 @@ extension Stripe.Refunds {
             }
 
             public struct Klarna: Codable, Hashable, Sendable {
-                public init() {}
+                /// The reference assigned to the refund.
+                public var reference: String?
+                /// Status of the reference on the refund.
+                public var referenceStatus: String?
+
+                public init(
+                    reference: String? = nil,
+                    referenceStatus: String? = nil
+                ) {
+                    self.reference = reference
+                    self.referenceStatus = referenceStatus
+                }
             }
 
             public struct MbWay: Codable, Hashable, Sendable {
@@ -443,11 +486,19 @@ extension Stripe.Refunds {
             public struct Paypal: Codable, Hashable, Sendable {
                 /// For refunds declined by the network, a decline code provided by the network which indicates the reason the refund.
                 public var networkDeclineCode: String?
+                /// The reference assigned to the refund.
+                public var reference: String?
+                /// Status of the reference on the refund.
+                public var referenceStatus: String?
 
                 public init(
-                    networkDeclineCode: String? = nil
+                    networkDeclineCode: String? = nil,
+                    reference: String? = nil,
+                    referenceStatus: String? = nil
                 ) {
                     self.networkDeclineCode = networkDeclineCode
+                    self.reference = reference
+                    self.referenceStatus = referenceStatus
                 }
             }
 
@@ -505,6 +556,21 @@ extension Stripe.Refunds {
                 public init() {}
             }
 
+            public struct Upi: Codable, Hashable, Sendable {
+                /// The reference assigned to the refund.
+                public var reference: String?
+                /// Status of the reference on the refund.
+                public var referenceStatus: String?
+
+                public init(
+                    reference: String? = nil,
+                    referenceStatus: String? = nil
+                ) {
+                    self.reference = reference
+                    self.referenceStatus = referenceStatus
+                }
+            }
+
             public struct UsBankTransfer: Codable, Hashable, Sendable {
                 /// The reference assigned to the refund.
                 public var reference: String?
@@ -536,6 +602,7 @@ extension Stripe.Refunds {
                 case alma(Alma)
                 case amazonPay(AmazonPay)
                 case auBankTransfer(AuBankTransfer)
+                case bizum(Bizum)
                 case blik(Blik)
                 case brBankTransfer(BrBankTransfer)
                 case card(Card)
@@ -563,6 +630,7 @@ extension Stripe.Refunds {
                 case swish(Swish)
                 case thBankTransfer(ThBankTransfer)
                 case twint(Twint)
+                case upi(Upi)
                 case usBankTransfer(UsBankTransfer)
                 case wechatPay(WechatPay)
                 case zip(Zip)
@@ -590,6 +658,10 @@ extension Stripe.Refunds {
                 }
                 public var auBankTransfer: AuBankTransfer? {
                     if case .auBankTransfer(let value) = self { return value }
+                    return nil
+                }
+                public var bizum: Bizum? {
+                    if case .bizum(let value) = self { return value }
                     return nil
                 }
                 public var blik: Blik? {
@@ -700,6 +772,10 @@ extension Stripe.Refunds {
                     if case .twint(let value) = self { return value }
                     return nil
                 }
+                public var upi: Upi? {
+                    if case .upi(let value) = self { return value }
+                    return nil
+                }
                 public var usBankTransfer: UsBankTransfer? {
                     if case .usBankTransfer(let value) = self { return value }
                     return nil
@@ -748,6 +824,12 @@ extension Stripe.Refunds {
                     case "au_bank_transfer":
                         if let value = try container.decodeIfPresent(AuBankTransfer.self, forKey: .auBankTransfer) {
                             self = .auBankTransfer(value)
+                        } else {
+                            self = .unknown(type: type)
+                        }
+                    case "bizum":
+                        if let value = try container.decodeIfPresent(Bizum.self, forKey: .bizum) {
+                            self = .bizum(value)
                         } else {
                             self = .unknown(type: type)
                         }
@@ -913,6 +995,12 @@ extension Stripe.Refunds {
                         } else {
                             self = .unknown(type: type)
                         }
+                    case "upi":
+                        if let value = try container.decodeIfPresent(Upi.self, forKey: .upi) {
+                            self = .upi(value)
+                        } else {
+                            self = .unknown(type: type)
+                        }
                     case "us_bank_transfer":
                         if let value = try container.decodeIfPresent(UsBankTransfer.self, forKey: .usBankTransfer) {
                             self = .usBankTransfer(value)
@@ -943,6 +1031,7 @@ extension Stripe.Refunds {
                     case .alma(let value): try container.encode(value, forKey: .alma)
                     case .amazonPay(let value): try container.encode(value, forKey: .amazonPay)
                     case .auBankTransfer(let value): try container.encode(value, forKey: .auBankTransfer)
+                    case .bizum(let value): try container.encode(value, forKey: .bizum)
                     case .blik(let value): try container.encode(value, forKey: .blik)
                     case .brBankTransfer(let value): try container.encode(value, forKey: .brBankTransfer)
                     case .card(let value): try container.encode(value, forKey: .card)
@@ -970,6 +1059,7 @@ extension Stripe.Refunds {
                     case .swish(let value): try container.encode(value, forKey: .swish)
                     case .thBankTransfer(let value): try container.encode(value, forKey: .thBankTransfer)
                     case .twint(let value): try container.encode(value, forKey: .twint)
+                    case .upi(let value): try container.encode(value, forKey: .upi)
                     case .usBankTransfer(let value): try container.encode(value, forKey: .usBankTransfer)
                     case .wechatPay(let value): try container.encode(value, forKey: .wechatPay)
                     case .zip(let value): try container.encode(value, forKey: .zip)

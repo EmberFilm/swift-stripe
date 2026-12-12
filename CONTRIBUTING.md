@@ -69,9 +69,9 @@ Linux stripe-host 6.8.0-45-generic #45-Ubuntu SMP x86_64 GNU/Linux
 
 ### Generated sources
 
-The models under `Sources/Stripe/Models`, the request types under `Sources/Stripe/Requests`
-and the clients under `Sources/Stripe/Clients` are generated from Stripe's OpenAPI
-specification; `Scripts/generated-files.txt` lists every generated file. Do not edit those
+The models under `Sources/StripeModels/Models`, and the request types and clients under the
+`Requests` and `Clients` folders of each feature module (`Sources/StripeBilling`, …), are
+generated from Stripe's OpenAPI specification; `Scripts/generated-files.txt` lists every generated file. Do not edit those
 files by hand — change the generator and regenerate, then run the gates that keep the tree
 in step with the specification:
 

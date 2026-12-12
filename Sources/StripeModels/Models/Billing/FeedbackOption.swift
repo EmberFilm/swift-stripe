@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Billing {
-    /// A resource for the feedback options model (for custom cancellation reasons).
+    /// A feedback option is a reason you can present to customers when they cancel a subscription through the customer.
     public struct FeedbackOption: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID

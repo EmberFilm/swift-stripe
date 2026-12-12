@@ -231,6 +231,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -239,6 +240,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case satispay
             case scalapay
             case sepaDebit
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -335,6 +337,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -343,6 +346,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case satispay
             case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -351,6 +355,264 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case usBankAccount = "us_bank_account"
             case wechatPay = "wechat_pay"
             case zip
+        }
+
+        public struct Card: Codable, Hashable, Sendable {
+            /// Card brand.
+            public var brand: String?
+            /// Checks on Card address and CVC if provided.
+            public var checks: Stripe.Shared.Checks?
+            /// Two-letter ISO code representing the country of the card.
+            public var country: String?
+            /// A high-level description of the type of cards issued in this range.
+            public var description: String?
+            /// The brand to use when displaying the card, this accounts for customer's brand choice on dual-branded cards.
+            public var displayBrand: String?
+            /// Two-digit number representing the card's expiration month.
+            public var expMonth: Int?
+            /// Four-digit number representing the card's expiration year.
+            public var expYear: Int?
+            /// Uniquely identifies this particular card number.
+            public var fingerprint: String?
+            /// Card funding type.
+            public var funding: String?
+            /// Details of the original PaymentMethod that created this object.
+            public var generatedFrom: Stripe.Shared.GeneratedFrom?
+            /// Issuer identification number of the card.
+            public var iin: String?
+            /// The name of the card's issuing bank.
+            public var issuer: String?
+            /// The last four digits of the card.
+            public var last4: String?
+            /// Contains information about card networks that can be used to process the payment.
+            public var networks: Stripe.Shared.Networks?
+            /// Status of a card based on the card issuer.
+            public var regulatedStatus: RegulatedStatus?
+            /// Contains details on how this Card may be used for 3D Secure authentication.
+            public var threeDSecureUsage: Stripe.Shared.ThreeDSecureUsage?
+            /// If this Card is part of a card wallet, this contains the details of the card wallet.
+            public var wallet: Wallet?
+
+            public init(
+                brand: String? = nil,
+                checks: Stripe.Shared.Checks? = nil,
+                country: String? = nil,
+                description: String? = nil,
+                displayBrand: String? = nil,
+                expMonth: Int? = nil,
+                expYear: Int? = nil,
+                fingerprint: String? = nil,
+                funding: String? = nil,
+                generatedFrom: Stripe.Shared.GeneratedFrom? = nil,
+                iin: String? = nil,
+                issuer: String? = nil,
+                last4: String? = nil,
+                networks: Stripe.Shared.Networks? = nil,
+                regulatedStatus: RegulatedStatus? = nil,
+                threeDSecureUsage: Stripe.Shared.ThreeDSecureUsage? = nil,
+                wallet: Wallet? = nil
+            ) {
+                self.brand = brand
+                self.checks = checks
+                self.country = country
+                self.description = description
+                self.displayBrand = displayBrand
+                self.expMonth = expMonth
+                self.expYear = expYear
+                self.fingerprint = fingerprint
+                self.funding = funding
+                self.generatedFrom = generatedFrom
+                self.iin = iin
+                self.issuer = issuer
+                self.last4 = last4
+                self.networks = networks
+                self.regulatedStatus = regulatedStatus
+                self.threeDSecureUsage = threeDSecureUsage
+                self.wallet = wallet
+            }
+
+            /// Status of a card based on the card issuer.
+            public enum RegulatedStatus: String, Codable, Hashable, Sendable {
+                case regulated
+                case unregulated
+            }
+
+            public struct Wallet: Codable, Hashable, Sendable {
+                /// The last four digits of the device account number.
+                public var dynamicLast4: String?
+                /// The type of the card wallet, one of `amex_express_checkout`, `apple_pay`, `google_pay`, `masterpass`, `samsung_pay`.
+                public var `type`: Type?
+                /// The payload `type` selects.
+                public var details: Details
+
+                fileprivate enum CodingKeys: String, CodingKey {
+                    case dynamicLast4
+                    case `type`
+                    case amexExpressCheckout
+                    case applePay
+                    case googlePay
+                    case link
+                    case masterpass
+                    case samsungPay
+                    case visaCheckout
+                }
+
+                public init(
+                    dynamicLast4: String? = nil,
+                    `type`: Type? = nil,
+                    details: Details
+                ) {
+                    self.dynamicLast4 = dynamicLast4
+                    self.`type` = `type`
+                    self.details = details
+                }
+
+                public init(from decoder: any Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.dynamicLast4 = try container.decodeIfPresent(String.self, forKey: .dynamicLast4)
+                    self.`type` = try container.decodeIfPresent(Type.self, forKey: .`type`)
+                    self.details = try Details(type: try container.decodeIfPresent(String.self, forKey: .type) ?? "", from: container)
+                }
+
+                public func encode(to encoder: any Encoder) throws {
+                    var container = encoder.container(keyedBy: CodingKeys.self)
+                    try container.encodeIfPresent(dynamicLast4, forKey: .dynamicLast4)
+                    try container.encodeIfPresent(`type`, forKey: .`type`)
+                    try details.encode(into: &container)
+                }
+
+                /// The type of the card wallet, one of `amex_express_checkout`, `apple_pay`, `google_pay`, `masterpass`, `samsung_pay`.
+                public enum `Type`: String, Codable, Hashable, Sendable {
+                    case amexExpressCheckout = "amex_express_checkout"
+                    case applePay = "apple_pay"
+                    case googlePay = "google_pay"
+                    case link
+                    case masterpass
+                    case samsungPay = "samsung_pay"
+                    case visaCheckout = "visa_checkout"
+                }
+
+                public struct Link: Codable, Hashable, Sendable {
+                    public init() {}
+                }
+
+                /// The payload `type` selects; `unknown` carries a type this package does not model.
+                public indirect enum Details: Hashable, Sendable {
+                    case amexExpressCheckout(Stripe.Shared.AmexExpressCheckout)
+                    case applePay(Stripe.Shared.PaymentMethodCardWalletApplePay)
+                    case googlePay(Stripe.Shared.PaymentMethodCardWalletGooglePay)
+                    case link(Link)
+                    case masterpass(Stripe.Shared.Masterpass)
+                    case samsungPay(Stripe.Shared.SamsungPay)
+                    case visaCheckout(Stripe.Shared.VisaCheckout)
+                    case unknown(type: String)
+
+                    public var amexExpressCheckout: Stripe.Shared.AmexExpressCheckout? {
+                        if case .amexExpressCheckout(let value) = self { return value }
+                        return nil
+                    }
+                    public var applePay: Stripe.Shared.PaymentMethodCardWalletApplePay? {
+                        if case .applePay(let value) = self { return value }
+                        return nil
+                    }
+                    public var googlePay: Stripe.Shared.PaymentMethodCardWalletGooglePay? {
+                        if case .googlePay(let value) = self { return value }
+                        return nil
+                    }
+                    public var link: Link? {
+                        if case .link(let value) = self { return value }
+                        return nil
+                    }
+                    public var masterpass: Stripe.Shared.Masterpass? {
+                        if case .masterpass(let value) = self { return value }
+                        return nil
+                    }
+                    public var samsungPay: Stripe.Shared.SamsungPay? {
+                        if case .samsungPay(let value) = self { return value }
+                        return nil
+                    }
+                    public var visaCheckout: Stripe.Shared.VisaCheckout? {
+                        if case .visaCheckout(let value) = self { return value }
+                        return nil
+                    }
+
+                    fileprivate init(type: String, from container: KeyedDecodingContainer<CodingKeys>) throws {
+                        switch type {
+                        case "amex_express_checkout":
+                            if let value = try container.decodeIfPresent(Stripe.Shared.AmexExpressCheckout.self, forKey: .amexExpressCheckout) {
+                                self = .amexExpressCheckout(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "apple_pay":
+                            if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodCardWalletApplePay.self, forKey: .applePay) {
+                                self = .applePay(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "google_pay":
+                            if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodCardWalletGooglePay.self, forKey: .googlePay) {
+                                self = .googlePay(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "link":
+                            if let value = try container.decodeIfPresent(Link.self, forKey: .link) {
+                                self = .link(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "masterpass":
+                            if let value = try container.decodeIfPresent(Stripe.Shared.Masterpass.self, forKey: .masterpass) {
+                                self = .masterpass(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "samsung_pay":
+                            if let value = try container.decodeIfPresent(Stripe.Shared.SamsungPay.self, forKey: .samsungPay) {
+                                self = .samsungPay(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "visa_checkout":
+                            if let value = try container.decodeIfPresent(Stripe.Shared.VisaCheckout.self, forKey: .visaCheckout) {
+                                self = .visaCheckout(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        default: self = .unknown(type: type)
+                        }
+                    }
+
+                    fileprivate func encode(into container: inout KeyedEncodingContainer<CodingKeys>) throws {
+                        switch self {
+                        case .amexExpressCheckout(let value): try container.encode(value, forKey: .amexExpressCheckout)
+                        case .applePay(let value): try container.encode(value, forKey: .applePay)
+                        case .googlePay(let value): try container.encode(value, forKey: .googlePay)
+                        case .link(let value): try container.encode(value, forKey: .link)
+                        case .masterpass(let value): try container.encode(value, forKey: .masterpass)
+                        case .samsungPay(let value): try container.encode(value, forKey: .samsungPay)
+                        case .visaCheckout(let value): try container.encode(value, forKey: .visaCheckout)
+                        default: break
+                        }
+                    }
+                }
+            }
+        }
+
+        public struct Link: Codable, Hashable, Sendable {
+            /// Account owner's email address.
+            public var email: String?
+            /// [Deprecated] This is a legacy parameter that no longer has any function.
+            public var persistentToken: String?
+
+            public init(
+                email: String? = nil,
+                persistentToken: String? = nil
+            ) {
+                self.email = email
+                self.persistentToken = persistentToken
+            }
         }
 
         /// The payload `type` selects; `unknown` carries a type this package does not model.
@@ -368,7 +630,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case bizum(Stripe.Shared.Bizum)
             case blik(Stripe.Shared.Blik)
             case boleto(Stripe.Shared.Boleto)
-            case card(Stripe.Shared.Card)
+            case card(Card)
             case cardPresent(Stripe.Shared.PaymentMethodCardPresent)
             case cashapp(Stripe.Shared.Cashapp)
             case crypto(Stripe.Shared.PaymentMethodCrypto)
@@ -383,7 +645,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case klarna(Stripe.Shared.Klarna)
             case konbini(Stripe.Shared.PaymentMethodKonbini)
             case krCard(Stripe.Shared.PaymentMethodKrCard)
-            case link(Stripe.Shared.PaymentMethodLink)
+            case link(Link)
             case mbWay(Stripe.Shared.MbWay)
             case mobilepay(Stripe.Shared.Mobilepay)
             case multibanco(Stripe.Shared.Multibanco)
@@ -395,6 +657,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case payco(Stripe.Shared.Payco)
             case paynow(Stripe.Shared.Paynow)
             case paypal(Stripe.Shared.PaymentMethodPaypal)
+            case paypay(Stripe.Shared.Paypay)
             case payto(Stripe.Shared.PaymentMethodPayto)
             case pix(Stripe.Shared.Pix)
             case promptpay(Stripe.Shared.Promptpay)
@@ -402,12 +665,13 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
             case samsungPay(Stripe.Shared.PaymentMethodSamsungPay)
             case satispay(Stripe.Shared.Satispay)
             case scalapay(Stripe.Shared.Scalapay)
-            case sepaDebit(Stripe.Shared.PaymentMethodSepaDebit)
+            case sepaDebit(Stripe.Shared.SepaDebit)
+            case sequra(Stripe.Shared.Sequra)
             case sofort(Stripe.Shared.Sofort)
             case sunbit(Stripe.Shared.Sunbit)
             case swish(Stripe.Shared.Swish)
             case twint(Stripe.Shared.Twint)
-            case upi(Stripe.Shared.PaymentMethodUpi)
+            case upi(Stripe.Shared.Upi)
             case usBankAccount(Stripe.Shared.PaymentMethodUsBankAccount)
             case wechatPay(Stripe.Shared.WechatPay)
             case zip(Stripe.Shared.Zip)
@@ -466,7 +730,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                 if case .boleto(let value) = self { return value }
                 return nil
             }
-            public var card: Stripe.Shared.Card? {
+            public var card: Card? {
                 if case .card(let value) = self { return value }
                 return nil
             }
@@ -526,7 +790,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                 if case .krCard(let value) = self { return value }
                 return nil
             }
-            public var link: Stripe.Shared.PaymentMethodLink? {
+            public var link: Link? {
                 if case .link(let value) = self { return value }
                 return nil
             }
@@ -574,6 +838,10 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                 if case .paypal(let value) = self { return value }
                 return nil
             }
+            public var paypay: Stripe.Shared.Paypay? {
+                if case .paypay(let value) = self { return value }
+                return nil
+            }
             public var payto: Stripe.Shared.PaymentMethodPayto? {
                 if case .payto(let value) = self { return value }
                 return nil
@@ -602,8 +870,12 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                 if case .scalapay(let value) = self { return value }
                 return nil
             }
-            public var sepaDebit: Stripe.Shared.PaymentMethodSepaDebit? {
+            public var sepaDebit: Stripe.Shared.SepaDebit? {
                 if case .sepaDebit(let value) = self { return value }
+                return nil
+            }
+            public var sequra: Stripe.Shared.Sequra? {
+                if case .sequra(let value) = self { return value }
                 return nil
             }
             public var sofort: Stripe.Shared.Sofort? {
@@ -622,7 +894,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                 if case .twint(let value) = self { return value }
                 return nil
             }
-            public var upi: Stripe.Shared.PaymentMethodUpi? {
+            public var upi: Stripe.Shared.Upi? {
                 if case .upi(let value) = self { return value }
                 return nil
             }
@@ -720,7 +992,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                         self = .unknown(type: type)
                     }
                 case "card":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.Card.self, forKey: .card) {
+                    if let value = try container.decodeIfPresent(Card.self, forKey: .card) {
                         self = .card(value)
                     } else {
                         self = .unknown(type: type)
@@ -810,7 +1082,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                         self = .unknown(type: type)
                     }
                 case "link":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodLink.self, forKey: .link) {
+                    if let value = try container.decodeIfPresent(Link.self, forKey: .link) {
                         self = .link(value)
                     } else {
                         self = .unknown(type: type)
@@ -881,6 +1153,12 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                     } else {
                         self = .unknown(type: type)
                     }
+                case "paypay":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.Paypay.self, forKey: .paypay) {
+                        self = .paypay(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
                 case "payto":
                     if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodPayto.self, forKey: .payto) {
                         self = .payto(value)
@@ -924,8 +1202,14 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                         self = .unknown(type: type)
                     }
                 case "sepa_debit":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodSepaDebit.self, forKey: .sepaDebit) {
+                    if let value = try container.decodeIfPresent(Stripe.Shared.SepaDebit.self, forKey: .sepaDebit) {
                         self = .sepaDebit(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
+                case "sequra":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.Sequra.self, forKey: .sequra) {
+                        self = .sequra(value)
                     } else {
                         self = .unknown(type: type)
                     }
@@ -954,7 +1238,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                         self = .unknown(type: type)
                     }
                 case "upi":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodUpi.self, forKey: .upi) {
+                    if let value = try container.decodeIfPresent(Stripe.Shared.Upi.self, forKey: .upi) {
                         self = .upi(value)
                     } else {
                         self = .unknown(type: type)
@@ -1024,6 +1308,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                 case .payco(let value): try container.encode(value, forKey: .payco)
                 case .paynow(let value): try container.encode(value, forKey: .paynow)
                 case .paypal(let value): try container.encode(value, forKey: .paypal)
+                case .paypay(let value): try container.encode(value, forKey: .paypay)
                 case .payto(let value): try container.encode(value, forKey: .payto)
                 case .pix(let value): try container.encode(value, forKey: .pix)
                 case .promptpay(let value): try container.encode(value, forKey: .promptpay)
@@ -1032,6 +1317,7 @@ public struct ConfirmationToken: Codable, Hashable, Sendable, Identifiable {
                 case .satispay(let value): try container.encode(value, forKey: .satispay)
                 case .scalapay(let value): try container.encode(value, forKey: .scalapay)
                 case .sepaDebit(let value): try container.encode(value, forKey: .sepaDebit)
+                case .sequra(let value): try container.encode(value, forKey: .sequra)
                 case .sofort(let value): try container.encode(value, forKey: .sofort)
                 case .sunbit(let value): try container.encode(value, forKey: .sunbit)
                 case .swish(let value): try container.encode(value, forKey: .swish)

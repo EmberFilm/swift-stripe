@@ -37,6 +37,8 @@ extension Stripe.Billing.Subscription.Item.Create {
     public struct Request: Codable, Hashable, Sendable {
         /// Define thresholds at which an invoice will be sent, and the subscription advanced to a new billing period.
         public var billingThresholds: Stripe.Clearable<BillingThresholds>?
+        /// The trial offer to apply to this subscription item.
+        public var currentTrial: CurrentTrial?
         /// The coupons to redeem into discounts for the subscription item.
         public var discounts: Stripe.Clearable<[Discounts]>?
         /// Specifies which fields in the response should be expanded.
@@ -64,6 +66,7 @@ extension Stripe.Billing.Subscription.Item.Create {
 
         public init(
             billingThresholds: Stripe.Clearable<BillingThresholds>? = nil,
+            currentTrial: CurrentTrial? = nil,
             discounts: Stripe.Clearable<[Discounts]>? = nil,
             expand: [String]? = nil,
             metadata: [String: String]? = nil,
@@ -78,6 +81,7 @@ extension Stripe.Billing.Subscription.Item.Create {
             taxRates: Stripe.Clearable<[String]>? = nil
         ) {
             self.billingThresholds = billingThresholds
+            self.currentTrial = currentTrial
             self.discounts = discounts
             self.expand = expand
             self.metadata = metadata
@@ -113,6 +117,18 @@ extension Stripe.Billing.Subscription.Item.Create {
                 usageGte: Int
             ) {
                 self.usageGte = usageGte
+            }
+        }
+
+        /// The trial offer to apply to this subscription item.
+        public struct CurrentTrial: Codable, Hashable, Sendable {
+            /// The ID of the trial offer to apply to the subscription item.
+            public var trialOffer: String
+
+            public init(
+                trialOffer: String
+            ) {
+                self.trialOffer = trialOffer
             }
         }
 
@@ -294,6 +310,8 @@ extension Stripe.Billing.Subscription.Item.Update {
     public struct Request: Codable, Hashable, Sendable {
         /// Define thresholds at which an invoice will be sent, and the subscription advanced to a new billing period.
         public var billingThresholds: Stripe.Clearable<BillingThresholds>?
+        /// The trial offer to apply to this subscription item.
+        public var currentTrial: CurrentTrial?
         /// The coupons to redeem into discounts for the subscription item.
         public var discounts: Stripe.Clearable<[Discounts]>?
         /// Specifies which fields in the response should be expanded.
@@ -321,6 +339,7 @@ extension Stripe.Billing.Subscription.Item.Update {
 
         public init(
             billingThresholds: Stripe.Clearable<BillingThresholds>? = nil,
+            currentTrial: CurrentTrial? = nil,
             discounts: Stripe.Clearable<[Discounts]>? = nil,
             expand: [String]? = nil,
             metadata: Stripe.Clearable<[String: String]>? = nil,
@@ -335,6 +354,7 @@ extension Stripe.Billing.Subscription.Item.Update {
             taxRates: Stripe.Clearable<[String]>? = nil
         ) {
             self.billingThresholds = billingThresholds
+            self.currentTrial = currentTrial
             self.discounts = discounts
             self.expand = expand
             self.metadata = metadata
@@ -370,6 +390,18 @@ extension Stripe.Billing.Subscription.Item.Update {
                 usageGte: Int
             ) {
                 self.usageGte = usageGte
+            }
+        }
+
+        /// The trial offer to apply to this subscription item.
+        public struct CurrentTrial: Codable, Hashable, Sendable {
+            /// The ID of the trial offer to apply to the subscription item.
+            public var trialOffer: String
+
+            public init(
+                trialOffer: String
+            ) {
+                self.trialOffer = trialOffer
             }
         }
 

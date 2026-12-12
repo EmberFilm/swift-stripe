@@ -217,7 +217,7 @@
        "percentage": 1.5,
        "rate_type": "flat_amount",
        "state": "state_1",
-       "tax_type": "amusement_tax"
+       "tax_type": "admissions_tax"
       },
       "taxability_reason": "customer_exempt",
       "taxable_amount": 1
@@ -307,6 +307,17 @@
  "subscription_data": {
   "description": "description_1",
   "invoice_settings": {
+   "account_tax_ids": [
+    "tax_id_1"
+   ],
+   "custom_fields": [
+    {
+     "name": "name_1",
+     "value": "value_1"
+    }
+   ],
+   "description": "description_1",
+   "footer": "footer_1",
    "issuer": {
     "account": "account_1",
     "type": "account"

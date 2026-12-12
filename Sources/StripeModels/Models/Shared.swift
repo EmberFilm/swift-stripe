@@ -90,6 +90,24 @@ extension Stripe.Shared {
     }
 }
 
+// treasury_shared_resource_failure_details_ach
+extension Stripe.Shared {
+    public struct Ach: Codable, Hashable, Sendable {
+        /// NACHA ACH return code.
+        public var returnCode: String?
+        /// NACHA ACH return reason.
+        public var returnReason: String?
+
+        public init(
+            returnCode: String? = nil,
+            returnReason: String? = nil
+        ) {
+            self.returnCode = returnCode
+            self.returnReason = returnReason
+        }
+    }
+}
+
 // payment_method_details_ach_credit_transfer
 extension Stripe.Shared {
     public struct AchCreditTransfer: Codable, Hashable, Sendable {
@@ -396,6 +414,7 @@ extension Stripe.Shared {
             case customerSessionExpired = "customer_session_expired"
             case customerTaxLocationInvalid = "customer_tax_location_invalid"
             case debitNotAuthorized = "debit_not_authorized"
+            case disputeEvidencePageLimitExceeded = "dispute_evidence_page_limit_exceeded"
             case emailInvalid = "email_invalid"
             case expiredCard = "expired_card"
             case expiredPaymentMethod = "expired_payment_method"
@@ -406,6 +425,8 @@ extension Stripe.Shared {
             case financialConnectionsAccountInactive = "financial_connections_account_inactive"
             case financialConnectionsAccountPendingAccountNumbers = "financial_connections_account_pending_account_numbers"
             case financialConnectionsAccountUnavailableAccountNumbers = "financial_connections_account_unavailable_account_numbers"
+            case financialConnectionsConsentLocaleInvalid = "financial_connections_consent_locale_invalid"
+            case financialConnectionsConsentLocaleUnsupported = "financial_connections_consent_locale_unsupported"
             case financialConnectionsNoSuccessfulTransactionRefresh = "financial_connections_no_successful_transaction_refresh"
             case forwardingApiInactive = "forwarding_api_inactive"
             case forwardingApiInvalidParameter = "forwarding_api_invalid_parameter"
@@ -414,6 +435,7 @@ extension Stripe.Shared {
             case forwardingApiUpstreamConnectionTimeout = "forwarding_api_upstream_connection_timeout"
             case forwardingApiUpstreamError = "forwarding_api_upstream_error"
             case idempotencyKeyInUse = "idempotency_key_in_use"
+            case inactiveApiOperationConfirmationRequired = "inactive_api_operation_confirmation_required"
             case incorrectAddress = "incorrect_address"
             case incorrectCvc = "incorrect_cvc"
             case incorrectNumber = "incorrect_number"
@@ -459,6 +481,7 @@ extension Stripe.Shared {
             case parameterMissing = "parameter_missing"
             case parameterUnknown = "parameter_unknown"
             case parametersExclusive = "parameters_exclusive"
+            case paymentEvaluationOnApiVersionNotSupported = "payment_evaluation_on_api_version_not_supported"
             case paymentIntentActionRequired = "payment_intent_action_required"
             case paymentIntentAuthenticationFailure = "payment_intent_authentication_failure"
             case paymentIntentIncompatiblePaymentMethod = "payment_intent_incompatible_payment_method"
@@ -522,11 +545,13 @@ extension Stripe.Shared {
             case shippingCalculationFailed = "shipping_calculation_failed"
             case siretInvalid = "siret_invalid"
             case skuInactive = "sku_inactive"
+            case smartDisputesNotAvailable = "smart_disputes_not_available"
             case stateUnsupported = "state_unsupported"
             case statusTransitionInvalid = "status_transition_invalid"
             case storerCapabilityMissing = "storer_capability_missing"
             case storerCapabilityNotActive = "storer_capability_not_active"
             case stripeTaxInactive = "stripe_tax_inactive"
+            case subscriptionUpdateTrialAfterBillingCycleAnchor = "subscription_update_trial_after_billing_cycle_anchor"
             case taxIdInvalid = "tax_id_invalid"
             case taxIdProhibited = "tax_id_prohibited"
             case taxesCalculationFailed = "taxes_calculation_failed"
@@ -538,6 +563,8 @@ extension Stripe.Shared {
             case terminalReaderOffline = "terminal_reader_offline"
             case terminalReaderTimeout = "terminal_reader_timeout"
             case testmodeChargesOnly = "testmode_charges_only"
+            case threeDSecureAuthenticationNotSupported = "three_d_secure_authentication_not_supported"
+            case threeDSecureAuthenticationUpstreamError = "three_d_secure_authentication_upstream_error"
             case tlsVersionUnsupported = "tls_version_unsupported"
             case tokenAlreadyUsed = "token_already_used"
             case tokenCardNetworkInvalid = "token_card_network_invalid"
@@ -948,86 +975,36 @@ extension Stripe.Shared {
     }
 }
 
-// payment_method_card
+// payments_primitives_payment_records_resource_payment_method_amazon_pay_details_resource_funding_resource_funding_card
 extension Stripe.Shared {
     public struct Card: Codable, Hashable, Sendable {
         /// Card brand.
         public var brand: String?
-        /// Checks on Card address and CVC if provided.
-        public var checks: Stripe.Shared.Checks?
         /// Two-letter ISO code representing the country of the card.
         public var country: String?
-        /// A high-level description of the type of cards issued in this range.
-        public var description: String?
-        /// The brand to use when displaying the card, this accounts for customer's brand choice on dual-branded cards.
-        public var displayBrand: String?
         /// Two-digit number representing the card's expiration month.
         public var expMonth: Int?
         /// Four-digit number representing the card's expiration year.
         public var expYear: Int?
-        /// Uniquely identifies this particular card number.
-        public var fingerprint: String?
         /// Card funding type.
         public var funding: String?
-        /// Details of the original PaymentMethod that created this object.
-        public var generatedFrom: Stripe.Shared.GeneratedFrom?
-        /// Issuer identification number of the card.
-        public var iin: String?
-        /// The name of the card's issuing bank.
-        public var issuer: String?
         /// The last four digits of the card.
         public var last4: String?
-        /// Contains information about card networks that can be used to process the payment.
-        public var networks: Stripe.Shared.Networks?
-        /// Status of a card based on the card issuer.
-        public var regulatedStatus: RegulatedStatus?
-        /// Contains details on how this Card may be used for 3D Secure authentication.
-        public var threeDSecureUsage: Stripe.Shared.ThreeDSecureUsage?
-        /// If this Card is part of a card wallet, this contains the details of the card wallet.
-        public var wallet: Stripe.Shared.PaymentMethodCardWallet?
 
         public init(
             brand: String? = nil,
-            checks: Stripe.Shared.Checks? = nil,
             country: String? = nil,
-            description: String? = nil,
-            displayBrand: String? = nil,
             expMonth: Int? = nil,
             expYear: Int? = nil,
-            fingerprint: String? = nil,
             funding: String? = nil,
-            generatedFrom: Stripe.Shared.GeneratedFrom? = nil,
-            iin: String? = nil,
-            issuer: String? = nil,
-            last4: String? = nil,
-            networks: Stripe.Shared.Networks? = nil,
-            regulatedStatus: RegulatedStatus? = nil,
-            threeDSecureUsage: Stripe.Shared.ThreeDSecureUsage? = nil,
-            wallet: Stripe.Shared.PaymentMethodCardWallet? = nil
+            last4: String? = nil
         ) {
             self.brand = brand
-            self.checks = checks
             self.country = country
-            self.description = description
-            self.displayBrand = displayBrand
             self.expMonth = expMonth
             self.expYear = expYear
-            self.fingerprint = fingerprint
             self.funding = funding
-            self.generatedFrom = generatedFrom
-            self.iin = iin
-            self.issuer = issuer
             self.last4 = last4
-            self.networks = networks
-            self.regulatedStatus = regulatedStatus
-            self.threeDSecureUsage = threeDSecureUsage
-            self.wallet = wallet
-        }
-
-        /// Status of a card based on the card issuer.
-        public enum RegulatedStatus: String, Codable, Hashable, Sendable {
-            case regulated
-            case unregulated
         }
     }
 }
@@ -1200,9 +1177,9 @@ extension Stripe.Shared {
 // payment_method_card_checks
 extension Stripe.Shared {
     public struct Checks: Codable, Hashable, Sendable {
-        /// If a address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If an address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         public var addressLine1Check: String?
-        /// If a address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If an address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         public var addressPostalCodeCheck: String?
         /// If a CVC was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
         public var cvcCheck: String?
@@ -1305,10 +1282,12 @@ extension Stripe.Shared {
             case solana
             case sui
             case tempo
+            case tron
         }
 
         /// The token currency that the transaction was sent with.
         public enum TokenCurrency: String, Codable, Hashable, Sendable {
+            case ousd
             case phantomCash = "phantom_cash"
             case usdc
             case usdg
@@ -1606,8 +1585,10 @@ extension Stripe.Shared {
             case externalRequest = "external_request"
             case informationMissing = "information_missing"
             case invalidAddressCityStatePostalCode = "invalid_address_city_state_postal_code"
+            case invalidAddressCmraAddress = "invalid_address_cmra_address"
             case invalidAddressHighwayContractBox = "invalid_address_highway_contract_box"
             case invalidAddressPrivateMailbox = "invalid_address_private_mailbox"
+            case invalidAddressRegisteredAgentAddress = "invalid_address_registered_agent_address"
             case invalidBusinessProfileName = "invalid_business_profile_name"
             case invalidBusinessProfileNameDenylisted = "invalid_business_profile_name_denylisted"
             case invalidCompanyNameDenylisted = "invalid_company_name_denylisted"
@@ -2247,12 +2228,12 @@ extension Stripe.Shared {
 // payments_primitives_payment_records_resource_payment_method_amazon_pay_details_resource_funding
 extension Stripe.Shared {
     public struct Funding: Codable, Hashable, Sendable {
-        public var card: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodAmazonPayDetailsResourceFundingResourceFundingCard?
+        public var card: Stripe.Shared.Card?
         /// funding type of the underlying payment method.
         public var `type`: String?
 
         public init(
-            card: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodAmazonPayDetailsResourceFundingResourceFundingCard? = nil,
+            card: Stripe.Shared.Card? = nil,
             `type`: String? = nil
         ) {
             self.card = card
@@ -2868,7 +2849,7 @@ extension Stripe.Shared {
     }
 }
 
-// payment_method_card_wallet_link
+// payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet_resource_link
 extension Stripe.Shared {
     public struct Link: Codable, Hashable, Sendable {
         public init() {}
@@ -2990,6 +2971,13 @@ extension Stripe.Shared {
     }
 }
 
+// reserves_reserve_plans_resources_manual_release
+extension Stripe.Shared {
+    public struct ManualRelease: Codable, Hashable, Sendable {
+        public init() {}
+    }
+}
+
 // payment_method_card_wallet_masterpass
 extension Stripe.Shared {
     public struct Masterpass: Codable, Hashable, Sendable {
@@ -3084,6 +3072,24 @@ extension Stripe.Shared {
     }
 }
 
+// payment_method_details_payment_record_momo
+extension Stripe.Shared {
+    public struct Momo: Codable, Hashable, Sendable {
+        /// Uniquely identifies this particular MoMo account.
+        public var fingerprint: String?
+        /// ID of the multi-use Mandate created by, or used to make, this MoMo payment.
+        public var mandate: String?
+
+        public init(
+            fingerprint: String? = nil,
+            mandate: String? = nil
+        ) {
+            self.fingerprint = fingerprint
+            self.mandate = mandate
+        }
+    }
+}
+
 // billing_credit_grants_resource_monetary_amount
 extension Stripe.Shared {
     public struct Monetary: Codable, Hashable, Sendable {
@@ -3129,6 +3135,20 @@ extension Stripe.Shared {
         public enum Funding: String, Codable, Hashable, Sendable {
             case card
             case points
+        }
+    }
+}
+
+// treasury_shared_resource_failure_details_network_details
+extension Stripe.Shared {
+    public struct NetworkDetails: Codable, Hashable, Sendable {
+        /// ACH return details.
+        public var ach: Stripe.Shared.Ach?
+
+        public init(
+            ach: Stripe.Shared.Ach? = nil
+        ) {
+            self.ach = ach
         }
     }
 }
@@ -3476,167 +3496,6 @@ extension Stripe.Shared {
         ) {
             self.available = available
             self.preferred = preferred
-        }
-    }
-}
-
-// payment_method_card_wallet
-extension Stripe.Shared {
-    public struct PaymentMethodCardWallet: Codable, Hashable, Sendable {
-        /// The last four digits of the device account number.
-        public var dynamicLast4: String?
-        /// The type of the card wallet, one of `amex_express_checkout`, `apple_pay`, `google_pay`, `masterpass`, `samsung_pay`.
-        public var `type`: Type?
-        /// The payload `type` selects.
-        public var details: Details
-
-        fileprivate enum CodingKeys: String, CodingKey {
-            case dynamicLast4
-            case `type`
-            case amexExpressCheckout
-            case applePay
-            case googlePay
-            case link
-            case masterpass
-            case samsungPay
-            case visaCheckout
-        }
-
-        public init(
-            dynamicLast4: String? = nil,
-            `type`: Type? = nil,
-            details: Details
-        ) {
-            self.dynamicLast4 = dynamicLast4
-            self.`type` = `type`
-            self.details = details
-        }
-
-        public init(from decoder: any Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.dynamicLast4 = try container.decodeIfPresent(String.self, forKey: .dynamicLast4)
-            self.`type` = try container.decodeIfPresent(Type.self, forKey: .`type`)
-            self.details = try Details(type: try container.decodeIfPresent(String.self, forKey: .type) ?? "", from: container)
-        }
-
-        public func encode(to encoder: any Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encodeIfPresent(dynamicLast4, forKey: .dynamicLast4)
-            try container.encodeIfPresent(`type`, forKey: .`type`)
-            try details.encode(into: &container)
-        }
-
-        /// The type of the card wallet, one of `amex_express_checkout`, `apple_pay`, `google_pay`, `masterpass`, `samsung_pay`.
-        public enum `Type`: String, Codable, Hashable, Sendable {
-            case amexExpressCheckout = "amex_express_checkout"
-            case applePay = "apple_pay"
-            case googlePay = "google_pay"
-            case link
-            case masterpass
-            case samsungPay = "samsung_pay"
-            case visaCheckout = "visa_checkout"
-        }
-
-        /// The payload `type` selects; `unknown` carries a type this package does not model.
-        public indirect enum Details: Hashable, Sendable {
-            case amexExpressCheckout(Stripe.Shared.AmexExpressCheckout)
-            case applePay(Stripe.Shared.PaymentMethodCardWalletApplePay)
-            case googlePay(Stripe.Shared.PaymentMethodCardWalletGooglePay)
-            case link(Stripe.Shared.Link)
-            case masterpass(Stripe.Shared.Masterpass)
-            case samsungPay(Stripe.Shared.SamsungPay)
-            case visaCheckout(Stripe.Shared.VisaCheckout)
-            case unknown(type: String)
-
-            public var amexExpressCheckout: Stripe.Shared.AmexExpressCheckout? {
-                if case .amexExpressCheckout(let value) = self { return value }
-                return nil
-            }
-            public var applePay: Stripe.Shared.PaymentMethodCardWalletApplePay? {
-                if case .applePay(let value) = self { return value }
-                return nil
-            }
-            public var googlePay: Stripe.Shared.PaymentMethodCardWalletGooglePay? {
-                if case .googlePay(let value) = self { return value }
-                return nil
-            }
-            public var link: Stripe.Shared.Link? {
-                if case .link(let value) = self { return value }
-                return nil
-            }
-            public var masterpass: Stripe.Shared.Masterpass? {
-                if case .masterpass(let value) = self { return value }
-                return nil
-            }
-            public var samsungPay: Stripe.Shared.SamsungPay? {
-                if case .samsungPay(let value) = self { return value }
-                return nil
-            }
-            public var visaCheckout: Stripe.Shared.VisaCheckout? {
-                if case .visaCheckout(let value) = self { return value }
-                return nil
-            }
-
-            fileprivate init(type: String, from container: KeyedDecodingContainer<CodingKeys>) throws {
-                switch type {
-                case "amex_express_checkout":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.AmexExpressCheckout.self, forKey: .amexExpressCheckout) {
-                        self = .amexExpressCheckout(value)
-                    } else {
-                        self = .unknown(type: type)
-                    }
-                case "apple_pay":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodCardWalletApplePay.self, forKey: .applePay) {
-                        self = .applePay(value)
-                    } else {
-                        self = .unknown(type: type)
-                    }
-                case "google_pay":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodCardWalletGooglePay.self, forKey: .googlePay) {
-                        self = .googlePay(value)
-                    } else {
-                        self = .unknown(type: type)
-                    }
-                case "link":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.Link.self, forKey: .link) {
-                        self = .link(value)
-                    } else {
-                        self = .unknown(type: type)
-                    }
-                case "masterpass":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.Masterpass.self, forKey: .masterpass) {
-                        self = .masterpass(value)
-                    } else {
-                        self = .unknown(type: type)
-                    }
-                case "samsung_pay":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.SamsungPay.self, forKey: .samsungPay) {
-                        self = .samsungPay(value)
-                    } else {
-                        self = .unknown(type: type)
-                    }
-                case "visa_checkout":
-                    if let value = try container.decodeIfPresent(Stripe.Shared.VisaCheckout.self, forKey: .visaCheckout) {
-                        self = .visaCheckout(value)
-                    } else {
-                        self = .unknown(type: type)
-                    }
-                default: self = .unknown(type: type)
-                }
-            }
-
-            fileprivate func encode(into container: inout KeyedEncodingContainer<CodingKeys>) throws {
-                switch self {
-                case .amexExpressCheckout(let value): try container.encode(value, forKey: .amexExpressCheckout)
-                case .applePay(let value): try container.encode(value, forKey: .applePay)
-                case .googlePay(let value): try container.encode(value, forKey: .googlePay)
-                case .link(let value): try container.encode(value, forKey: .link)
-                case .masterpass(let value): try container.encode(value, forKey: .masterpass)
-                case .samsungPay(let value): try container.encode(value, forKey: .samsungPay)
-                case .visaCheckout(let value): try container.encode(value, forKey: .visaCheckout)
-                default: break
-                }
-            }
         }
     }
 }
@@ -4349,11 +4208,15 @@ extension Stripe.Shared {
     public struct PaymentMethodDetailsPaymentRecordLink: Codable, Hashable, Sendable {
         /// Two-letter ISO code representing the funding source country beneath the Link payment.
         public var country: String?
+        /// The funding source group code applied to this Link payment at confirmation time.
+        public var fundingSourceGroup: String?
 
         public init(
-            country: String? = nil
+            country: String? = nil,
+            fundingSourceGroup: String? = nil
         ) {
             self.country = country
+            self.fundingSourceGroup = fundingSourceGroup
         }
     }
 }
@@ -4566,6 +4429,20 @@ extension Stripe.Shared {
     }
 }
 
+// payment_method_details_payment_record_paypay
+extension Stripe.Shared {
+    public struct PaymentMethodDetailsPaymentRecordPaypay: Codable, Hashable, Sendable {
+        /// Uniquely identifies this particular PayPay account.
+        public var fingerprint: String?
+
+        public init(
+            fingerprint: String? = nil
+        ) {
+            self.fingerprint = fingerprint
+        }
+    }
+}
+
 // payment_method_details_payment_record_payto
 extension Stripe.Shared {
     public struct PaymentMethodDetailsPaymentRecordPayto: Codable, Hashable, Sendable {
@@ -4721,6 +4598,20 @@ extension Stripe.Shared {
             self.fingerprint = fingerprint
             self.last4 = last4
             self.mandate = mandate
+        }
+    }
+}
+
+// payment_method_details_payment_record_sequra
+extension Stripe.Shared {
+    public struct PaymentMethodDetailsPaymentRecordSequra: Codable, Hashable, Sendable {
+        /// The SeQura transaction ID associated with this payment.
+        public var transactionId: String?
+
+        public init(
+            transactionId: String? = nil
+        ) {
+            self.transactionId = transactionId
         }
     }
 }
@@ -5123,24 +5014,6 @@ extension Stripe.Shared {
     }
 }
 
-// payment_method_link
-extension Stripe.Shared {
-    public struct PaymentMethodLink: Codable, Hashable, Sendable {
-        /// Account owner's email address.
-        public var email: String?
-        /// [Deprecated] This is a legacy parameter that no longer has any function.
-        public var persistentToken: String?
-
-        public init(
-            email: String? = nil,
-            persistentToken: String? = nil
-        ) {
-            self.email = email
-            self.persistentToken = persistentToken
-        }
-    }
-}
-
 // payment_method_options_us_bank_account_mandate_options
 extension Stripe.Shared {
     public struct PaymentMethodOptionsUsBankAccountMandateOptions: Codable, Hashable, Sendable {
@@ -5203,54 +5076,6 @@ extension Stripe.Shared {
 extension Stripe.Shared {
     public struct PaymentMethodSamsungPay: Codable, Hashable, Sendable {
         public init() {}
-    }
-}
-
-// payment_method_sepa_debit
-extension Stripe.Shared {
-    public struct PaymentMethodSepaDebit: Codable, Hashable, Sendable {
-        /// Bank code of bank associated with the bank account.
-        public var bankCode: String?
-        /// Branch code of bank associated with the bank account.
-        public var branchCode: String?
-        /// Two-letter ISO code representing the country the bank account is located in.
-        public var country: String?
-        /// Uniquely identifies this particular bank account.
-        public var fingerprint: String?
-        /// Information about the object that generated this PaymentMethod.
-        public var generatedFrom: Stripe.Shared.SepaDebitGeneratedFrom?
-        /// Last four characters of the IBAN.
-        public var last4: String?
-
-        public init(
-            bankCode: String? = nil,
-            branchCode: String? = nil,
-            country: String? = nil,
-            fingerprint: String? = nil,
-            generatedFrom: Stripe.Shared.SepaDebitGeneratedFrom? = nil,
-            last4: String? = nil
-        ) {
-            self.bankCode = bankCode
-            self.branchCode = branchCode
-            self.country = country
-            self.fingerprint = fingerprint
-            self.generatedFrom = generatedFrom
-            self.last4 = last4
-        }
-    }
-}
-
-// payment_method_upi
-extension Stripe.Shared {
-    public struct PaymentMethodUpi: Codable, Hashable, Sendable {
-        /// Customer's unique Virtual Payment Address.
-        public var vpa: String?
-
-        public init(
-            vpa: String? = nil
-        ) {
-            self.vpa = vpa
-        }
     }
 }
 
@@ -5419,41 +5244,6 @@ extension Stripe.Shared {
     }
 }
 
-// payments_primitives_payment_records_resource_payment_method_amazon_pay_details_resource_funding_resource_funding_card
-extension Stripe.Shared {
-    public struct PaymentsPrimitivesPaymentRecordsResourcePaymentMethodAmazonPayDetailsResourceFundingResourceFundingCard: Codable, Hashable, Sendable
-    {
-        /// Card brand.
-        public var brand: String?
-        /// Two-letter ISO code representing the country of the card.
-        public var country: String?
-        /// Two-digit number representing the card's expiration month.
-        public var expMonth: Int?
-        /// Four-digit number representing the card's expiration year.
-        public var expYear: Int?
-        /// Card funding type.
-        public var funding: String?
-        /// The last four digits of the card.
-        public var last4: String?
-
-        public init(
-            brand: String? = nil,
-            country: String? = nil,
-            expMonth: Int? = nil,
-            expYear: Int? = nil,
-            funding: String? = nil,
-            last4: String? = nil
-        ) {
-            self.brand = brand
-            self.country = country
-            self.expMonth = expMonth
-            self.expYear = expYear
-            self.funding = funding
-            self.last4 = last4
-        }
-    }
-}
-
 // payments_primitives_payment_records_resource_payment_method_card_details
 extension Stripe.Shared {
     /// Details of the card used for this payment attempt.
@@ -5498,6 +5288,8 @@ extension Stripe.Shared {
         public var networkToken: Stripe.Shared.NetworkToken?
         /// This is used by the financial networks to identify a transaction.
         public var networkTransactionId: String?
+        /// The transaction type that was passed for an off-session, Merchant-Initiated transaction, one of `recurring` or.
+        public var storedCredentialUsage: StoredCredentialUsage?
         /// Populated if this transaction used 3D Secure authentication.
         public var threeDSecure: Stripe.Shared.ThreeDSecure?
         /// If this Card is part of a card wallet, this contains the details of the card wallet.
@@ -5524,6 +5316,7 @@ extension Stripe.Shared {
             networkDeclineCode: String? = nil,
             networkToken: Stripe.Shared.NetworkToken? = nil,
             networkTransactionId: String? = nil,
+            storedCredentialUsage: StoredCredentialUsage? = nil,
             threeDSecure: Stripe.Shared.ThreeDSecure? = nil,
             wallet: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWallet? = nil
         ) {
@@ -5547,6 +5340,7 @@ extension Stripe.Shared {
             self.networkDeclineCode = networkDeclineCode
             self.networkToken = networkToken
             self.networkTransactionId = networkTransactionId
+            self.storedCredentialUsage = storedCredentialUsage
             self.threeDSecure = threeDSecure
             self.wallet = wallet
         }
@@ -5590,6 +5384,13 @@ extension Stripe.Shared {
             case unknown
             case visa
         }
+
+        /// The transaction type that was passed for an off-session, Merchant-Initiated transaction, one of `recurring` or.
+        public enum StoredCredentialUsage: String, Codable, Hashable, Sendable {
+            case installment
+            case recurring
+            case unscheduled
+        }
     }
 }
 
@@ -5598,7 +5399,7 @@ extension Stripe.Shared {
     public struct PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceChecks: Codable, Hashable, Sendable {
         /// If you provide a value for `address.line1`, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
         public var addressLine1Check: AddressLine1Check?
-        /// If you provide a address postal code, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If you provide an address postal code, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
         public var addressPostalCodeCheck: AddressPostalCodeCheck?
         /// If you provide a CVC, the check results is one of `pass`, `fail`, `unavailable`, or `unchecked`.
         public var cvcCheck: CvcCheck?
@@ -5621,7 +5422,7 @@ extension Stripe.Shared {
             case unchecked
         }
 
-        /// If you provide a address postal code, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
+        /// If you provide an address postal code, the check result is one of `pass`, `fail`, `unavailable`, or `unchecked`.
         public enum AddressPostalCodeCheck: String, Codable, Hashable, Sendable {
             case fail
             case pass
@@ -5656,23 +5457,103 @@ extension Stripe.Shared {
 // payments_primitives_payment_records_resource_payment_method_card_details_resource_wallet
 extension Stripe.Shared {
     public struct PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWallet: Codable, Hashable, Sendable {
-        public var applePay: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceApplePay?
         /// The last four digits of the device account number.
         public var dynamicLast4: String?
-        public var googlePay: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceGooglePay?
-        /// The type of the card wallet, one of `apple_pay` or `google_pay`.
+        /// The type of the card wallet, one of `apple_pay`, `google_pay`, or `link`.
         public var `type`: String?
+        /// The payload `type` selects.
+        public var details: Details
+
+        fileprivate enum CodingKeys: String, CodingKey {
+            case dynamicLast4
+            case `type`
+            case applePay
+            case googlePay
+            case link
+        }
 
         public init(
-            applePay: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceApplePay? = nil,
             dynamicLast4: String? = nil,
-            googlePay: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceGooglePay? = nil,
-            `type`: String? = nil
+            `type`: String? = nil,
+            details: Details
         ) {
-            self.applePay = applePay
             self.dynamicLast4 = dynamicLast4
-            self.googlePay = googlePay
             self.`type` = `type`
+            self.details = details
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            self.dynamicLast4 = try container.decodeIfPresent(String.self, forKey: .dynamicLast4)
+            self.`type` = try container.decodeIfPresent(String.self, forKey: .`type`)
+            self.details = try Details(type: try container.decodeIfPresent(String.self, forKey: .type) ?? "", from: container)
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encodeIfPresent(dynamicLast4, forKey: .dynamicLast4)
+            try container.encodeIfPresent(`type`, forKey: .`type`)
+            try details.encode(into: &container)
+        }
+
+        /// The payload `type` selects; `unknown` carries a type this package does not model.
+        public indirect enum Details: Hashable, Sendable {
+            case applePay(Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceApplePay)
+            case googlePay(Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceGooglePay)
+            case link(Stripe.Shared.Link)
+            case unknown(type: String)
+
+            public var applePay: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceApplePay? {
+                if case .applePay(let value) = self { return value }
+                return nil
+            }
+            public var googlePay: Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceGooglePay? {
+                if case .googlePay(let value) = self { return value }
+                return nil
+            }
+            public var link: Stripe.Shared.Link? {
+                if case .link(let value) = self { return value }
+                return nil
+            }
+
+            fileprivate init(type: String, from container: KeyedDecodingContainer<CodingKeys>) throws {
+                switch type {
+                case "apple_pay":
+                    if let value = try container.decodeIfPresent(
+                        Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceApplePay.self,
+                        forKey: .applePay
+                    ) {
+                        self = .applePay(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
+                case "google_pay":
+                    if let value = try container.decodeIfPresent(
+                        Stripe.Shared.PaymentsPrimitivesPaymentRecordsResourcePaymentMethodCardDetailsResourceWalletResourceGooglePay.self,
+                        forKey: .googlePay
+                    ) {
+                        self = .googlePay(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
+                case "link":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.Link.self, forKey: .link) {
+                        self = .link(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
+                default: self = .unknown(type: type)
+                }
+            }
+
+            fileprivate func encode(into container: inout KeyedEncodingContainer<CodingKeys>) throws {
+                switch self {
+                case .applePay(let value): try container.encode(value, forKey: .applePay)
+                case .googlePay(let value): try container.encode(value, forKey: .googlePay)
+                case .link(let value): try container.encode(value, forKey: .link)
+                default: break
+                }
+            }
         }
     }
 }
@@ -5747,6 +5628,7 @@ extension Stripe.Shared {
             case link
             case mbWay
             case mobilepay
+            case momo
             case multibanco
             case naverPay
             case nzBankAccount
@@ -5756,6 +5638,7 @@ extension Stripe.Shared {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -5765,6 +5648,7 @@ extension Stripe.Shared {
             case scalapay
             case sepaCreditTransfer
             case sepaDebit
+            case sequra
             case sofort
             case stripeAccount
             case sunbit
@@ -5838,6 +5722,7 @@ extension Stripe.Shared {
             case link(Stripe.Shared.PaymentMethodDetailsPaymentRecordLink)
             case mbWay(Stripe.Shared.PaymentMethodDetailsPaymentRecordMbWay)
             case mobilepay(Stripe.Shared.PaymentMethodDetailsPaymentRecordMobilepay)
+            case momo(Stripe.Shared.Momo)
             case multibanco(Stripe.Shared.PaymentMethodDetailsPaymentRecordMultibanco)
             case naverPay(Stripe.Shared.PaymentMethodDetailsPaymentRecordNaverPay)
             case nzBankAccount(Stripe.Shared.PaymentMethodDetailsPaymentRecordNzBankAccount)
@@ -5847,6 +5732,7 @@ extension Stripe.Shared {
             case payco(Stripe.Shared.PaymentMethodDetailsPaymentRecordPayco)
             case paynow(Stripe.Shared.PaymentMethodDetailsPaymentRecordPaynow)
             case paypal(Stripe.Shared.Paypal)
+            case paypay(Stripe.Shared.PaymentMethodDetailsPaymentRecordPaypay)
             case payto(Stripe.Shared.PaymentMethodDetailsPaymentRecordPayto)
             case pix(Stripe.Shared.PaymentMethodDetailsPaymentRecordPix)
             case promptpay(Stripe.Shared.PaymentMethodDetailsPaymentRecordPromptpay)
@@ -5856,6 +5742,7 @@ extension Stripe.Shared {
             case scalapay(Stripe.Shared.PaymentMethodDetailsPaymentRecordScalapay)
             case sepaCreditTransfer(Stripe.Shared.SepaCreditTransfer)
             case sepaDebit(Stripe.Shared.PaymentMethodDetailsPaymentRecordSepaDebit)
+            case sequra(Stripe.Shared.PaymentMethodDetailsPaymentRecordSequra)
             case sofort(Stripe.Shared.PaymentMethodDetailsPaymentRecordSofort)
             case stripeAccount(Stripe.Shared.StripeAccount)
             case sunbit(Stripe.Shared.PaymentMethodDetailsPaymentRecordSunbit)
@@ -6008,6 +5895,10 @@ extension Stripe.Shared {
                 if case .mobilepay(let value) = self { return value }
                 return nil
             }
+            public var momo: Stripe.Shared.Momo? {
+                if case .momo(let value) = self { return value }
+                return nil
+            }
             public var multibanco: Stripe.Shared.PaymentMethodDetailsPaymentRecordMultibanco? {
                 if case .multibanco(let value) = self { return value }
                 return nil
@@ -6044,6 +5935,10 @@ extension Stripe.Shared {
                 if case .paypal(let value) = self { return value }
                 return nil
             }
+            public var paypay: Stripe.Shared.PaymentMethodDetailsPaymentRecordPaypay? {
+                if case .paypay(let value) = self { return value }
+                return nil
+            }
             public var payto: Stripe.Shared.PaymentMethodDetailsPaymentRecordPayto? {
                 if case .payto(let value) = self { return value }
                 return nil
@@ -6078,6 +5973,10 @@ extension Stripe.Shared {
             }
             public var sepaDebit: Stripe.Shared.PaymentMethodDetailsPaymentRecordSepaDebit? {
                 if case .sepaDebit(let value) = self { return value }
+                return nil
+            }
+            public var sequra: Stripe.Shared.PaymentMethodDetailsPaymentRecordSequra? {
+                if case .sequra(let value) = self { return value }
                 return nil
             }
             public var sofort: Stripe.Shared.PaymentMethodDetailsPaymentRecordSofort? {
@@ -6346,6 +6245,12 @@ extension Stripe.Shared {
                     } else {
                         self = .unknown(type: type)
                     }
+                case "momo":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.Momo.self, forKey: .momo) {
+                        self = .momo(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
                 case "multibanco":
                     if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodDetailsPaymentRecordMultibanco.self, forKey: .multibanco)
                     {
@@ -6404,6 +6309,12 @@ extension Stripe.Shared {
                     } else {
                         self = .unknown(type: type)
                     }
+                case "paypay":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodDetailsPaymentRecordPaypay.self, forKey: .paypay) {
+                        self = .paypay(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
                 case "payto":
                     if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodDetailsPaymentRecordPayto.self, forKey: .payto) {
                         self = .payto(value)
@@ -6457,6 +6368,12 @@ extension Stripe.Shared {
                 case "sepa_debit":
                     if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodDetailsPaymentRecordSepaDebit.self, forKey: .sepaDebit) {
                         self = .sepaDebit(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
+                case "sequra":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.PaymentMethodDetailsPaymentRecordSequra.self, forKey: .sequra) {
+                        self = .sequra(value)
                     } else {
                         self = .unknown(type: type)
                     }
@@ -6564,6 +6481,7 @@ extension Stripe.Shared {
                 case .link(let value): try container.encode(value, forKey: .link)
                 case .mbWay(let value): try container.encode(value, forKey: .mbWay)
                 case .mobilepay(let value): try container.encode(value, forKey: .mobilepay)
+                case .momo(let value): try container.encode(value, forKey: .momo)
                 case .multibanco(let value): try container.encode(value, forKey: .multibanco)
                 case .naverPay(let value): try container.encode(value, forKey: .naverPay)
                 case .nzBankAccount(let value): try container.encode(value, forKey: .nzBankAccount)
@@ -6573,6 +6491,7 @@ extension Stripe.Shared {
                 case .payco(let value): try container.encode(value, forKey: .payco)
                 case .paynow(let value): try container.encode(value, forKey: .paynow)
                 case .paypal(let value): try container.encode(value, forKey: .paypal)
+                case .paypay(let value): try container.encode(value, forKey: .paypay)
                 case .payto(let value): try container.encode(value, forKey: .payto)
                 case .pix(let value): try container.encode(value, forKey: .pix)
                 case .promptpay(let value): try container.encode(value, forKey: .promptpay)
@@ -6582,6 +6501,7 @@ extension Stripe.Shared {
                 case .scalapay(let value): try container.encode(value, forKey: .scalapay)
                 case .sepaCreditTransfer(let value): try container.encode(value, forKey: .sepaCreditTransfer)
                 case .sepaDebit(let value): try container.encode(value, forKey: .sepaDebit)
+                case .sequra(let value): try container.encode(value, forKey: .sequra)
                 case .sofort(let value): try container.encode(value, forKey: .sofort)
                 case .stripeAccount(let value): try container.encode(value, forKey: .stripeAccount)
                 case .sunbit(let value): try container.encode(value, forKey: .sunbit)
@@ -6751,6 +6671,13 @@ extension Stripe.Shared {
             self.sellerProtection = sellerProtection
             self.transactionId = transactionId
         }
+    }
+}
+
+// payment_method_paypay
+extension Stripe.Shared {
+    public struct Paypay: Codable, Hashable, Sendable {
+        public init() {}
     }
 }
 
@@ -7101,20 +7028,40 @@ extension Stripe.Shared {
         public var createdBy: CreatedBy?
         /// Three-letter ISO currency code, in lowercase.
         public var currency: Stripe.Currency?
+        /// The balance destination to which the reserved funds are sent.
+        public var destination: Destination?
         /// Time at which the ReservePlan was disabled.
         public var disabledAt: Date?
-        public var fixedRelease: Stripe.Shared.FixedRelease?
         /// If the object exists in live mode, the value is `true`.
         public var livemode: Bool?
         /// Set of key-value pairs that you can attach to an object.
         public var metadata: [String: String]?
         /// The percent of each Charge to reserve.
         public var percent: Int?
-        public var rollingRelease: Stripe.Shared.RollingRelease?
         /// The current status of the ReservePlan.
         public var status: Status?
         /// The type of the ReservePlan.
         public var `type`: Type?
+        /// The payload `type` selects.
+        public var details: Details
+
+        fileprivate enum CodingKeys: String, CodingKey {
+            case id
+            case object
+            case created
+            case createdBy
+            case currency
+            case destination
+            case disabledAt
+            case livemode
+            case metadata
+            case percent
+            case status
+            case `type`
+            case fixedRelease
+            case manualRelease
+            case rollingRelease
+        }
 
         public init(
             id: ID,
@@ -7122,28 +7069,62 @@ extension Stripe.Shared {
             created: Date? = nil,
             createdBy: CreatedBy? = nil,
             currency: Stripe.Currency? = nil,
+            destination: Destination? = nil,
             disabledAt: Date? = nil,
-            fixedRelease: Stripe.Shared.FixedRelease? = nil,
             livemode: Bool? = nil,
             metadata: [String: String]? = nil,
             percent: Int? = nil,
-            rollingRelease: Stripe.Shared.RollingRelease? = nil,
             status: Status? = nil,
-            `type`: Type? = nil
+            `type`: Type? = nil,
+            details: Details
         ) {
             self.id = id
             self.object = object
             self.created = created
             self.createdBy = createdBy
             self.currency = currency
+            self.destination = destination
             self.disabledAt = disabledAt
-            self.fixedRelease = fixedRelease
             self.livemode = livemode
             self.metadata = metadata
             self.percent = percent
-            self.rollingRelease = rollingRelease
             self.status = status
             self.`type` = `type`
+            self.details = details
+        }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            self.id = try container.decode(ID.self, forKey: .id)
+            self.object = try container.decode(String.self, forKey: .object)
+            self.created = try container.decodeIfPresent(Date.self, forKey: .created)
+            self.createdBy = try container.decodeIfPresent(CreatedBy.self, forKey: .createdBy)
+            self.currency = try container.decodeIfPresent(Stripe.Currency.self, forKey: .currency)
+            self.destination = try container.decodeIfPresent(Destination.self, forKey: .destination)
+            self.disabledAt = try container.decodeIfPresent(Date.self, forKey: .disabledAt)
+            self.livemode = try container.decodeIfPresent(Bool.self, forKey: .livemode)
+            self.metadata = try container.decodeIfPresent([String: String].self, forKey: .metadata)
+            self.percent = try container.decodeIfPresent(Int.self, forKey: .percent)
+            self.status = try container.decodeIfPresent(Status.self, forKey: .status)
+            self.`type` = try container.decodeIfPresent(Type.self, forKey: .`type`)
+            self.details = try Details(type: try container.decodeIfPresent(String.self, forKey: .type) ?? "", from: container)
+        }
+
+        public func encode(to encoder: any Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(id, forKey: .id)
+            try container.encode(object, forKey: .object)
+            try container.encodeIfPresent(created, forKey: .created)
+            try container.encodeIfPresent(createdBy, forKey: .createdBy)
+            try container.encodeIfPresent(currency, forKey: .currency)
+            try container.encodeIfPresent(destination, forKey: .destination)
+            try container.encodeIfPresent(disabledAt, forKey: .disabledAt)
+            try container.encodeIfPresent(livemode, forKey: .livemode)
+            try container.encodeIfPresent(metadata, forKey: .metadata)
+            try container.encodeIfPresent(percent, forKey: .percent)
+            try container.encodeIfPresent(status, forKey: .status)
+            try container.encodeIfPresent(`type`, forKey: .`type`)
+            try details.encode(into: &container)
         }
 
         /// Indicates which party created this ReservePlan.
@@ -7152,17 +7133,83 @@ extension Stripe.Shared {
             case stripe
         }
 
+        /// The balance destination to which the reserved funds are sent.
+        public enum Destination: String, Codable, Hashable, Sendable {
+            case other
+            case riskReserved = "risk_reserved"
+            case settlementReserved = "settlement_reserved"
+        }
+
         /// The current status of the ReservePlan.
         public enum Status: String, Codable, Hashable, Sendable {
             case active
             case disabled
             case expired
+            case other
         }
 
         /// The type of the ReservePlan.
         public enum `Type`: String, Codable, Hashable, Sendable {
             case fixedRelease = "fixed_release"
+            case manualRelease = "manual_release"
+            case other
             case rollingRelease = "rolling_release"
+        }
+
+        /// The payload `type` selects; `unknown` carries a type this package does not model.
+        public indirect enum Details: Hashable, Sendable {
+            case fixedRelease(Stripe.Shared.FixedRelease)
+            case manualRelease(Stripe.Shared.ManualRelease)
+            case rollingRelease(Stripe.Shared.RollingRelease)
+            case other
+            case unknown(type: String)
+
+            public var fixedRelease: Stripe.Shared.FixedRelease? {
+                if case .fixedRelease(let value) = self { return value }
+                return nil
+            }
+            public var manualRelease: Stripe.Shared.ManualRelease? {
+                if case .manualRelease(let value) = self { return value }
+                return nil
+            }
+            public var rollingRelease: Stripe.Shared.RollingRelease? {
+                if case .rollingRelease(let value) = self { return value }
+                return nil
+            }
+
+            fileprivate init(type: String, from container: KeyedDecodingContainer<CodingKeys>) throws {
+                switch type {
+                case "fixed_release":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.FixedRelease.self, forKey: .fixedRelease) {
+                        self = .fixedRelease(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
+                case "manual_release":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.ManualRelease.self, forKey: .manualRelease) {
+                        self = .manualRelease(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
+                case "rolling_release":
+                    if let value = try container.decodeIfPresent(Stripe.Shared.RollingRelease.self, forKey: .rollingRelease) {
+                        self = .rollingRelease(value)
+                    } else {
+                        self = .unknown(type: type)
+                    }
+                case "other": self = .other
+                default: self = .unknown(type: type)
+                }
+            }
+
+            fileprivate func encode(into container: inout KeyedEncodingContainer<CodingKeys>) throws {
+                switch self {
+                case .fixedRelease(let value): try container.encode(value, forKey: .fixedRelease)
+                case .manualRelease(let value): try container.encode(value, forKey: .manualRelease)
+                case .rollingRelease(let value): try container.encode(value, forKey: .rollingRelease)
+                default: break
+                }
+            }
         }
     }
 }
@@ -7265,10 +7312,37 @@ extension Stripe.Shared {
     }
 }
 
-// invoice_payment_method_options_sepa_debit
+// payment_method_sepa_debit
 extension Stripe.Shared {
     public struct SepaDebit: Codable, Hashable, Sendable {
-        public init() {}
+        /// Bank code of bank associated with the bank account.
+        public var bankCode: String?
+        /// Branch code of bank associated with the bank account.
+        public var branchCode: String?
+        /// Two-letter ISO code representing the country the bank account is located in.
+        public var country: String?
+        /// Uniquely identifies this particular bank account.
+        public var fingerprint: String?
+        /// Information about the object that generated this PaymentMethod.
+        public var generatedFrom: Stripe.Shared.SepaDebitGeneratedFrom?
+        /// Last four characters of the IBAN.
+        public var last4: String?
+
+        public init(
+            bankCode: String? = nil,
+            branchCode: String? = nil,
+            country: String? = nil,
+            fingerprint: String? = nil,
+            generatedFrom: Stripe.Shared.SepaDebitGeneratedFrom? = nil,
+            last4: String? = nil
+        ) {
+            self.bankCode = bankCode
+            self.branchCode = branchCode
+            self.country = country
+            self.fingerprint = fingerprint
+            self.generatedFrom = generatedFrom
+            self.last4 = last4
+        }
     }
 }
 
@@ -7287,6 +7361,13 @@ extension Stripe.Shared {
             self._charge = Expandable(id: charge)
             self._setupAttempt = Expandable(id: setupAttempt)
         }
+    }
+}
+
+// payment_method_sequra
+extension Stripe.Shared {
+    public struct Sequra: Codable, Hashable, Sendable {
+        public init() {}
     }
 }
 
@@ -7605,6 +7686,7 @@ extension Stripe.Shared {
         public enum Sourcing: String, Codable, Hashable, Sendable {
             case destination
             case origin
+            case performance
         }
 
         /// The reasoning behind this tax, for example, if the product is tax exempt.
@@ -7653,7 +7735,9 @@ extension Stripe.Shared {
             case aoTin = "ao_tin"
             case arCuit = "ar_cuit"
             case auAbn = "au_abn"
+            case auAcn = "au_acn"
             case auArn = "au_arn"
+            case auWpn = "au_wpn"
             case awTin = "aw_tin"
             case azTin = "az_tin"
             case baTin = "ba_tin"
@@ -7667,6 +7751,7 @@ extension Stripe.Shared {
             case brCnpj = "br_cnpj"
             case brCpf = "br_cpf"
             case bsTin = "bs_tin"
+            case bwVat = "bw_vat"
             case byTin = "by_tin"
             case caBn = "ca_bn"
             case caGstHst = "ca_gst_hst"
@@ -7677,12 +7762,14 @@ extension Stripe.Shared {
             case cdNif = "cd_nif"
             case chUid = "ch_uid"
             case chVat = "ch_vat"
+            case ciVat = "ci_vat"
             case clTin = "cl_tin"
             case cmNiu = "cm_niu"
             case cnTin = "cn_tin"
             case coNit = "co_nit"
             case crTin = "cr_tin"
             case cvNif = "cv_nif"
+            case czDic = "cz_dic"
             case deStn = "de_stn"
             case doRcn = "do_rcn"
             case ecRuc = "ec_ruc"
@@ -7692,8 +7779,12 @@ extension Stripe.Shared {
             case euOssVat = "eu_oss_vat"
             case euVat = "eu_vat"
             case foVat = "fo_vat"
+            case frSiren = "fr_siren"
+            case frSiret = "fr_siret"
+            case frSpi = "fr_spi"
             case gbVat = "gb_vat"
             case geVat = "ge_vat"
+            case ghTin = "gh_tin"
             case giTin = "gi_tin"
             case gnNif = "gn_nif"
             case hkBr = "hk_br"
@@ -7703,6 +7794,7 @@ extension Stripe.Shared {
             case idNpwp = "id_npwp"
             case ilVat = "il_vat"
             case inGst = "in_gst"
+            case isKt = "is_kt"
             case isVat = "is_vat"
             case itCf = "it_cf"
             case jpCn = "jp_cn"
@@ -7718,23 +7810,28 @@ extension Stripe.Shared {
             case liVat = "li_vat"
             case lkVat = "lk_vat"
             case maVat = "ma_vat"
+            case mdCf = "md_cf"
             case mdVat = "md_vat"
             case mePib = "me_pib"
             case mkVat = "mk_vat"
             case mrNif = "mr_nif"
+            case muVat = "mu_vat"
             case mxRfc = "mx_rfc"
             case myFrp = "my_frp"
             case myItn = "my_itn"
             case mySst = "my_sst"
+            case mzNuit = "mz_nuit"
             case ngTin = "ng_tin"
             case noVat = "no_vat"
             case noVoec = "no_voec"
             case npPan = "np_pan"
+            case nzBn = "nz_bn"
             case nzGst = "nz_gst"
             case omVat = "om_vat"
             case peRuc = "pe_ruc"
             case phTin = "ph_tin"
             case plNip = "pl_nip"
+            case ptNif = "pt_nif"
             case pyRuc = "py_ruc"
             case roTin = "ro_tin"
             case rsPib = "rs_pib"
@@ -7744,12 +7841,15 @@ extension Stripe.Shared {
             case sgGst = "sg_gst"
             case sgUen = "sg_uen"
             case siTin = "si_tin"
+            case smCoe = "sm_coe"
             case snNinea = "sn_ninea"
             case srFin = "sr_fin"
             case svNit = "sv_nit"
             case thVat = "th_vat"
             case tjTin = "tj_tin"
             case trTin = "tr_tin"
+            case ttBir = "tt_bir"
+            case ttVat = "tt_vat"
             case twVat = "tw_vat"
             case tzVat = "tz_vat"
             case uaVat = "ua_vat"
@@ -7790,21 +7890,34 @@ extension Stripe.Shared {
 
         /// The tax type, such as `vat` or `sales_tax`.
         public enum TaxType: String, Codable, Hashable, Sendable {
+            case admissionsTax = "admissions_tax"
             case amusementTax = "amusement_tax"
+            case attendanceTax = "attendance_tax"
             case communicationsTax = "communications_tax"
+            case digitalExciseTax = "digital_excise_tax"
+            case entertainmentTax = "entertainment_tax"
+            case getFund = "get_fund"
+            case grossReceiptsTax = "gross_receipts_tax"
             case gst
+            case hospitalityTax = "hospitality_tax"
             case hst
             case igst
             case jct
             case leaseTax = "lease_tax"
+            case luxuryTax = "luxury_tax"
             case massTransitParkingTax = "mass_transit_parking_tax"
+            case nhil
             case parkingTax = "parking_tax"
             case pst
             case qst
+            case recyclingFee = "recycling_fee"
+            case resortTax = "resort_tax"
             case retailDeliveryFee = "retail_delivery_fee"
             case rst
             case salesTax = "sales_tax"
             case serviceTax = "service_tax"
+            case tourismTax = "tourism_tax"
+            case utilityUsersTax = "utility_users_tax"
             case vat
         }
     }
@@ -7954,6 +8067,8 @@ extension Stripe.Shared {
             case value1_0_2 = "1.0.2"
             case value2_1_0 = "2.1.0"
             case value2_2_0 = "2.2.0"
+            case value2_3_0 = "2.3.0"
+            case value2_3_1 = "2.3.1"
         }
     }
 }
@@ -8040,15 +8155,16 @@ extension Stripe.Shared {
     }
 }
 
-// invoice_payment_method_options_upi
+// payment_method_upi
 extension Stripe.Shared {
     public struct Upi: Codable, Hashable, Sendable {
-        public var mandateOptions: Stripe.Shared.InvoicePaymentMethodOptionsMandateOptionsUpi?
+        /// Customer's unique Virtual Payment Address.
+        public var vpa: String?
 
         public init(
-            mandateOptions: Stripe.Shared.InvoicePaymentMethodOptionsMandateOptionsUpi? = nil
+            vpa: String? = nil
         ) {
-            self.mandateOptions = mandateOptions
+            self.vpa = vpa
         }
     }
 }

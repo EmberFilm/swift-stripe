@@ -29,17 +29,38 @@ extension Stripe.Tax {
         public var description: String?
         /// A short name for the tax code.
         public var name: String?
+        /// An object that describes more information about the tax location required for this tax code.
+        public var requirements: Requirements?
 
         public init(
             id: ID,
             object: String,
             description: String? = nil,
-            name: String? = nil
+            name: String? = nil,
+            requirements: Requirements? = nil
         ) {
             self.id = id
             self.object = object
             self.description = description
             self.name = name
+            self.requirements = requirements
+        }
+
+        public struct Requirements: Codable, Hashable, Sendable {
+            /// Describes whether a performance location is required for a successful tax calculation with a tax code.
+            public var performanceLocation: PerformanceLocation?
+
+            public init(
+                performanceLocation: PerformanceLocation? = nil
+            ) {
+                self.performanceLocation = performanceLocation
+            }
+
+            /// Describes whether a performance location is required for a successful tax calculation with a tax code.
+            public enum PerformanceLocation: String, Codable, Hashable, Sendable {
+                case optional
+                case required
+            }
         }
     }
 }

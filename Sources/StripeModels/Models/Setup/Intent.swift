@@ -158,6 +158,7 @@ extension Stripe.Setup {
             case boleto
             case capchasePay = "capchase_pay"
             case card
+            case cardPresent = "card_present"
             case cashapp
             case checkScan = "check_scan"
             case clickToPay = "click_to_pay"
@@ -178,6 +179,7 @@ extension Stripe.Setup {
             case grabpay
             case idBankTransfer = "id_bank_transfer"
             case ideal
+            case interacPresent = "interac_present"
             case kakaoPay = "kakao_pay"
             case klarna
             case knet
@@ -286,6 +288,7 @@ extension Stripe.Setup {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -294,6 +297,7 @@ extension Stripe.Setup {
             case satispay
             case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -558,6 +562,7 @@ extension Stripe.Setup {
             public var amazonPay: AmazonPay?
             public var bacsDebit: BacsDebit?
             public var bizum: Bizum?
+            public var blik: Blik?
             @Boxed public var card: Card?
             public var cardPresent: CardPresent?
             public var klarna: Klarna?
@@ -574,6 +579,7 @@ extension Stripe.Setup {
                 amazonPay: AmazonPay? = nil,
                 bacsDebit: BacsDebit? = nil,
                 bizum: Bizum? = nil,
+                blik: Blik? = nil,
                 card: Card? = nil,
                 cardPresent: CardPresent? = nil,
                 klarna: Klarna? = nil,
@@ -589,6 +595,7 @@ extension Stripe.Setup {
                 self.amazonPay = amazonPay
                 self.bacsDebit = bacsDebit
                 self.bizum = bizum
+                self.blik = blik
                 self._card = Boxed(wrappedValue: card)
                 self.cardPresent = cardPresent
                 self.klarna = klarna
@@ -706,6 +713,31 @@ extension Stripe.Setup {
                 public init() {}
             }
 
+            public struct Blik: Codable, Hashable, Sendable {
+                public var mandateOptions: MandateOptions?
+
+                public init(
+                    mandateOptions: MandateOptions? = nil
+                ) {
+                    self.mandateOptions = mandateOptions
+                }
+
+                public struct MandateOptions: Codable, Hashable, Sendable {
+                    /// Date at which the mandate expires.
+                    public var expiresAt: Date?
+                    /// Type of the mandate.
+                    public var `type`: String?
+
+                    public init(
+                        expiresAt: Date? = nil,
+                        `type`: String? = nil
+                    ) {
+                        self.expiresAt = expiresAt
+                        self.`type` = `type`
+                    }
+                }
+            }
+
             public struct Card: Codable, Hashable, Sendable {
                 /// Configuration options for setting up an eMandate for cards issued in India.
                 public var mandateOptions: MandateOptions?
@@ -713,15 +745,19 @@ extension Stripe.Setup {
                 public var network: Network?
                 /// We strongly recommend that you rely on our SCA Engine to automatically prompt your customers for authentication based.
                 public var requestThreeDSecure: RequestThreeDSecure?
+                /// Set to indicate the future transaction type usage for the card being set up.
+                public var setupCredentialUsage: SetupCredentialUsage?
 
                 public init(
                     mandateOptions: MandateOptions? = nil,
                     network: Network? = nil,
-                    requestThreeDSecure: RequestThreeDSecure? = nil
+                    requestThreeDSecure: RequestThreeDSecure? = nil,
+                    setupCredentialUsage: SetupCredentialUsage? = nil
                 ) {
                     self.mandateOptions = mandateOptions
                     self.network = network
                     self.requestThreeDSecure = requestThreeDSecure
+                    self.setupCredentialUsage = setupCredentialUsage
                 }
 
                 /// Selected network to process this SetupIntent on.
@@ -746,6 +782,13 @@ extension Stripe.Setup {
                     case `any`
                     case automatic
                     case challenge
+                }
+
+                /// Set to indicate the future transaction type usage for the card being set up.
+                public enum SetupCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
                 }
 
                 public struct MandateOptions: Codable, Hashable, Sendable {

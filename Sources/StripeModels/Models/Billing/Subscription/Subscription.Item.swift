@@ -35,6 +35,8 @@ extension Stripe.Billing.Subscription {
         public var currentPeriodEnd: Date?
         /// The start time of this subscription item's current billing period.
         public var currentPeriodStart: Date?
+        /// The current trial that is applied to this subscription item.
+        public var currentTrial: CurrentTrial?
         /// The discounts applied to the subscription item.
         @ExpandableCollection<Stripe.Shared.Discount> public var discounts: [String]?
         /// Set of key-value pairs that you can attach to an object.
@@ -56,6 +58,7 @@ extension Stripe.Billing.Subscription {
             created: Int? = nil,
             currentPeriodEnd: Date? = nil,
             currentPeriodStart: Date? = nil,
+            currentTrial: CurrentTrial? = nil,
             discounts: [String]? = nil,
             metadata: [String: String]? = nil,
             plan: Stripe.Billing.Plan? = nil,
@@ -71,6 +74,7 @@ extension Stripe.Billing.Subscription {
             self.created = created
             self.currentPeriodEnd = currentPeriodEnd
             self.currentPeriodStart = currentPeriodStart
+            self.currentTrial = currentTrial
             self._discounts = ExpandableCollection(ids: discounts)
             self.metadata = metadata
             self._plan = Boxed(wrappedValue: plan)
@@ -78,6 +82,26 @@ extension Stripe.Billing.Subscription {
             self.quantity = quantity
             self.subscription = subscription
             self.taxRates = taxRates
+        }
+
+        /// The current trial attached to the subscription item.
+        public struct CurrentTrial: Codable, Hashable, Sendable {
+            /// The time the current trial ends.
+            public var endDate: Date?
+            /// The time the current trial started.
+            public var startDate: Date?
+            /// The Trial Offer ID applied to the subscription item.
+            public var trialOffer: String?
+
+            public init(
+                endDate: Date? = nil,
+                startDate: Date? = nil,
+                trialOffer: String? = nil
+            ) {
+                self.endDate = endDate
+                self.startDate = startDate
+                self.trialOffer = trialOffer
+            }
         }
     }
 }

@@ -6,6 +6,11 @@
  "created": 1,
  "current_period_end": 1700000000,
  "current_period_start": 1700000000,
+ "current_trial": {
+  "end_date": 1700000000,
+  "start_date": 1700000000,
+  "trial_offer": "trial_offer_1"
+ },
  "discounts": [
   "discount_1"
  ],
@@ -141,7 +146,7 @@
    "percentage": 1.5,
    "rate_type": "flat_amount",
    "state": "state_1",
-   "tax_type": "amusement_tax"
+   "tax_type": "admissions_tax"
   }
  ]
 }

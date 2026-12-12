@@ -187,7 +187,7 @@
       "percentage": 1.5,
       "rate_type": "flat_amount",
       "state": "state_1",
-      "tax_type": "amusement_tax"
+      "tax_type": "admissions_tax"
      }
     ],
     "description": "description_1",
@@ -266,6 +266,7 @@
     "pending_setup_intent": "setup_intent_1",
     "pending_update": {
      "billing_cycle_anchor": 1700000000,
+     "cancel_at_period_end": true,
      "discount": {
       "checkout_session": "checkout_session_1",
       "customer": "customer_1",
@@ -315,6 +316,12 @@
     "schedule": "subscription_schedule_1",
     "start_date": 1700000000,
     "status": "active",
+    "status_details": {
+     "paused": {
+      "transitioned_at": 1700000000,
+      "type": "subscription"
+     }
+    },
     "test_clock": "test_helpers.test_clock_1",
     "transfer_data": {
      "amount_percent": 1.5,
@@ -323,6 +330,7 @@
     "trial_end": 1700000000,
     "trial_settings": {
      "end_behavior": {
+      "billing_cycle_anchor": "now",
       "missing_payment_method": "cancel"
      }
     },

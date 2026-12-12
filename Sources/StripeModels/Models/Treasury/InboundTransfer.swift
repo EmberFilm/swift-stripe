@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Treasury {
-    /// Use InboundTransfers to add funds to your FinancialAccount via a PaymentMethod that is owned by you.
+    /// Legacy InboundTransfers are part of the v1 version of Treasury for platforms and do not support many of the features.
     public struct InboundTransfer: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID
@@ -115,11 +115,15 @@ extension Stripe.Treasury {
         public struct FailureDetails: Codable, Hashable, Sendable {
             /// Reason for the failure.
             public var code: Code?
+            /// Money movement network-specific details regarding the failure.
+            public var networkDetails: NetworkDetails?
 
             public init(
-                code: Code? = nil
+                code: Code? = nil,
+                networkDetails: NetworkDetails? = nil
             ) {
                 self.code = code
+                self.networkDetails = networkDetails
             }
 
             /// Reason for the failure.
@@ -137,6 +141,17 @@ extension Stripe.Treasury {
                 case invalidCurrency = "invalid_currency"
                 case noAccount = "no_account"
                 case other
+            }
+
+            public struct NetworkDetails: Codable, Hashable, Sendable {
+                /// ACH return details.
+                public var ach: Stripe.Shared.Ach?
+
+                public init(
+                    ach: Stripe.Shared.Ach? = nil
+                ) {
+                    self.ach = ach
+                }
             }
         }
 

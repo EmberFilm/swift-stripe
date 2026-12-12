@@ -1,0 +1,15 @@
+{
+ "address": {
+  "city": "city_1",
+  "country": "country_1",
+  "line1": "line1_1",
+  "line2": "line2_1",
+  "postal_code": "postal_code_1",
+  "state": "state_1"
+ },
+ "description": "description_1",
+ "id": "tax.location_1",
+ "livemode": true,
+ "object": "tax.location",
+ "type": "performance"
+}

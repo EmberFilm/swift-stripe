@@ -152,6 +152,7 @@ extension Stripe.Mandates {
                 case amazonPay
                 case auBecsDebit
                 case bacsDebit
+                case blik
                 case card
                 case cashapp
                 case kakaoPay
@@ -294,8 +295,51 @@ extension Stripe.Mandates {
                 }
             }
 
+            public struct Blik: Codable, Hashable, Sendable {
+                /// Date at which the mandate expires.
+                public var expiresAt: Date?
+                /// Type of the mandate.
+                public var `type`: String?
+
+                public init(
+                    expiresAt: Date? = nil,
+                    `type`: String? = nil
+                ) {
+                    self.expiresAt = expiresAt
+                    self.`type` = `type`
+                }
+            }
+
             public struct Card: Codable, Hashable, Sendable {
-                public init() {}
+                public var india: India?
+
+                public init(
+                    india: India? = nil
+                ) {
+                    self.india = india
+                }
+
+                public struct India: Codable, Hashable, Sendable {
+                    /// The reason why the mandate has an `inactive` status.
+                    public var inactiveReason: InactiveReason?
+
+                    public init(
+                        inactiveReason: InactiveReason? = nil
+                    ) {
+                        self.inactiveReason = inactiveReason
+                    }
+
+                    /// The reason why the mandate has an `inactive` status.
+                    public enum InactiveReason: String, Codable, Hashable, Sendable {
+                        case canceled
+                        case cardNotSupported = "card_not_supported"
+                        case currencyNotSupported = "currency_not_supported"
+                        case expired
+                        case issuerNotSupported = "issuer_not_supported"
+                        case processingError = "processing_error"
+                        case undetermined
+                    }
+                }
             }
 
             public struct Cashapp: Codable, Hashable, Sendable {
@@ -530,6 +574,7 @@ extension Stripe.Mandates {
                 case amazonPay(AmazonPay)
                 case auBecsDebit(AuBecsDebit)
                 case bacsDebit(BacsDebit)
+                case blik(Blik)
                 case card(Card)
                 case cashapp(Cashapp)
                 case kakaoPay(KakaoPay)
@@ -562,6 +607,10 @@ extension Stripe.Mandates {
                 }
                 public var bacsDebit: BacsDebit? {
                     if case .bacsDebit(let value) = self { return value }
+                    return nil
+                }
+                public var blik: Blik? {
+                    if case .blik(let value) = self { return value }
                     return nil
                 }
                 public var card: Card? {
@@ -652,6 +701,12 @@ extension Stripe.Mandates {
                     case "bacs_debit":
                         if let value = try container.decodeIfPresent(BacsDebit.self, forKey: .bacsDebit) {
                             self = .bacsDebit(value)
+                        } else {
+                            self = .unknown(type: type)
+                        }
+                    case "blik":
+                        if let value = try container.decodeIfPresent(Blik.self, forKey: .blik) {
+                            self = .blik(value)
                         } else {
                             self = .unknown(type: type)
                         }
@@ -761,6 +816,7 @@ extension Stripe.Mandates {
                     case .amazonPay(let value): try container.encode(value, forKey: .amazonPay)
                     case .auBecsDebit(let value): try container.encode(value, forKey: .auBecsDebit)
                     case .bacsDebit(let value): try container.encode(value, forKey: .bacsDebit)
+                    case .blik(let value): try container.encode(value, forKey: .blik)
                     case .card(let value): try container.encode(value, forKey: .card)
                     case .cashapp(let value): try container.encode(value, forKey: .cashapp)
                     case .kakaoPay(let value): try container.encode(value, forKey: .kakaoPay)

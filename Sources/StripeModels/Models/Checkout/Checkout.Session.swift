@@ -31,6 +31,8 @@ extension Stripe.Checkout {
         public var afterExpiration: AfterExpiration?
         /// Enables user redeemable promotion codes.
         public var allowPromotionCodes: Bool?
+        /// A list of the types of payment methods (e.g., `card`) this Checkout Session can accept.
+        public var allowedPaymentMethodTypes: [String]?
         /// Total of all items before discounts or taxes are applied.
         public var amountSubtotal: Int?
         /// Total of all items after discounts and taxes are applied.
@@ -103,7 +105,7 @@ extension Stripe.Checkout {
         @Expandable<Stripe.PaymentIntents.PaymentIntent, String> public var paymentIntent: String?
         /// The ID of the Payment Link that created this Session.
         @Expandable<Stripe.PaymentLink, String> public var paymentLink: String?
-        /// Configure whether a Checkout Session should collect a payment method for sessions with mode `payment`.
+        /// Configure whether a Checkout Session should collect a payment method.
         public var paymentMethodCollection: PaymentMethodCollection?
         /// Information about the payment method configuration used for this Checkout session if using dynamic payment methods.
         public var paymentMethodConfigurationDetails: Stripe.Shared.PaymentMethodConfigurationDetails?
@@ -157,6 +159,7 @@ extension Stripe.Checkout {
             adaptivePricing: AdaptivePricing? = nil,
             afterExpiration: AfterExpiration? = nil,
             allowPromotionCodes: Bool? = nil,
+            allowedPaymentMethodTypes: [String]? = nil,
             amountSubtotal: Int? = nil,
             amountTotal: Int? = nil,
             automaticTax: AutomaticTax? = nil,
@@ -226,6 +229,7 @@ extension Stripe.Checkout {
             self.adaptivePricing = adaptivePricing
             self.afterExpiration = afterExpiration
             self.allowPromotionCodes = allowPromotionCodes
+            self.allowedPaymentMethodTypes = allowedPaymentMethodTypes
             self.amountSubtotal = amountSubtotal
             self.amountTotal = amountTotal
             self.automaticTax = automaticTax
@@ -320,6 +324,7 @@ extension Stripe.Checkout {
             case fil
             case fr
             case frCA = "fr-CA"
+            case hiIN = "hi-IN"
             case hr
             case hu
             case id
@@ -361,7 +366,7 @@ extension Stripe.Checkout {
             case web
         }
 
-        /// Configure whether a Checkout Session should collect a payment method for sessions with mode `payment`.
+        /// Configure whether a Checkout Session should collect a payment method.
         public enum PaymentMethodCollection: String, Codable, Hashable, Sendable {
             case always
             case ifRequired = "if_required"
@@ -451,6 +456,8 @@ extension Stripe.Checkout {
         }
 
         public struct AutomaticTax: Codable, Hashable, Sendable {
+            /// Controls how much address information Checkout collects when automatic tax is enabled.
+            public var addressCollectionPrecision: AddressCollectionPrecision?
             /// Indicates whether automatic tax is enabled for the session.
             public var enabled: Bool?
             /// The account that's liable for tax.
@@ -461,15 +468,23 @@ extension Stripe.Checkout {
             public var status: Status?
 
             public init(
+                addressCollectionPrecision: AddressCollectionPrecision? = nil,
                 enabled: Bool? = nil,
                 liability: Stripe.Shared.ConnectAccountReference? = nil,
                 provider: String? = nil,
                 status: Status? = nil
             ) {
+                self.addressCollectionPrecision = addressCollectionPrecision
                 self.enabled = enabled
                 self.liability = liability
                 self.provider = provider
                 self.status = status
+            }
+
+            /// Controls how much address information Checkout collects when automatic tax is enabled.
+            public enum AddressCollectionPrecision: String, Codable, Hashable, Sendable {
+                case full
+                case minimal
             }
 
             /// The status of the most recent automated tax calculation for this session.
@@ -1042,7 +1057,9 @@ extension Stripe.Checkout {
                     case aoTin = "ao_tin"
                     case arCuit = "ar_cuit"
                     case auAbn = "au_abn"
+                    case auAcn = "au_acn"
                     case auArn = "au_arn"
+                    case auWpn = "au_wpn"
                     case awTin = "aw_tin"
                     case azTin = "az_tin"
                     case baTin = "ba_tin"
@@ -1056,6 +1073,7 @@ extension Stripe.Checkout {
                     case brCnpj = "br_cnpj"
                     case brCpf = "br_cpf"
                     case bsTin = "bs_tin"
+                    case bwVat = "bw_vat"
                     case byTin = "by_tin"
                     case caBn = "ca_bn"
                     case caGstHst = "ca_gst_hst"
@@ -1066,12 +1084,14 @@ extension Stripe.Checkout {
                     case cdNif = "cd_nif"
                     case chUid = "ch_uid"
                     case chVat = "ch_vat"
+                    case ciVat = "ci_vat"
                     case clTin = "cl_tin"
                     case cmNiu = "cm_niu"
                     case cnTin = "cn_tin"
                     case coNit = "co_nit"
                     case crTin = "cr_tin"
                     case cvNif = "cv_nif"
+                    case czDic = "cz_dic"
                     case deStn = "de_stn"
                     case doRcn = "do_rcn"
                     case ecRuc = "ec_ruc"
@@ -1081,8 +1101,12 @@ extension Stripe.Checkout {
                     case euOssVat = "eu_oss_vat"
                     case euVat = "eu_vat"
                     case foVat = "fo_vat"
+                    case frSiren = "fr_siren"
+                    case frSiret = "fr_siret"
+                    case frSpi = "fr_spi"
                     case gbVat = "gb_vat"
                     case geVat = "ge_vat"
+                    case ghTin = "gh_tin"
                     case giTin = "gi_tin"
                     case gnNif = "gn_nif"
                     case hkBr = "hk_br"
@@ -1092,6 +1116,7 @@ extension Stripe.Checkout {
                     case idNpwp = "id_npwp"
                     case ilVat = "il_vat"
                     case inGst = "in_gst"
+                    case isKt = "is_kt"
                     case isVat = "is_vat"
                     case itCf = "it_cf"
                     case jpCn = "jp_cn"
@@ -1107,23 +1132,28 @@ extension Stripe.Checkout {
                     case liVat = "li_vat"
                     case lkVat = "lk_vat"
                     case maVat = "ma_vat"
+                    case mdCf = "md_cf"
                     case mdVat = "md_vat"
                     case mePib = "me_pib"
                     case mkVat = "mk_vat"
                     case mrNif = "mr_nif"
+                    case muVat = "mu_vat"
                     case mxRfc = "mx_rfc"
                     case myFrp = "my_frp"
                     case myItn = "my_itn"
                     case mySst = "my_sst"
+                    case mzNuit = "mz_nuit"
                     case ngTin = "ng_tin"
                     case noVat = "no_vat"
                     case noVoec = "no_voec"
                     case npPan = "np_pan"
+                    case nzBn = "nz_bn"
                     case nzGst = "nz_gst"
                     case omVat = "om_vat"
                     case peRuc = "pe_ruc"
                     case phTin = "ph_tin"
                     case plNip = "pl_nip"
+                    case ptNif = "pt_nif"
                     case pyRuc = "py_ruc"
                     case roTin = "ro_tin"
                     case rsPib = "rs_pib"
@@ -1133,12 +1163,15 @@ extension Stripe.Checkout {
                     case sgGst = "sg_gst"
                     case sgUen = "sg_uen"
                     case siTin = "si_tin"
+                    case smCoe = "sm_coe"
                     case snNinea = "sn_ninea"
                     case srFin = "sr_fin"
                     case svNit = "sv_nit"
                     case thVat = "th_vat"
                     case tjTin = "tj_tin"
                     case trTin = "tr_tin"
+                    case ttBir = "tt_bir"
+                    case ttVat = "tt_vat"
                     case twVat = "tw_vat"
                     case tzVat = "tz_vat"
                     case uaVat = "ua_vat"
@@ -1363,6 +1396,7 @@ extension Stripe.Checkout {
             public var satispay: Satispay?
             public var scalapay: Scalapay?
             public var sepaDebit: SepaDebit?
+            public var sequra: Sequra?
             public var sofort: Sofort?
             public var sunbit: Sunbit?
             public var swish: Swish?
@@ -1411,6 +1445,7 @@ extension Stripe.Checkout {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -1458,6 +1493,7 @@ extension Stripe.Checkout {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -1684,12 +1720,18 @@ extension Stripe.Checkout {
 
             public struct Bancontact: Codable, Hashable, Sendable {
                 /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
-                public var setupFutureUsage: String?
+                public var setupFutureUsage: SetupFutureUsage?
 
                 public init(
-                    setupFutureUsage: String? = nil
+                    setupFutureUsage: SetupFutureUsage? = nil
                 ) {
                     self.setupFutureUsage = setupFutureUsage
+                }
+
+                /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+                public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
+                    case none
+                    case offSession = "off_session"
                 }
             }
 
@@ -2418,6 +2460,17 @@ extension Stripe.Checkout {
                     ) {
                         self.referencePrefix = referencePrefix
                     }
+                }
+            }
+
+            public struct Sequra: Codable, Hashable, Sendable {
+                /// Controls when the funds will be captured from the customer's account.
+                public var captureMethod: String?
+
+                public init(
+                    captureMethod: String? = nil
+                ) {
+                    self.captureMethod = captureMethod
                 }
             }
 

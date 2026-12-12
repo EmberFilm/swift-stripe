@@ -39,6 +39,8 @@ extension Stripe.Checkout.Session.Create {
         public var afterExpiration: AfterExpiration?
         /// Enables user redeemable promotion codes.
         public var allowPromotionCodes: Bool?
+        /// A list of the types of payment methods (e.g., `card`) this Checkout Session can accept.
+        public var allowedPaymentMethodTypes: [AllowedPaymentMethodTypes]?
         /// Settings for automatic tax lookup for this session and resulting payments, invoices, and subscriptions.
         public var automaticTax: AutomaticTax?
         /// Specify whether Checkout should collect the customer's billing address.
@@ -105,9 +107,7 @@ extension Stripe.Checkout.Session.Create {
         public var paymentMethodData: PaymentMethodData?
         /// Payment-method-specific configuration.
         public var paymentMethodOptions: PaymentMethodOptions?
-        /// A list of the types of payment methods (e.g., `card`) this Checkout Session can accept.
-        public var paymentMethodTypes: [PaymentMethodTypes]?
-        /// This property is used to set up permissions for various actions (e.g., update) on the CheckoutSession object.
+        /// This property is used to set up permissions for various actions (for example, update) on the CheckoutSession object.
         public var permissions: Permissions?
         /// Controls phone number collection settings for the session.
         public var phoneNumberCollection: PhoneNumberCollection?
@@ -140,6 +140,7 @@ extension Stripe.Checkout.Session.Create {
             adaptivePricing: AdaptivePricing? = nil,
             afterExpiration: AfterExpiration? = nil,
             allowPromotionCodes: Bool? = nil,
+            allowedPaymentMethodTypes: [AllowedPaymentMethodTypes]? = nil,
             automaticTax: AutomaticTax? = nil,
             billingAddressCollection: BillingAddressCollection? = nil,
             brandingSettings: BrandingSettings? = nil,
@@ -173,7 +174,6 @@ extension Stripe.Checkout.Session.Create {
             paymentMethodConfiguration: String? = nil,
             paymentMethodData: PaymentMethodData? = nil,
             paymentMethodOptions: PaymentMethodOptions? = nil,
-            paymentMethodTypes: [PaymentMethodTypes]? = nil,
             permissions: Permissions? = nil,
             phoneNumberCollection: PhoneNumberCollection? = nil,
             redirectOnCompletion: RedirectOnCompletion? = nil,
@@ -192,6 +192,7 @@ extension Stripe.Checkout.Session.Create {
             self.adaptivePricing = adaptivePricing
             self.afterExpiration = afterExpiration
             self.allowPromotionCodes = allowPromotionCodes
+            self.allowedPaymentMethodTypes = allowedPaymentMethodTypes
             self.automaticTax = automaticTax
             self.billingAddressCollection = billingAddressCollection
             self.brandingSettings = brandingSettings
@@ -225,7 +226,6 @@ extension Stripe.Checkout.Session.Create {
             self.paymentMethodConfiguration = paymentMethodConfiguration
             self.paymentMethodData = paymentMethodData
             self.paymentMethodOptions = paymentMethodOptions
-            self.paymentMethodTypes = paymentMethodTypes
             self.permissions = permissions
             self.phoneNumberCollection = phoneNumberCollection
             self.redirectOnCompletion = redirectOnCompletion
@@ -240,6 +240,65 @@ extension Stripe.Checkout.Session.Create {
             self.taxIdCollection = taxIdCollection
             self.uiMode = uiMode
             self.walletOptions = walletOptions
+        }
+
+        public enum AllowedPaymentMethodTypes: String, Codable, Hashable, Sendable {
+            case acssDebit = "acss_debit"
+            case affirm
+            case afterpayClearpay = "afterpay_clearpay"
+            case alipay
+            case alma
+            case amazonPay = "amazon_pay"
+            case auBecsDebit = "au_becs_debit"
+            case bacsDebit = "bacs_debit"
+            case bancontact
+            case billie
+            case bizum
+            case blik
+            case boleto
+            case card
+            case cashapp
+            case crypto
+            case customerBalance = "customer_balance"
+            case eps
+            case fpx
+            case giropay
+            case grabpay
+            case ideal
+            case kakaoPay = "kakao_pay"
+            case klarna
+            case konbini
+            case krCard = "kr_card"
+            case link
+            case mbWay = "mb_way"
+            case mobilepay
+            case multibanco
+            case naverPay = "naver_pay"
+            case nzBankAccount = "nz_bank_account"
+            case oxxo
+            case p24
+            case payByBank = "pay_by_bank"
+            case payco
+            case paynow
+            case paypal
+            case paypay
+            case payto
+            case pix
+            case promptpay
+            case revolutPay = "revolut_pay"
+            case samsungPay = "samsung_pay"
+            case satispay
+            case scalapay
+            case sepaDebit = "sepa_debit"
+            case sequra
+            case sofort
+            case sunbit
+            case swish
+            case twint
+            case upi
+            case usBankAccount = "us_bank_account"
+            case wechatPay = "wechat_pay"
+            case zip
         }
 
         public enum BillingAddressCollection: String, Codable, Hashable, Sendable {
@@ -290,6 +349,7 @@ extension Stripe.Checkout.Session.Create {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -298,6 +358,7 @@ extension Stripe.Checkout.Session.Create {
             case satispay
             case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -324,6 +385,7 @@ extension Stripe.Checkout.Session.Create {
             case fil
             case fr
             case frCA = "fr-CA"
+            case hiIN = "hi-IN"
             case hr
             case hu
             case id
@@ -366,63 +428,6 @@ extension Stripe.Checkout.Session.Create {
         public enum PaymentMethodCollection: String, Codable, Hashable, Sendable {
             case always
             case ifRequired = "if_required"
-        }
-
-        public enum PaymentMethodTypes: String, Codable, Hashable, Sendable {
-            case acssDebit = "acss_debit"
-            case affirm
-            case afterpayClearpay = "afterpay_clearpay"
-            case alipay
-            case alma
-            case amazonPay = "amazon_pay"
-            case auBecsDebit = "au_becs_debit"
-            case bacsDebit = "bacs_debit"
-            case bancontact
-            case billie
-            case bizum
-            case blik
-            case boleto
-            case card
-            case cashapp
-            case crypto
-            case customerBalance = "customer_balance"
-            case eps
-            case fpx
-            case giropay
-            case grabpay
-            case ideal
-            case kakaoPay = "kakao_pay"
-            case klarna
-            case konbini
-            case krCard = "kr_card"
-            case link
-            case mbWay = "mb_way"
-            case mobilepay
-            case multibanco
-            case naverPay = "naver_pay"
-            case nzBankAccount = "nz_bank_account"
-            case oxxo
-            case p24
-            case payByBank = "pay_by_bank"
-            case payco
-            case paynow
-            case paypal
-            case payto
-            case pix
-            case promptpay
-            case revolutPay = "revolut_pay"
-            case samsungPay = "samsung_pay"
-            case satispay
-            case scalapay
-            case sepaDebit = "sepa_debit"
-            case sofort
-            case sunbit
-            case swish
-            case twint
-            case upi
-            case usBankAccount = "us_bank_account"
-            case wechatPay = "wechat_pay"
-            case zip
         }
 
         public enum RedirectOnCompletion: String, Codable, Hashable, Sendable {
@@ -488,17 +493,26 @@ extension Stripe.Checkout.Session.Create {
 
         /// Settings for automatic tax lookup for this session and resulting payments, invoices, and subscriptions.
         public struct AutomaticTax: Codable, Hashable, Sendable {
+            /// Controls how much address information Checkout collects when automatic_tax is enabled.
+            public var addressCollectionPrecision: AddressCollectionPrecision?
             /// Set to `true` to calculate tax automatically using the customer's location.
             public var enabled: Bool
             /// The account that's liable for tax.
             public var liability: Liability?
 
             public init(
+                addressCollectionPrecision: AddressCollectionPrecision? = nil,
                 enabled: Bool,
                 liability: Liability? = nil
             ) {
+                self.addressCollectionPrecision = addressCollectionPrecision
                 self.enabled = enabled
                 self.liability = liability
+            }
+
+            public enum AddressCollectionPrecision: String, Codable, Hashable, Sendable {
+                case full
+                case minimal
             }
 
             /// The account that's liable for tax.
@@ -1055,7 +1069,7 @@ extension Stripe.Checkout.Session.Create {
             public var metadata: [String: String]?
             /// The ID of the Price or Plan object.
             public var price: String?
-            /// Data used to generate a new Price object inline.
+            /// Data used to generate a new Price object inline, for dynamic pricing when the amount isn't known ahead of time.
             public var priceData: PriceData?
             /// The quantity of the line item being purchased.
             public var quantity: Int?
@@ -1098,7 +1112,7 @@ extension Stripe.Checkout.Session.Create {
                 }
             }
 
-            /// Data used to generate a new Price object inline.
+            /// Data used to generate a new Price object inline, for dynamic pricing when the amount isn't known ahead of time.
             public struct PriceData: Codable, Hashable, Sendable {
                 /// Three-letter ISO currency code, in lowercase.
                 public var currency: Stripe.Currency
@@ -1151,6 +1165,8 @@ extension Stripe.Checkout.Session.Create {
                     public var name: String
                     /// A tax code ID.
                     public var taxCode: String?
+                    /// Tax details for this product, including the tax code and an optional performance location.
+                    public var taxDetails: TaxDetails?
                     /// A label that represents units of this product.
                     public var unitLabel: String?
 
@@ -1160,6 +1176,7 @@ extension Stripe.Checkout.Session.Create {
                         metadata: [String: String]? = nil,
                         name: String,
                         taxCode: String? = nil,
+                        taxDetails: TaxDetails? = nil,
                         unitLabel: String? = nil
                     ) {
                         self.description = description
@@ -1167,7 +1184,24 @@ extension Stripe.Checkout.Session.Create {
                         self.metadata = metadata
                         self.name = name
                         self.taxCode = taxCode
+                        self.taxDetails = taxDetails
                         self.unitLabel = unitLabel
+                    }
+
+                    /// Tax details for this product, including the tax code and an optional performance location.
+                    public struct TaxDetails: Codable, Hashable, Sendable {
+                        /// A tax location ID.
+                        public var performanceLocation: String?
+                        /// A tax code ID.
+                        public var taxCode: String?
+
+                        public init(
+                            performanceLocation: String? = nil,
+                            taxCode: String? = nil
+                        ) {
+                            self.performanceLocation = performanceLocation
+                            self.taxCode = taxCode
+                        }
                     }
                 }
 
@@ -1478,6 +1512,8 @@ extension Stripe.Checkout.Session.Create {
             public var bancontact: Bancontact?
             /// contains details about the Billie payment method options.
             public var billie: Billie?
+            /// contains details about the BLIK payment method options.
+            public var blik: Blik?
             /// contains details about the Boleto payment method options.
             public var boleto: Boleto?
             /// contains details about the Card payment method options.
@@ -1542,6 +1578,8 @@ extension Stripe.Checkout.Session.Create {
             public var scalapay: Scalapay?
             /// contains details about the Sepa Debit payment method options.
             public var sepaDebit: SepaDebit?
+            /// contains details about the SeQura payment method options.
+            public var sequra: Sequra?
             /// contains details about the Sofort payment method options.
             public var sofort: Sofort?
             /// contains details about the Sunbit payment method options.
@@ -1568,6 +1606,7 @@ extension Stripe.Checkout.Session.Create {
                 bacsDebit: BacsDebit? = nil,
                 bancontact: Bancontact? = nil,
                 billie: Billie? = nil,
+                blik: Blik? = nil,
                 boleto: Boleto? = nil,
                 card: Card? = nil,
                 cashapp: Cashapp? = nil,
@@ -1600,6 +1639,7 @@ extension Stripe.Checkout.Session.Create {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -1618,6 +1658,7 @@ extension Stripe.Checkout.Session.Create {
                 self.bacsDebit = bacsDebit
                 self.bancontact = bancontact
                 self.billie = billie
+                self.blik = blik
                 self.boleto = boleto
                 self.card = card
                 self.cashapp = cashapp
@@ -1650,6 +1691,7 @@ extension Stripe.Checkout.Session.Create {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -1882,12 +1924,17 @@ extension Stripe.Checkout.Session.Create {
             /// contains details about the Bancontact payment method options.
             public struct Bancontact: Codable, Hashable, Sendable {
                 /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
-                public var setupFutureUsage: String?
+                public var setupFutureUsage: SetupFutureUsage?
 
                 public init(
-                    setupFutureUsage: String? = nil
+                    setupFutureUsage: SetupFutureUsage? = nil
                 ) {
                     self.setupFutureUsage = setupFutureUsage
+                }
+
+                public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
+                    case none
+                    case offSession = "off_session"
                 }
             }
 
@@ -1900,6 +1947,39 @@ extension Stripe.Checkout.Session.Create {
                     captureMethod: String? = nil
                 ) {
                     self.captureMethod = captureMethod
+                }
+            }
+
+            /// contains details about the BLIK payment method options.
+            public struct Blik: Codable, Hashable, Sendable {
+                /// Additional fields for Mandate creation.
+                public var mandateOptions: MandateOptions?
+                public var setupFutureUsage: SetupFutureUsage?
+
+                public init(
+                    mandateOptions: MandateOptions? = nil,
+                    setupFutureUsage: SetupFutureUsage? = nil
+                ) {
+                    self.mandateOptions = mandateOptions
+                    self.setupFutureUsage = setupFutureUsage
+                }
+
+                public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
+                    case value = ""
+                    case none
+                    case offSession = "off_session"
+                }
+
+                /// Additional fields for Mandate creation.
+                public struct MandateOptions: Codable, Hashable, Sendable {
+                    /// Date when the mandate expires and no further payments will be charged.
+                    public var expiresAt: Date?
+
+                    public init(
+                        expiresAt: Date? = nil
+                    ) {
+                        self.expiresAt = expiresAt
+                    }
                 }
             }
 
@@ -2650,7 +2730,7 @@ extension Stripe.Checkout.Session.Create {
             public struct Pix: Codable, Hashable, Sendable {
                 /// Determines if the amount includes the IOF tax.
                 public var amountIncludesIof: AmountIncludesIof?
-                /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
+                /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
                 public var expiresAfterSeconds: Int?
                 /// Additional fields for mandate creation.
                 public var mandateOptions: MandateOptions?
@@ -2834,6 +2914,18 @@ extension Stripe.Checkout.Session.Create {
                     ) {
                         self.referencePrefix = referencePrefix
                     }
+                }
+            }
+
+            /// contains details about the SeQura payment method options.
+            public struct Sequra: Codable, Hashable, Sendable {
+                /// Controls when the funds will be captured from the customer's account.
+                public var captureMethod: String?
+
+                public init(
+                    captureMethod: String? = nil
+                ) {
+                    self.captureMethod = captureMethod
                 }
             }
 
@@ -3036,7 +3128,7 @@ extension Stripe.Checkout.Session.Create {
             }
         }
 
-        /// This property is used to set up permissions for various actions (e.g., update) on the CheckoutSession object.
+        /// This property is used to set up permissions for various actions (for example, update) on the CheckoutSession object.
         public struct Permissions: Codable, Hashable, Sendable {
             /// Determines which entity is allowed to update the shipping details.
             public var updateShippingDetails: UpdateShippingDetails?
@@ -3676,13 +3768,44 @@ extension Stripe.Checkout.Session.Create {
 
             /// All invoices will be billed using the specified settings.
             public struct InvoiceSettings: Codable, Hashable, Sendable {
+                /// The account tax IDs associated with the subscription.
+                public var accountTaxIds: Stripe.Clearable<[String]>?
+                /// A list of up to 4 custom fields to be displayed on the invoice.
+                public var customFields: Stripe.Clearable<[CustomFields]>?
+                /// An arbitrary string attached to the object.
+                public var description: String?
+                /// Footer to be displayed on the invoice.
+                public var footer: String?
                 /// The connected account that issues the invoice.
                 public var issuer: Issuer?
 
                 public init(
+                    accountTaxIds: Stripe.Clearable<[String]>? = nil,
+                    customFields: Stripe.Clearable<[CustomFields]>? = nil,
+                    description: String? = nil,
+                    footer: String? = nil,
                     issuer: Issuer? = nil
                 ) {
+                    self.accountTaxIds = accountTaxIds
+                    self.customFields = customFields
+                    self.description = description
+                    self.footer = footer
                     self.issuer = issuer
+                }
+
+                public struct CustomFields: Codable, Hashable, Sendable {
+                    /// The name of the custom field.
+                    public var name: String
+                    /// The value of the custom field.
+                    public var value: String
+
+                    public init(
+                        name: String,
+                        value: String
+                    ) {
+                        self.name = name
+                        self.value = value
+                    }
                 }
 
                 /// The connected account that issues the invoice.
@@ -3980,6 +4103,8 @@ extension Stripe.Checkout.Session.Update {
         public var lineItems: [LineItems]?
         /// Set of key-value pairs that you can attach to an object.
         public var metadata: Stripe.Clearable<[String: String]>?
+        /// A subset of parameters to apply to the PaymentIntent for Checkout Sessions in `payment` mode.
+        public var paymentIntentData: PaymentIntentData?
         /// The shipping rate options to apply to this Session.
         public var shippingOptions: Stripe.Clearable<[ShippingOptions]>?
 
@@ -3988,12 +4113,14 @@ extension Stripe.Checkout.Session.Update {
             expand: [String]? = nil,
             lineItems: [LineItems]? = nil,
             metadata: Stripe.Clearable<[String: String]>? = nil,
+            paymentIntentData: PaymentIntentData? = nil,
             shippingOptions: Stripe.Clearable<[ShippingOptions]>? = nil
         ) {
             self.collectedInformation = collectedInformation
             self.expand = expand
             self.lineItems = lineItems
             self.metadata = metadata
+            self.paymentIntentData = paymentIntentData
             self.shippingOptions = shippingOptions
         }
 
@@ -4066,7 +4193,7 @@ extension Stripe.Checkout.Session.Update {
             public var metadata: Stripe.Clearable<[String: String]>?
             /// The ID of the Price.
             public var price: String?
-            /// Data used to generate a new Price object inline.
+            /// Data used to generate a new Price object inline, for dynamic pricing when the amount isn't known ahead of time.
             public var priceData: PriceData?
             /// The quantity of the line item being purchased.
             public var quantity: Int?
@@ -4111,7 +4238,7 @@ extension Stripe.Checkout.Session.Update {
                 }
             }
 
-            /// Data used to generate a new Price object inline.
+            /// Data used to generate a new Price object inline, for dynamic pricing when the amount isn't known ahead of time.
             public struct PriceData: Codable, Hashable, Sendable {
                 /// Three-letter ISO currency code, in lowercase.
                 public var currency: Stripe.Currency
@@ -4164,6 +4291,8 @@ extension Stripe.Checkout.Session.Update {
                     public var name: String
                     /// A tax code ID.
                     public var taxCode: String?
+                    /// Tax details for this product, including the tax code and an optional performance location.
+                    public var taxDetails: TaxDetails?
                     /// A label that represents units of this product.
                     public var unitLabel: String?
 
@@ -4173,6 +4302,7 @@ extension Stripe.Checkout.Session.Update {
                         metadata: [String: String]? = nil,
                         name: String,
                         taxCode: String? = nil,
+                        taxDetails: TaxDetails? = nil,
                         unitLabel: String? = nil
                     ) {
                         self.description = description
@@ -4180,7 +4310,24 @@ extension Stripe.Checkout.Session.Update {
                         self.metadata = metadata
                         self.name = name
                         self.taxCode = taxCode
+                        self.taxDetails = taxDetails
                         self.unitLabel = unitLabel
+                    }
+
+                    /// Tax details for this product, including the tax code and an optional performance location.
+                    public struct TaxDetails: Codable, Hashable, Sendable {
+                        /// A tax location ID.
+                        public var performanceLocation: String?
+                        /// A tax code ID.
+                        public var taxCode: String?
+
+                        public init(
+                            performanceLocation: String? = nil,
+                            taxCode: String? = nil
+                        ) {
+                            self.performanceLocation = performanceLocation
+                            self.taxCode = taxCode
+                        }
                     }
                 }
 
@@ -4206,6 +4353,40 @@ extension Stripe.Checkout.Session.Update {
                         case year
                     }
                 }
+            }
+        }
+
+        /// A subset of parameters to apply to the PaymentIntent for Checkout Sessions in `payment` mode.
+        public struct PaymentIntentData: Codable, Hashable, Sendable {
+            /// An arbitrary string attached to the object.
+            public var description: String?
+            /// Set of key-value pairs that you can attach to an object.
+            public var metadata: Stripe.Clearable<[String: String]>?
+            /// Indicates that you intend to make future payments with the payment method collected by this Checkout Session.
+            public var setupFutureUsage: SetupFutureUsage?
+            /// Text that appears on the customer's statement as the statement descriptor for a non-card charge.
+            public var statementDescriptor: String?
+            /// Provides information about a card charge.
+            public var statementDescriptorSuffix: String?
+
+            public init(
+                description: String? = nil,
+                metadata: Stripe.Clearable<[String: String]>? = nil,
+                setupFutureUsage: SetupFutureUsage? = nil,
+                statementDescriptor: String? = nil,
+                statementDescriptorSuffix: String? = nil
+            ) {
+                self.description = description
+                self.metadata = metadata
+                self.setupFutureUsage = setupFutureUsage
+                self.statementDescriptor = statementDescriptor
+                self.statementDescriptorSuffix = statementDescriptorSuffix
+            }
+
+            public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
+                case value = ""
+                case offSession = "off_session"
+                case onSession = "on_session"
             }
         }
 

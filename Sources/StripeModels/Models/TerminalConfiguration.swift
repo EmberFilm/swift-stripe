@@ -34,9 +34,11 @@ public struct TerminalConfiguration: Codable, Hashable, Sendable, Identifiable {
     /// String indicating the name of the Configuration object, set by the user.
     public var name: String?
     public var offline: Offline?
+    public var readerSecurity: ReaderSecurity?
     public var rebootWindow: RebootWindow?
     public var stripeS700: StripeS700?
     public var stripeS710: StripeS710?
+    public var stripeT600: StripeT600?
     public var tipping: Tipping?
     public var verifoneM425: VerifoneM425?
     public var verifoneP400: VerifoneP400?
@@ -55,9 +57,11 @@ public struct TerminalConfiguration: Codable, Hashable, Sendable, Identifiable {
         livemode: Bool? = nil,
         name: String? = nil,
         offline: Offline? = nil,
+        readerSecurity: ReaderSecurity? = nil,
         rebootWindow: RebootWindow? = nil,
         stripeS700: StripeS700? = nil,
         stripeS710: StripeS710? = nil,
+        stripeT600: StripeT600? = nil,
         tipping: Tipping? = nil,
         verifoneM425: VerifoneM425? = nil,
         verifoneP400: VerifoneP400? = nil,
@@ -75,9 +79,11 @@ public struct TerminalConfiguration: Codable, Hashable, Sendable, Identifiable {
         self.livemode = livemode
         self.name = name
         self.offline = offline
+        self.readerSecurity = readerSecurity
         self.rebootWindow = rebootWindow
         self.stripeS700 = stripeS700
         self.stripeS710 = stripeS710
+        self.stripeT600 = stripeT600
         self.tipping = tipping
         self.verifoneM425 = verifoneM425
         self.verifoneP400 = verifoneP400
@@ -131,6 +137,17 @@ public struct TerminalConfiguration: Codable, Hashable, Sendable, Identifiable {
         }
     }
 
+    public struct ReaderSecurity: Codable, Hashable, Sendable {
+        /// Passcode used to access a reader's admin menu.
+        public var adminMenuPasscode: String?
+
+        public init(
+            adminMenuPasscode: String? = nil
+        ) {
+            self.adminMenuPasscode = adminMenuPasscode
+        }
+    }
+
     public struct RebootWindow: Codable, Hashable, Sendable {
         /// Integer between 0 to 23 that represents the end hour of the reboot time window.
         public var endHour: Int?
@@ -158,6 +175,17 @@ public struct TerminalConfiguration: Codable, Hashable, Sendable, Identifiable {
     }
 
     public struct StripeS710: Codable, Hashable, Sendable {
+        /// A File ID representing an image to display on the reader.
+        @Expandable<Stripe.Files.File, String> public var splashscreen: String?
+
+        public init(
+            splashscreen: String? = nil
+        ) {
+            self._splashscreen = Expandable(id: splashscreen)
+        }
+    }
+
+    public struct StripeT600: Codable, Hashable, Sendable {
         /// A File ID representing an image to display on the reader.
         @Expandable<Stripe.Files.File, String> public var splashscreen: String?
 

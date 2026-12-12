@@ -19,6 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Tax {
+    /// A Tax Calculation Line Item represents a single item in a tax calculation.
     public struct CalculationLineItem: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID
@@ -32,6 +33,8 @@ extension Stripe.Tax {
         public var livemode: Bool?
         /// Set of key-value pairs that you can attach to an object.
         public var metadata: [String: String]?
+        /// Indicates the line item represents a performance where the venue location might determine the tax, not the customer.
+        public var performanceLocation: String?
         /// The ID of an existing Product.
         public var product: String?
         /// The number of units of the item being purchased.
@@ -52,6 +55,7 @@ extension Stripe.Tax {
             amountTax: Int? = nil,
             livemode: Bool? = nil,
             metadata: [String: String]? = nil,
+            performanceLocation: String? = nil,
             product: String? = nil,
             quantity: Int? = nil,
             reference: String? = nil,
@@ -65,6 +69,7 @@ extension Stripe.Tax {
             self.amountTax = amountTax
             self.livemode = livemode
             self.metadata = metadata
+            self.performanceLocation = performanceLocation
             self.product = product
             self.quantity = quantity
             self.reference = reference

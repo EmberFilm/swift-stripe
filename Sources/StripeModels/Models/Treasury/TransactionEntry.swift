@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Treasury {
-    /// TransactionEntries represent individual units of money movements within a single Transaction.
+    /// Legacy TransactionEntries are part of the v1 version of Treasury for platforms and do not support many of the.
     public struct TransactionEntry: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID

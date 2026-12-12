@@ -28,6 +28,7 @@ extension Stripe.Events.Event {
         case account(Stripe.Connect.Account)
         case application(Stripe.Connect.Application)
         case applicationFee(Stripe.Connect.Application.Fee)
+        case appsInstall(Stripe.Connect.AppInstall)
         case balance(Stripe.Balance)
         case balanceSettings(Stripe.BalanceSettings)
         case bankAccount(BankAccount)
@@ -97,6 +98,7 @@ extension Stripe.Events.Event {
         case taxRate(Stripe.Tax.Rate)
         case terminalReader(Stripe.Terminal.Readers.Reader)
         case testHelpersTestClock(Stripe.Billing.TestClocks.TestClock)
+        case threeDSecureAuthentication(Stripe.ThreeDSecure.Authentication)
         case topup(Stripe.Connect.TopUp)
         case transfer(Stripe.Connect.Transfer)
         case treasuryCreditReversal(Stripe.Treasury.CreditReversal)
@@ -167,12 +169,11 @@ extension Stripe.Events.Event {
             case "account": return .account(try Stripe.Connect.Account(from: decoder))
             case "application": return .application(try Stripe.Connect.Application(from: decoder))
             case "application_fee": return .applicationFee(try Stripe.Connect.Application.Fee(from: decoder))
+            case "apps.install": return .appsInstall(try Stripe.Connect.AppInstall(from: decoder))
             case "balance": return .balance(try Stripe.Balance(from: decoder))
             case "balance_settings": return .balanceSettings(try Stripe.BalanceSettings(from: decoder))
             case "bank_account": return .bankAccount(try BankAccount(from: decoder))
             case "billing.alert_triggered": return .billingAlertTriggered(try Stripe.Billing.AlertTriggered(from: decoder))
-            case "billing.credit_balance_transaction":
-                return .billingCreditBalanceTransaction(try Stripe.Billing.Credit.Balance.Transaction(from: decoder))
             default: return nil
             }
         }
@@ -180,6 +181,8 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup1(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "billing.credit_balance_transaction":
+                return .billingCreditBalanceTransaction(try Stripe.Billing.Credit.Balance.Transaction(from: decoder))
             case "billing.credit_grant": return .billingCreditGrant(try Stripe.Billing.Credit.Grant(from: decoder))
             case "billing.meter": return .billingMeter(try Stripe.Billing.Meter(from: decoder))
             case "billing_portal.configuration": return .billingPortalConfiguration(try Stripe.Billing.Customer.Portal.Configuration(from: decoder))
@@ -187,7 +190,6 @@ extension Stripe.Events.Event {
             case "capability": return .capability(try Stripe.Connect.Capability(from: decoder))
             case "card": return .card(try Card(from: decoder))
             case "cash_balance": return .cashBalance(try Stripe.Customers.CustomerCashBalance(from: decoder))
-            case "charge": return .charge(try Stripe.Charges.Charge(from: decoder))
             default: return nil
             }
         }
@@ -195,6 +197,7 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup2(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "charge": return .charge(try Stripe.Charges.Charge(from: decoder))
             case "checkout.session": return .checkoutSession(try Stripe.Checkout.Session(from: decoder))
             case "climate.order": return .climateOrder(try Stripe.Climate.Order(from: decoder))
             case "climate.product": return .climateProduct(try Stripe.Climate.Product(from: decoder))
@@ -203,7 +206,6 @@ extension Stripe.Events.Event {
             case "customer": return .customer(try Stripe.Customers.Customer(from: decoder))
             case "customer_cash_balance_transaction":
                 return .customerCashBalanceTransaction(try Stripe.Customers.CashBalanceTransaction(from: decoder))
-            case "discount": return .discount(try Stripe.Products.Discount(from: decoder))
             default: return nil
             }
         }
@@ -211,6 +213,7 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup3(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "discount": return .discount(try Stripe.Products.Discount(from: decoder))
             case "dispute": return .dispute(try Stripe.Disputes.Dispute(from: decoder))
             case "entitlements.active_entitlement_summary":
                 return .entitlementsActiveEntitlementSummary(try Stripe.Entitlements.ActiveEntitlementSummary(from: decoder))
@@ -220,7 +223,6 @@ extension Stripe.Events.Event {
             case "financial_connections.authorization":
                 return .financialConnectionsAuthorization(try FinancialConnections.Authorization(from: decoder))
             case "identity.verification_session": return .identityVerificationSession(try VerificationSession(from: decoder))
-            case "invoice": return .invoice(try Stripe.Billing.Invoice(from: decoder))
             default: return nil
             }
         }
@@ -228,6 +230,7 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup4(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "invoice": return .invoice(try Stripe.Billing.Invoice(from: decoder))
             case "invoice_payment": return .invoicePayment(try Stripe.Billing.Invoice.Payment(from: decoder))
             case "invoiceitem": return .invoiceitem(try Stripe.Billing.Invoice.Item(from: decoder))
             case "issuing.authorization": return .issuingAuthorization(try Authorization(from: decoder))
@@ -235,7 +238,6 @@ extension Stripe.Events.Event {
             case "issuing.cardholder": return .issuingCardholder(try Cardholder(from: decoder))
             case "issuing.dispute": return .issuingDispute(try IssuingDispute(from: decoder))
             case "issuing.personalization_design": return .issuingPersonalizationDesign(try Stripe.Issuing.PersonalizationDesign(from: decoder))
-            case "issuing.token": return .issuingToken(try Stripe.Issuing.Token(from: decoder))
             default: return nil
             }
         }
@@ -243,6 +245,7 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup5(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "issuing.token": return .issuingToken(try Stripe.Issuing.Token(from: decoder))
             case "issuing.transaction": return .issuingTransaction(try Transaction(from: decoder))
             case "mandate": return .mandate(try Stripe.Mandates.Mandate(from: decoder))
             case "payment_intent": return .paymentIntent(try Stripe.PaymentIntents.PaymentIntent(from: decoder))
@@ -250,7 +253,6 @@ extension Stripe.Events.Event {
             case "payment_method": return .paymentMethod(try Stripe.PaymentMethods.PaymentMethod(from: decoder))
             case "payout": return .payout(try Stripe.Payouts.Payout(from: decoder))
             case "person": return .person(try Stripe.Connect.Person(from: decoder))
-            case "plan": return .plan(try Stripe.Billing.Plan(from: decoder))
             default: return nil
             }
         }
@@ -258,6 +260,7 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup6(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "plan": return .plan(try Stripe.Billing.Plan(from: decoder))
             case "price": return .price(try Stripe.Products.Price(from: decoder))
             case "product": return .product(try Stripe.Products.Product(from: decoder))
             case "promotion_code": return .promotionCode(try Promotion.Code(from: decoder))
@@ -265,7 +268,6 @@ extension Stripe.Events.Event {
             case "radar.early_fraud_warning": return .radarEarlyFraudWarning(try Stripe.Fraud.EarlyFraudWarnings.EarlyFraudWarning(from: decoder))
             case "refund": return .refund(try Stripe.Refunds.Refund(from: decoder))
             case "reporting.report_run": return .reportingReportRun(try ReportRun(from: decoder))
-            case "reporting.report_type": return .reportingReportType(try ReportType(from: decoder))
             default: return nil
             }
         }
@@ -273,6 +275,7 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup7(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "reporting.report_type": return .reportingReportType(try ReportType(from: decoder))
             case "reserve.hold": return .reserveHold(try Stripe.Reserve.Hold(from: decoder))
             case "reserve.plan": return .reservePlan(try Stripe.Reserve.Plan(from: decoder))
             case "reserve.release": return .reserveRelease(try Stripe.Reserve.Release(from: decoder))
@@ -280,7 +283,6 @@ extension Stripe.Events.Event {
             case "scheduled_query_run": return .scheduledQueryRun(try ScheduledQueryRun(from: decoder))
             case "setup_intent": return .setupIntent(try Stripe.Setup.Intent(from: decoder))
             case "source": return .source(try Source(from: decoder))
-            case "source_mandate_notification": return .sourceMandateNotification(try SourceMandateNotification(from: decoder))
             default: return nil
             }
         }
@@ -288,6 +290,7 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup8(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "source_mandate_notification": return .sourceMandateNotification(try SourceMandateNotification(from: decoder))
             case "source_transaction": return .sourceTransaction(try Stripe.SourceTransaction(from: decoder))
             case "subscription": return .subscription(try Stripe.Billing.Subscription(from: decoder))
             case "subscription_schedule": return .subscriptionSchedule(try Stripe.Billing.Subscription.Schedule(from: decoder))
@@ -295,7 +298,6 @@ extension Stripe.Events.Event {
             case "tax_id": return .taxId(try Stripe.Tax.ID(from: decoder))
             case "tax_rate": return .taxRate(try Stripe.Tax.Rate(from: decoder))
             case "terminal.reader": return .terminalReader(try Stripe.Terminal.Readers.Reader(from: decoder))
-            case "test_helpers.test_clock": return .testHelpersTestClock(try Stripe.Billing.TestClocks.TestClock(from: decoder))
             default: return nil
             }
         }
@@ -303,14 +305,14 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup9(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "test_helpers.test_clock": return .testHelpersTestClock(try Stripe.Billing.TestClocks.TestClock(from: decoder))
+            case "three_d_secure.authentication": return .threeDSecureAuthentication(try Stripe.ThreeDSecure.Authentication(from: decoder))
             case "topup": return .topup(try Stripe.Connect.TopUp(from: decoder))
             case "transfer": return .transfer(try Stripe.Connect.Transfer(from: decoder))
             case "treasury.credit_reversal": return .treasuryCreditReversal(try Stripe.Treasury.CreditReversal(from: decoder))
             case "treasury.debit_reversal": return .treasuryDebitReversal(try Stripe.Treasury.DebitReversal(from: decoder))
             case "treasury.financial_account": return .treasuryFinancialAccount(try Stripe.Treasury.FinancialAccount(from: decoder))
             case "treasury.inbound_transfer": return .treasuryInboundTransfer(try Stripe.Treasury.InboundTransfer(from: decoder))
-            case "treasury.outbound_payment": return .treasuryOutboundPayment(try Stripe.Treasury.OutboundPayment(from: decoder))
-            case "treasury.outbound_transfer": return .treasuryOutboundTransfer(try Stripe.Treasury.OutboundTransfer(from: decoder))
             default: return nil
             }
         }
@@ -318,6 +320,8 @@ extension Stripe.Events.Event {
         @inline(never)
         private static func decodeGroup10(_ object: String, _ decoder: any Decoder) throws -> Object? {
             switch object {
+            case "treasury.outbound_payment": return .treasuryOutboundPayment(try Stripe.Treasury.OutboundPayment(from: decoder))
+            case "treasury.outbound_transfer": return .treasuryOutboundTransfer(try Stripe.Treasury.OutboundTransfer(from: decoder))
             case "treasury.received_credit": return .treasuryReceivedCredit(try Stripe.Treasury.ReceivedCredit(from: decoder))
             case "treasury.received_debit": return .treasuryReceivedDebit(try Stripe.Treasury.ReceivedDebit(from: decoder))
             default: return nil
@@ -329,6 +333,7 @@ extension Stripe.Events.Event {
             case .account(let value): try value.encode(to: encoder)
             case .application(let value): try value.encode(to: encoder)
             case .applicationFee(let value): try value.encode(to: encoder)
+            case .appsInstall(let value): try value.encode(to: encoder)
             case .balance(let value): try value.encode(to: encoder)
             case .balanceSettings(let value): try value.encode(to: encoder)
             case .bankAccount(let value): try value.encode(to: encoder)
@@ -398,6 +403,7 @@ extension Stripe.Events.Event {
             case .taxRate(let value): try value.encode(to: encoder)
             case .terminalReader(let value): try value.encode(to: encoder)
             case .testHelpersTestClock(let value): try value.encode(to: encoder)
+            case .threeDSecureAuthentication(let value): try value.encode(to: encoder)
             case .topup(let value): try value.encode(to: encoder)
             case .transfer(let value): try value.encode(to: encoder)
             case .treasuryCreditReversal(let value): try value.encode(to: encoder)

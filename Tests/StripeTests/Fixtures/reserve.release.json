@@ -3,13 +3,14 @@
  "created": 1700000000,
  "created_by": "application",
  "currency": "usd",
+ "destination": "other",
  "id": "reserve.release_1",
  "livemode": true,
  "metadata": {
   "key": "metadata_1"
  },
  "object": "reserve.release",
- "reason": "bulk_hold_expiry",
+ "reason": "hold_expired",
  "released_at": 1700000000,
  "reserve_hold": "reserve.hold_1",
  "reserve_plan": "reserve.plan_1",

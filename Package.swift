@@ -64,6 +64,7 @@ let package = Package(
         .target(name: "StripeSetup", dependencies: ["StripeModels", "StripeCore"]),
         .target(name: "StripeTax", dependencies: ["StripeModels", "StripeCore", "StripeIssuing"]),
         .target(name: "StripeTerminal", dependencies: ["StripeModels", "StripeCore"]),
+        .target(name: "StripeThreeDSecure", dependencies: ["StripeModels", "StripeCore"]),
         .target(name: "StripeTokens", dependencies: ["StripeModels", "StripeCore"]),
         .target(name: "StripeTreasury", dependencies: ["StripeModels", "StripeCore", "StripeIssuing"]),
         .target(name: "StripeWebElements", dependencies: ["StripeModels", "StripeCore"]),
@@ -81,8 +82,8 @@ let package = Package(
                 "StripeConnect", "StripeCustomers", "StripeDisputes", "StripeEntitlements", "StripeEvents", "StripeFileLinks", "StripeFiles",
                 "StripeFinancialConnections", "StripeForwarding", "StripeFraud", "StripeIdentity", "StripeIssuing", "StripeMandates", "StripeMisc",
                 "StripePaymentIntents", "StripePaymentMethodConfigurations", "StripePaymentMethods", "StripePayouts", "StripeProducts",
-                "StripePromotion", "StripeRefunds", "StripeReporting", "StripeSetup", "StripeTax", "StripeTerminal", "StripeTokens", "StripeTreasury",
-                "StripeWebElements",
+                "StripePromotion", "StripeRefunds", "StripeReporting", "StripeSetup", "StripeTax", "StripeTerminal", "StripeThreeDSecure",
+                "StripeTokens", "StripeTreasury", "StripeWebElements",
             ]
         ),
         .testTarget(

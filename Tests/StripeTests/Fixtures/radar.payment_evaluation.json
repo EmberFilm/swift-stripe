@@ -111,6 +111,16 @@
  },
  "recommended_action": "block",
  "signals": {
+  "early_fraud_warning": {
+   "evaluated_at": 1700000000,
+   "risk_level": "elevated",
+   "score": 1.5
+  },
+  "fraudulent_dispute": {
+   "evaluated_at": 1700000000,
+   "risk_level": "elevated",
+   "score": 1.5
+  },
   "fraudulent_payment": {
    "evaluated_at": 1700000000,
    "risk_level": "elevated",

@@ -19,6 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Tax {
+    /// A Tax Transaction Line Item represents an individual item in a Tax Transaction.
     public struct TransactionLineItem: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID

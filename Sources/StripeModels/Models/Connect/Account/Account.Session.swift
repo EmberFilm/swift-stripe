@@ -70,8 +70,11 @@ extension Stripe.Connect.Account {
             public var payoutReconciliationReport: PayoutReconciliationReport?
             public var payouts: Payouts?
             public var payoutsList: PayoutsList?
+            public var reportingChart: ReportingChart?
             public var taxRegistrations: TaxRegistrations?
             public var taxSettings: TaxSettings?
+            public var terminalHardwareOrders: TerminalHardwareOrders?
+            public var terminalHardwareShop: TerminalHardwareShop?
 
             public init(
                 accountManagement: AccountManagement? = nil,
@@ -94,8 +97,11 @@ extension Stripe.Connect.Account {
                 payoutReconciliationReport: PayoutReconciliationReport? = nil,
                 payouts: Payouts? = nil,
                 payoutsList: PayoutsList? = nil,
+                reportingChart: ReportingChart? = nil,
                 taxRegistrations: TaxRegistrations? = nil,
-                taxSettings: TaxSettings? = nil
+                taxSettings: TaxSettings? = nil,
+                terminalHardwareOrders: TerminalHardwareOrders? = nil,
+                terminalHardwareShop: TerminalHardwareShop? = nil
             ) {
                 self.accountManagement = accountManagement
                 self.accountOnboarding = accountOnboarding
@@ -117,8 +123,11 @@ extension Stripe.Connect.Account {
                 self.payoutReconciliationReport = payoutReconciliationReport
                 self.payouts = payouts
                 self.payoutsList = payoutsList
+                self.reportingChart = reportingChart
                 self.taxRegistrations = taxRegistrations
                 self.taxSettings = taxSettings
+                self.terminalHardwareOrders = terminalHardwareOrders
+                self.terminalHardwareShop = terminalHardwareShop
             }
 
             public struct AccountManagement: Codable, Hashable, Sendable {
@@ -738,6 +747,24 @@ extension Stripe.Connect.Account {
                 }
             }
 
+            public struct ReportingChart: Codable, Hashable, Sendable {
+                /// Whether the embedded component is enabled.
+                public var enabled: Bool?
+                public var features: Features?
+
+                public init(
+                    enabled: Bool? = nil,
+                    features: Features? = nil
+                ) {
+                    self.enabled = enabled
+                    self.features = features
+                }
+
+                public struct Features: Codable, Hashable, Sendable {
+                    public init() {}
+                }
+            }
+
             public struct TaxRegistrations: Codable, Hashable, Sendable {
                 /// Whether the embedded component is enabled.
                 public var enabled: Bool?
@@ -757,6 +784,42 @@ extension Stripe.Connect.Account {
             }
 
             public struct TaxSettings: Codable, Hashable, Sendable {
+                /// Whether the embedded component is enabled.
+                public var enabled: Bool?
+                public var features: Features?
+
+                public init(
+                    enabled: Bool? = nil,
+                    features: Features? = nil
+                ) {
+                    self.enabled = enabled
+                    self.features = features
+                }
+
+                public struct Features: Codable, Hashable, Sendable {
+                    public init() {}
+                }
+            }
+
+            public struct TerminalHardwareOrders: Codable, Hashable, Sendable {
+                /// Whether the embedded component is enabled.
+                public var enabled: Bool?
+                public var features: Features?
+
+                public init(
+                    enabled: Bool? = nil,
+                    features: Features? = nil
+                ) {
+                    self.enabled = enabled
+                    self.features = features
+                }
+
+                public struct Features: Codable, Hashable, Sendable {
+                    public init() {}
+                }
+            }
+
+            public struct TerminalHardwareShop: Codable, Hashable, Sendable {
                 /// Whether the embedded component is enabled.
                 public var enabled: Bool?
                 public var features: Features?

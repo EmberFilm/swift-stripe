@@ -143,11 +143,13 @@
   "customs": {
    "eori_number": "eori_number_1"
   },
+  "delivered_at": 1700000000,
   "eta": 1700000000,
   "name": "name_1",
   "phone_number": "phone_number_1",
   "require_signature": true,
   "service": "express",
+  "shipped_at": 1700000000,
   "status": "canceled",
   "tracking_number": "tracking_number_1",
   "tracking_url": "tracking_url_1",

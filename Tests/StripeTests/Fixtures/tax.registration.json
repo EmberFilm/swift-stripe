@@ -18,9 +18,6 @@
    "type": "standard"
   },
   "at": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -48,9 +45,6 @@
    "type": "standard"
   },
   "be": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -60,9 +54,6 @@
    "type": "standard"
   },
   "bg": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -76,6 +67,9 @@
   },
   "bs": {
    "type": "standard"
+  },
+  "bw": {
+   "type": "simplified"
   },
   "by": {
    "type": "simplified"
@@ -95,6 +89,9 @@
    },
    "type": "standard"
   },
+  "ci": {
+   "type": "simplified"
+  },
   "cl": {
    "type": "simplified"
   },
@@ -111,36 +108,24 @@
    "type": "simplified"
   },
   "cy": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "cz": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "de": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "dk": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -150,9 +135,6 @@
    "type": "simplified"
   },
   "ee": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -168,24 +150,18 @@
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
-   "type": "ioss"
+   "type": "igic"
   },
   "et": {
    "type": "standard"
   },
   "fi": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "fr": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -200,31 +176,25 @@
   "ge": {
    "type": "simplified"
   },
+  "gh": {
+   "type": "simplified"
+  },
   "gn": {
    "type": "standard"
   },
   "gr": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "hr": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "hu": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -234,9 +204,6 @@
    "type": "simplified"
   },
   "ie": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -249,9 +216,6 @@
    "type": "standard"
   },
   "it": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -285,27 +249,18 @@
    "type": "simplified"
   },
   "lt": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "lu": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "lv": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -327,13 +282,13 @@
    "type": "standard"
   },
   "mt": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
+  },
+  "mu": {
+   "type": "simplified"
   },
   "mx": {
    "type": "simplified"
@@ -345,9 +300,6 @@
    "type": "simplified"
   },
   "nl": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -378,27 +330,18 @@
    "type": "simplified"
   },
   "pl": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "pt": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "ro": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -414,9 +357,6 @@
    "type": "simplified"
   },
   "se": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -429,18 +369,12 @@
    "type": "standard"
   },
   "si": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
    "type": "ioss"
   },
   "sk": {
-   "igic": {
-    "place_of_supply_scheme": "inbound_goods"
-   },
    "standard": {
     "place_of_supply_scheme": "inbound_goods"
    },
@@ -474,16 +408,37 @@
    "type": "simplified"
   },
   "us": {
+   "admissions_tax": {
+    "jurisdiction": "jurisdiction_1"
+   },
+   "attendance_tax": {
+    "jurisdiction": "jurisdiction_1"
+   },
+   "entertainment_tax": {
+    "jurisdiction": "jurisdiction_1"
+   },
+   "gross_receipts_tax": {
+    "jurisdiction": "jurisdiction_1"
+   },
+   "hospitality_tax": {
+    "jurisdiction": "jurisdiction_1"
+   },
    "local_amusement_tax": {
     "jurisdiction": "jurisdiction_1"
    },
    "local_lease_tax": {
     "jurisdiction": "jurisdiction_1"
    },
+   "luxury_tax": {
+    "jurisdiction": "jurisdiction_1"
+   },
    "mass_transit_parking_tax": {
     "jurisdiction": "jurisdiction_1"
    },
    "parking_tax": {
+    "jurisdiction": "jurisdiction_1"
+   },
+   "resort_tax": {
     "jurisdiction": "jurisdiction_1"
    },
    "state": "state_1",
@@ -495,7 +450,13 @@
      }
     ]
    },
-   "type": "local_amusement_tax"
+   "tourism_tax": {
+    "jurisdiction": "jurisdiction_1"
+   },
+   "type": "admissions_tax",
+   "utility_users_tax": {
+    "jurisdiction": "jurisdiction_1"
+   }
   },
   "uy": {
    "type": "standard"

@@ -68,6 +68,7 @@ Sources/StripeConnect/Clients/AccountLinksClient.swift
 Sources/StripeConnect/Clients/AccountSessionsClient.swift
 Sources/StripeConnect/Clients/AccountsClient.swift
 Sources/StripeConnect/Clients/ApplicationFeesClient.swift
+Sources/StripeConnect/Clients/AppsInstallsClient.swift
 Sources/StripeConnect/Clients/AppsSecretsClient.swift
 Sources/StripeConnect/Clients/CapabilitiesClient.swift
 Sources/StripeConnect/Clients/CountrySpecsClient.swift
@@ -80,6 +81,7 @@ Sources/StripeConnect/Clients/TransfersClient.swift
 Sources/StripeConnect/Requests/Account/Account.Session+Requests.swift
 Sources/StripeConnect/Requests/Account/LoginLink+Requests.swift
 Sources/StripeConnect/Requests/AccountLink+Requests.swift
+Sources/StripeConnect/Requests/AppInstall+Requests.swift
 Sources/StripeConnect/Requests/Application/Fee+Requests.swift
 Sources/StripeConnect/Requests/Application/Fee/Fee.Refund+Requests.swift
 Sources/StripeConnect/Requests/Capability+Requests.swift
@@ -227,6 +229,7 @@ Sources/StripeModels/Models/ConfirmationToken.swift
 Sources/StripeModels/Models/Connect/Account/Account.Session.swift
 Sources/StripeModels/Models/Connect/Account/LoginLink.swift
 Sources/StripeModels/Models/Connect/AccountLink.swift
+Sources/StripeModels/Models/Connect/AppInstall.swift
 Sources/StripeModels/Models/Connect/Application/Fee.swift
 Sources/StripeModels/Models/Connect/Application/Fee/Fee.Refund.swift
 Sources/StripeModels/Models/Connect/Capability.swift
@@ -287,6 +290,7 @@ Sources/StripeModels/Models/Products/Price.swift
 Sources/StripeModels/Models/Products/ProductFeature.swift
 Sources/StripeModels/Models/Products/Products.Product.swift
 Sources/StripeModels/Models/Products/Shipping/Shipping.Rate.swift
+Sources/StripeModels/Models/Products/TrialOffer.swift
 Sources/StripeModels/Models/Promotion/Promotion.Code.swift
 Sources/StripeModels/Models/Refunds/Refunds.Refund.swift
 Sources/StripeModels/Models/ReportRun.swift
@@ -309,15 +313,17 @@ Sources/StripeModels/Models/Tax/ID.swift
 Sources/StripeModels/Models/Tax/Registration.swift
 Sources/StripeModels/Models/Tax/Settings.swift
 Sources/StripeModels/Models/Tax/Tax.Code.swift
+Sources/StripeModels/Models/Tax/Tax.Location.swift
 Sources/StripeModels/Models/Tax/Tax.Rate.swift
 Sources/StripeModels/Models/Tax/Tax.Transaction.swift
 Sources/StripeModels/Models/Tax/TransactionLineItem.swift
 Sources/StripeModels/Models/TaxDeductedAtSource.swift
-Sources/StripeModels/Models/Terminal/Locations/Location.swift
+Sources/StripeModels/Models/Terminal/Locations/Locations.Location.swift
 Sources/StripeModels/Models/Terminal/OnboardingLink.swift
 Sources/StripeModels/Models/Terminal/Readers/Reader.swift
 Sources/StripeModels/Models/TerminalConfiguration.swift
 Sources/StripeModels/Models/TerminalConnectionToken.swift
+Sources/StripeModels/Models/ThreeDSecure/Authentication.swift
 Sources/StripeModels/Models/Tokens/Tokens.Token.swift
 Sources/StripeModels/Models/Transaction.swift
 Sources/StripeModels/Models/Treasury/CreditReversal.swift
@@ -344,6 +350,7 @@ Sources/StripePayouts/Clients/PayoutsClient.swift
 Sources/StripePayouts/Requests/Payout+Requests.swift
 Sources/StripeProducts/Clients/CouponsClient.swift
 Sources/StripeProducts/Clients/PricesClient.swift
+Sources/StripeProducts/Clients/ProductCatalogTrialOffersClient.swift
 Sources/StripeProducts/Clients/ProductFeaturesClient.swift
 Sources/StripeProducts/Clients/ProductsClient.swift
 Sources/StripeProducts/Clients/ShippingRatesClient.swift
@@ -352,6 +359,7 @@ Sources/StripeProducts/Requests/Price+Requests.swift
 Sources/StripeProducts/Requests/ProductFeature+Requests.swift
 Sources/StripeProducts/Requests/Products.Product+Requests.swift
 Sources/StripeProducts/Requests/Shipping/Shipping.Rate+Requests.swift
+Sources/StripeProducts/Requests/TrialOffer+Requests.swift
 Sources/StripePromotion/Requests/Promotion.Code+Requests.swift
 Sources/StripeRefunds/Clients/RefundsClient.swift
 Sources/StripeRefunds/Requests/Refunds.Refund+Requests.swift
@@ -368,6 +376,7 @@ Sources/StripeTax/Clients/TaxAssociationClient.swift
 Sources/StripeTax/Clients/TaxCalculationsClient.swift
 Sources/StripeTax/Clients/TaxCodesClient.swift
 Sources/StripeTax/Clients/TaxIdsClient.swift
+Sources/StripeTax/Clients/TaxLocationsClient.swift
 Sources/StripeTax/Clients/TaxRatesClient.swift
 Sources/StripeTax/Clients/TaxRegistrationsClient.swift
 Sources/StripeTax/Clients/TaxSettingsClient.swift
@@ -378,6 +387,7 @@ Sources/StripeTax/Requests/ID+Requests.swift
 Sources/StripeTax/Requests/Registration+Requests.swift
 Sources/StripeTax/Requests/Settings+Requests.swift
 Sources/StripeTax/Requests/Tax.Code+Requests.swift
+Sources/StripeTax/Requests/Tax.Location+Requests.swift
 Sources/StripeTax/Requests/Tax.Rate+Requests.swift
 Sources/StripeTax/Requests/Tax.Transaction+Requests.swift
 Sources/StripeTerminal/Clients/TerminalConfigurationsClient.swift
@@ -385,11 +395,13 @@ Sources/StripeTerminal/Clients/TerminalConnectionTokensClient.swift
 Sources/StripeTerminal/Clients/TerminalLocationsClient.swift
 Sources/StripeTerminal/Clients/TerminalOnboardingLinksClient.swift
 Sources/StripeTerminal/Clients/TerminalReadersClient.swift
-Sources/StripeTerminal/Requests/Locations/Location+Requests.swift
+Sources/StripeTerminal/Requests/Locations/Locations.Location+Requests.swift
 Sources/StripeTerminal/Requests/OnboardingLink+Requests.swift
 Sources/StripeTerminal/Requests/Readers/Reader+Requests.swift
 Sources/StripeTerminal/Requests/TerminalConfiguration+Requests.swift
 Sources/StripeTerminal/Requests/TerminalConnectionToken+Requests.swift
+Sources/StripeThreeDSecure/Clients/ThreeDSecureAuthenticationsClient.swift
+Sources/StripeThreeDSecure/Requests/Authentication+Requests.swift
 Sources/StripeTokens/Clients/TokensClient.swift
 Sources/StripeTokens/Requests/Tokens.Token+Requests.swift
 Sources/StripeTreasury/Clients/TreasuryCreditReversalsClient.swift

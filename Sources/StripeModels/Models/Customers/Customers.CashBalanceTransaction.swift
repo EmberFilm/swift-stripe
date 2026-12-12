@@ -292,6 +292,8 @@ extension Stripe.Customers {
                     public enum Network: String, Codable, Hashable, Sendable {
                         case ach
                         case domesticWireUs = "domestic_wire_us"
+                        case fednow
+                        case rtp
                         case swift
                     }
                 }

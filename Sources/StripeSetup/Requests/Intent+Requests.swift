@@ -67,7 +67,7 @@ extension Stripe.Setup.Intent.Confirm {
         /// Specifies which fields in the response should be expanded.
         public var expand: [String]?
         public var mandateData: Stripe.Clearable<MandateData>?
-        /// ID of the payment method (a PaymentMethod, Card, or saved Source object) to attach to this SetupIntent.
+        /// The ID of a PaymentMethod to attach to this SetupIntent.
         public var paymentMethod: String?
         /// When included, this hash creates a PaymentMethod that is set as the `payment_method` value in the SetupIntent.
         public var paymentMethodData: PaymentMethodData?
@@ -117,6 +117,7 @@ extension Stripe.Setup.Intent.Confirm {
             case boleto
             case capchasePay = "capchase_pay"
             case card
+            case cardPresent = "card_present"
             case cashapp
             case checkScan = "check_scan"
             case clickToPay = "click_to_pay"
@@ -137,6 +138,7 @@ extension Stripe.Setup.Intent.Confirm {
             case grabpay
             case idBankTransfer = "id_bank_transfer"
             case ideal
+            case interacPresent = "interac_present"
             case kakaoPay = "kakao_pay"
             case klarna
             case knet
@@ -273,9 +275,9 @@ extension Stripe.Setup.Intent.Confirm {
             public var alipay: Alipay?
             /// This field indicates whether this payment method can be shown again to its customer in a checkout flow.
             public var allowRedisplay: AllowRedisplay?
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public var alma: Alma?
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public var amazonPay: AmazonPay?
             /// If this is an `au_becs_debit` PaymentMethod, this hash contains details about the bank account.
             public var auBecsDebit: AuBecsDebit?
@@ -345,6 +347,8 @@ extension Stripe.Setup.Intent.Confirm {
             public var paynow: Paynow?
             /// If this is a `paypal` PaymentMethod, this hash contains details about the PayPal payment method.
             public var paypal: Paypal?
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public var paypay: Paypay?
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public var payto: Payto?
             /// If this is a `pix` PaymentMethod, this hash contains details about the Pix payment method.
@@ -363,6 +367,8 @@ extension Stripe.Setup.Intent.Confirm {
             public var scalapay: Scalapay?
             /// If this is a `sepa_debit` PaymentMethod, this hash contains details about the SEPA debit bank account.
             public var sepaDebit: SepaDebit?
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public var sequra: Sequra?
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
             public var sofort: Sofort?
             /// If this is a `sunbit` PaymentMethod, this hash contains details about the Sunbit payment method.
@@ -424,6 +430,7 @@ extension Stripe.Setup.Intent.Confirm {
                 payco: Payco? = nil,
                 paynow: Paynow? = nil,
                 paypal: Paypal? = nil,
+                paypay: Paypay? = nil,
                 payto: Payto? = nil,
                 pix: Pix? = nil,
                 promptpay: Promptpay? = nil,
@@ -433,6 +440,7 @@ extension Stripe.Setup.Intent.Confirm {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -484,6 +492,7 @@ extension Stripe.Setup.Intent.Confirm {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -493,6 +502,7 @@ extension Stripe.Setup.Intent.Confirm {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -548,6 +558,7 @@ extension Stripe.Setup.Intent.Confirm {
                 case payco
                 case paynow
                 case paypal
+                case paypay
                 case payto
                 case pix
                 case promptpay
@@ -556,6 +567,7 @@ extension Stripe.Setup.Intent.Confirm {
                 case satispay
                 case scalapay
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case sunbit
                 case swish
@@ -601,12 +613,12 @@ extension Stripe.Setup.Intent.Confirm {
                 public init() {}
             }
 
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public struct Alma: Codable, Hashable, Sendable {
                 public init() {}
             }
 
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public struct AmazonPay: Codable, Hashable, Sendable {
                 public init() {}
             }
@@ -1072,6 +1084,11 @@ extension Stripe.Setup.Intent.Confirm {
                 public init() {}
             }
 
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public struct Payto: Codable, Hashable, Sendable {
                 /// The account number for the bank account.
@@ -1144,6 +1161,11 @@ extension Stripe.Setup.Intent.Confirm {
                 ) {
                     self.iban = iban
                 }
+            }
+
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public struct Sequra: Codable, Hashable, Sendable {
+                public init() {}
             }
 
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
@@ -1282,6 +1304,8 @@ extension Stripe.Setup.Intent.Confirm {
             public var bacsDebit: BacsDebit?
             /// If this is a `bizum` SetupIntent, this sub-hash contains details about the Bizum payment method options.
             public var bizum: Bizum?
+            /// If this is a `blik` PaymentMethod, this hash contains details about the BLIK payment method.
+            public var blik: Blik?
             /// Configuration for any card setup attempted on this SetupIntent.
             public var card: Card?
             /// If this is a `card_present` PaymentMethod, this sub-hash contains details about the card-present payment method.
@@ -1308,6 +1332,7 @@ extension Stripe.Setup.Intent.Confirm {
                 amazonPay: AmazonPay? = nil,
                 bacsDebit: BacsDebit? = nil,
                 bizum: Bizum? = nil,
+                blik: Blik? = nil,
                 card: Card? = nil,
                 cardPresent: CardPresent? = nil,
                 klarna: Klarna? = nil,
@@ -1323,6 +1348,7 @@ extension Stripe.Setup.Intent.Confirm {
                 self.amazonPay = amazonPay
                 self.bacsDebit = bacsDebit
                 self.bizum = bizum
+                self.blik = blik
                 self.card = card
                 self.cardPresent = cardPresent
                 self.klarna = klarna
@@ -1444,6 +1470,34 @@ extension Stripe.Setup.Intent.Confirm {
                 public init() {}
             }
 
+            /// If this is a `blik` PaymentMethod, this hash contains details about the BLIK payment method.
+            public struct Blik: Codable, Hashable, Sendable {
+                /// The 6-digit BLIK code that a customer has generated using their banking application.
+                public var code: String?
+                /// Details of the BLIK mandate.
+                public var mandateOptions: MandateOptions?
+
+                public init(
+                    code: String? = nil,
+                    mandateOptions: MandateOptions? = nil
+                ) {
+                    self.code = code
+                    self.mandateOptions = mandateOptions
+                }
+
+                /// Details of the BLIK mandate.
+                public struct MandateOptions: Codable, Hashable, Sendable {
+                    /// Expiry date of the mandate.
+                    public var expiresAt: Date?
+
+                    public init(
+                        expiresAt: Date? = nil
+                    ) {
+                        self.expiresAt = expiresAt
+                    }
+                }
+            }
+
             /// Configuration for any card setup attempted on this SetupIntent.
             public struct Card: Codable, Hashable, Sendable {
                 /// Configuration options for setting up an eMandate for cards issued in India.
@@ -1454,6 +1508,8 @@ extension Stripe.Setup.Intent.Confirm {
                 public var network: Network?
                 /// We strongly recommend that you rely on our SCA Engine to automatically prompt your customers for authentication based.
                 public var requestThreeDSecure: RequestThreeDSecure?
+                /// Set to indicate the future transaction type usage for the card being set up.
+                public var setupCredentialUsage: SetupCredentialUsage?
                 /// If 3D Secure authentication was performed with a third-party provider, the authentication details to use for this.
                 public var threeDSecure: ThreeDSecure?
 
@@ -1462,12 +1518,14 @@ extension Stripe.Setup.Intent.Confirm {
                     moto: Bool? = nil,
                     network: Network? = nil,
                     requestThreeDSecure: RequestThreeDSecure? = nil,
+                    setupCredentialUsage: SetupCredentialUsage? = nil,
                     threeDSecure: ThreeDSecure? = nil
                 ) {
                     self.mandateOptions = mandateOptions
                     self.moto = moto
                     self.network = network
                     self.requestThreeDSecure = requestThreeDSecure
+                    self.setupCredentialUsage = setupCredentialUsage
                     self.threeDSecure = threeDSecure
                 }
 
@@ -1491,6 +1549,12 @@ extension Stripe.Setup.Intent.Confirm {
                     case `any`
                     case automatic
                     case challenge
+                }
+
+                public enum SetupCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
                 }
 
                 /// Configuration options for setting up an eMandate for cards issued in India.
@@ -2225,7 +2289,7 @@ extension Stripe.Setup.Intent.Create {
         public var metadata: [String: String]?
         /// The Stripe account ID created for this SetupIntent.
         public var onBehalfOf: String?
-        /// ID of the payment method (a PaymentMethod, Card, or saved Source object) to attach to this SetupIntent.
+        /// The ID of a PaymentMethod to attach to this SetupIntent.
         public var paymentMethod: String?
         /// The ID of the payment method configuration to use with this SetupIntent.
         public var paymentMethodConfiguration: String?
@@ -2233,8 +2297,6 @@ extension Stripe.Setup.Intent.Create {
         public var paymentMethodData: PaymentMethodData?
         /// Payment method-specific configuration for this SetupIntent.
         public var paymentMethodOptions: PaymentMethodOptions?
-        /// The list of payment method types (for example, card) that this SetupIntent can use.
-        public var paymentMethodTypes: [String]?
         /// The URL to redirect your customer back to after they authenticate or cancel their payment on the payment method's app.
         public var returnUrl: String?
         /// If you populate this hash, this SetupIntent generates a `single_use` mandate after successful completion.
@@ -2263,7 +2325,6 @@ extension Stripe.Setup.Intent.Create {
             paymentMethodConfiguration: String? = nil,
             paymentMethodData: PaymentMethodData? = nil,
             paymentMethodOptions: PaymentMethodOptions? = nil,
-            paymentMethodTypes: [String]? = nil,
             returnUrl: String? = nil,
             singleUse: SingleUse? = nil,
             usage: Usage? = nil,
@@ -2287,7 +2348,6 @@ extension Stripe.Setup.Intent.Create {
             self.paymentMethodConfiguration = paymentMethodConfiguration
             self.paymentMethodData = paymentMethodData
             self.paymentMethodOptions = paymentMethodOptions
-            self.paymentMethodTypes = paymentMethodTypes
             self.returnUrl = returnUrl
             self.singleUse = singleUse
             self.usage = usage
@@ -2311,6 +2371,7 @@ extension Stripe.Setup.Intent.Create {
             case boleto
             case capchasePay = "capchase_pay"
             case card
+            case cardPresent = "card_present"
             case cashapp
             case checkScan = "check_scan"
             case clickToPay = "click_to_pay"
@@ -2331,6 +2392,7 @@ extension Stripe.Setup.Intent.Create {
             case grabpay
             case idBankTransfer = "id_bank_transfer"
             case ideal
+            case interacPresent = "interac_present"
             case kakaoPay = "kakao_pay"
             case klarna
             case knet
@@ -2432,6 +2494,7 @@ extension Stripe.Setup.Intent.Create {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -2440,6 +2503,7 @@ extension Stripe.Setup.Intent.Create {
             case satispay
             case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -2554,9 +2618,9 @@ extension Stripe.Setup.Intent.Create {
             public var alipay: Alipay?
             /// This field indicates whether this payment method can be shown again to its customer in a checkout flow.
             public var allowRedisplay: AllowRedisplay?
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public var alma: Alma?
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public var amazonPay: AmazonPay?
             /// If this is an `au_becs_debit` PaymentMethod, this hash contains details about the bank account.
             public var auBecsDebit: AuBecsDebit?
@@ -2626,6 +2690,8 @@ extension Stripe.Setup.Intent.Create {
             public var paynow: Paynow?
             /// If this is a `paypal` PaymentMethod, this hash contains details about the PayPal payment method.
             public var paypal: Paypal?
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public var paypay: Paypay?
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public var payto: Payto?
             /// If this is a `pix` PaymentMethod, this hash contains details about the Pix payment method.
@@ -2644,6 +2710,8 @@ extension Stripe.Setup.Intent.Create {
             public var scalapay: Scalapay?
             /// If this is a `sepa_debit` PaymentMethod, this hash contains details about the SEPA debit bank account.
             public var sepaDebit: SepaDebit?
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public var sequra: Sequra?
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
             public var sofort: Sofort?
             /// If this is a `sunbit` PaymentMethod, this hash contains details about the Sunbit payment method.
@@ -2705,6 +2773,7 @@ extension Stripe.Setup.Intent.Create {
                 payco: Payco? = nil,
                 paynow: Paynow? = nil,
                 paypal: Paypal? = nil,
+                paypay: Paypay? = nil,
                 payto: Payto? = nil,
                 pix: Pix? = nil,
                 promptpay: Promptpay? = nil,
@@ -2714,6 +2783,7 @@ extension Stripe.Setup.Intent.Create {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -2765,6 +2835,7 @@ extension Stripe.Setup.Intent.Create {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -2774,6 +2845,7 @@ extension Stripe.Setup.Intent.Create {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -2829,6 +2901,7 @@ extension Stripe.Setup.Intent.Create {
                 case payco
                 case paynow
                 case paypal
+                case paypay
                 case payto
                 case pix
                 case promptpay
@@ -2837,6 +2910,7 @@ extension Stripe.Setup.Intent.Create {
                 case satispay
                 case scalapay
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case sunbit
                 case swish
@@ -2882,12 +2956,12 @@ extension Stripe.Setup.Intent.Create {
                 public init() {}
             }
 
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public struct Alma: Codable, Hashable, Sendable {
                 public init() {}
             }
 
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public struct AmazonPay: Codable, Hashable, Sendable {
                 public init() {}
             }
@@ -3353,6 +3427,11 @@ extension Stripe.Setup.Intent.Create {
                 public init() {}
             }
 
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public struct Payto: Codable, Hashable, Sendable {
                 /// The account number for the bank account.
@@ -3425,6 +3504,11 @@ extension Stripe.Setup.Intent.Create {
                 ) {
                     self.iban = iban
                 }
+            }
+
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public struct Sequra: Codable, Hashable, Sendable {
+                public init() {}
             }
 
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
@@ -3563,6 +3647,8 @@ extension Stripe.Setup.Intent.Create {
             public var bacsDebit: BacsDebit?
             /// If this is a `bizum` SetupIntent, this sub-hash contains details about the Bizum payment method options.
             public var bizum: Bizum?
+            /// If this is a `blik` PaymentMethod, this hash contains details about the BLIK payment method.
+            public var blik: Blik?
             /// Configuration for any card setup attempted on this SetupIntent.
             public var card: Card?
             /// If this is a `card_present` PaymentMethod, this sub-hash contains details about the card-present payment method.
@@ -3589,6 +3675,7 @@ extension Stripe.Setup.Intent.Create {
                 amazonPay: AmazonPay? = nil,
                 bacsDebit: BacsDebit? = nil,
                 bizum: Bizum? = nil,
+                blik: Blik? = nil,
                 card: Card? = nil,
                 cardPresent: CardPresent? = nil,
                 klarna: Klarna? = nil,
@@ -3604,6 +3691,7 @@ extension Stripe.Setup.Intent.Create {
                 self.amazonPay = amazonPay
                 self.bacsDebit = bacsDebit
                 self.bizum = bizum
+                self.blik = blik
                 self.card = card
                 self.cardPresent = cardPresent
                 self.klarna = klarna
@@ -3725,6 +3813,34 @@ extension Stripe.Setup.Intent.Create {
                 public init() {}
             }
 
+            /// If this is a `blik` PaymentMethod, this hash contains details about the BLIK payment method.
+            public struct Blik: Codable, Hashable, Sendable {
+                /// The 6-digit BLIK code that a customer has generated using their banking application.
+                public var code: String?
+                /// Details of the BLIK mandate.
+                public var mandateOptions: MandateOptions?
+
+                public init(
+                    code: String? = nil,
+                    mandateOptions: MandateOptions? = nil
+                ) {
+                    self.code = code
+                    self.mandateOptions = mandateOptions
+                }
+
+                /// Details of the BLIK mandate.
+                public struct MandateOptions: Codable, Hashable, Sendable {
+                    /// Expiry date of the mandate.
+                    public var expiresAt: Date?
+
+                    public init(
+                        expiresAt: Date? = nil
+                    ) {
+                        self.expiresAt = expiresAt
+                    }
+                }
+            }
+
             /// Configuration for any card setup attempted on this SetupIntent.
             public struct Card: Codable, Hashable, Sendable {
                 /// Configuration options for setting up an eMandate for cards issued in India.
@@ -3735,6 +3851,8 @@ extension Stripe.Setup.Intent.Create {
                 public var network: Network?
                 /// We strongly recommend that you rely on our SCA Engine to automatically prompt your customers for authentication based.
                 public var requestThreeDSecure: RequestThreeDSecure?
+                /// Set to indicate the future transaction type usage for the card being set up.
+                public var setupCredentialUsage: SetupCredentialUsage?
                 /// If 3D Secure authentication was performed with a third-party provider, the authentication details to use for this.
                 public var threeDSecure: ThreeDSecure?
 
@@ -3743,12 +3861,14 @@ extension Stripe.Setup.Intent.Create {
                     moto: Bool? = nil,
                     network: Network? = nil,
                     requestThreeDSecure: RequestThreeDSecure? = nil,
+                    setupCredentialUsage: SetupCredentialUsage? = nil,
                     threeDSecure: ThreeDSecure? = nil
                 ) {
                     self.mandateOptions = mandateOptions
                     self.moto = moto
                     self.network = network
                     self.requestThreeDSecure = requestThreeDSecure
+                    self.setupCredentialUsage = setupCredentialUsage
                     self.threeDSecure = threeDSecure
                 }
 
@@ -3772,6 +3892,12 @@ extension Stripe.Setup.Intent.Create {
                     case `any`
                     case automatic
                     case challenge
+                }
+
+                public enum SetupCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
                 }
 
                 /// Configuration options for setting up an eMandate for cards issued in India.
@@ -4580,7 +4706,7 @@ extension Stripe.Setup.Intent.Update {
         public var flowDirections: [FlowDirections]?
         /// Set of key-value pairs that you can attach to an object.
         public var metadata: Stripe.Clearable<[String: String]>?
-        /// ID of the payment method (a PaymentMethod, Card, or saved Source object) to attach to this SetupIntent.
+        /// The ID of a PaymentMethod to attach to this SetupIntent.
         public var paymentMethod: String?
         /// The ID of the payment method configuration to use with this SetupIntent.
         public var paymentMethodConfiguration: String?
@@ -4588,8 +4714,6 @@ extension Stripe.Setup.Intent.Update {
         public var paymentMethodData: PaymentMethodData?
         /// Payment method-specific configuration for this SetupIntent.
         public var paymentMethodOptions: PaymentMethodOptions?
-        /// The list of payment method types (for example, card) that this SetupIntent can set up.
-        public var paymentMethodTypes: [String]?
 
         public init(
             allowedPaymentMethodTypes: Stripe.Clearable<[AllowedPaymentMethodTypes]>? = nil,
@@ -4604,8 +4728,7 @@ extension Stripe.Setup.Intent.Update {
             paymentMethod: String? = nil,
             paymentMethodConfiguration: String? = nil,
             paymentMethodData: PaymentMethodData? = nil,
-            paymentMethodOptions: PaymentMethodOptions? = nil,
-            paymentMethodTypes: [String]? = nil
+            paymentMethodOptions: PaymentMethodOptions? = nil
         ) {
             self.allowedPaymentMethodTypes = allowedPaymentMethodTypes
             self.attachToSelf = attachToSelf
@@ -4620,7 +4743,6 @@ extension Stripe.Setup.Intent.Update {
             self.paymentMethodConfiguration = paymentMethodConfiguration
             self.paymentMethodData = paymentMethodData
             self.paymentMethodOptions = paymentMethodOptions
-            self.paymentMethodTypes = paymentMethodTypes
         }
 
         public enum AllowedPaymentMethodTypes: String, Codable, Hashable, Sendable {
@@ -4640,6 +4762,7 @@ extension Stripe.Setup.Intent.Update {
             case boleto
             case capchasePay = "capchase_pay"
             case card
+            case cardPresent = "card_present"
             case cashapp
             case checkScan = "check_scan"
             case clickToPay = "click_to_pay"
@@ -4660,6 +4783,7 @@ extension Stripe.Setup.Intent.Update {
             case grabpay
             case idBankTransfer = "id_bank_transfer"
             case ideal
+            case interacPresent = "interac_present"
             case kakaoPay = "kakao_pay"
             case klarna
             case knet
@@ -4761,6 +4885,7 @@ extension Stripe.Setup.Intent.Update {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -4769,6 +4894,7 @@ extension Stripe.Setup.Intent.Update {
             case satispay
             case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -4796,9 +4922,9 @@ extension Stripe.Setup.Intent.Update {
             public var alipay: Alipay?
             /// This field indicates whether this payment method can be shown again to its customer in a checkout flow.
             public var allowRedisplay: AllowRedisplay?
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public var alma: Alma?
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public var amazonPay: AmazonPay?
             /// If this is an `au_becs_debit` PaymentMethod, this hash contains details about the bank account.
             public var auBecsDebit: AuBecsDebit?
@@ -4868,6 +4994,8 @@ extension Stripe.Setup.Intent.Update {
             public var paynow: Paynow?
             /// If this is a `paypal` PaymentMethod, this hash contains details about the PayPal payment method.
             public var paypal: Paypal?
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public var paypay: Paypay?
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public var payto: Payto?
             /// If this is a `pix` PaymentMethod, this hash contains details about the Pix payment method.
@@ -4886,6 +5014,8 @@ extension Stripe.Setup.Intent.Update {
             public var scalapay: Scalapay?
             /// If this is a `sepa_debit` PaymentMethod, this hash contains details about the SEPA debit bank account.
             public var sepaDebit: SepaDebit?
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public var sequra: Sequra?
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
             public var sofort: Sofort?
             /// If this is a `sunbit` PaymentMethod, this hash contains details about the Sunbit payment method.
@@ -4947,6 +5077,7 @@ extension Stripe.Setup.Intent.Update {
                 payco: Payco? = nil,
                 paynow: Paynow? = nil,
                 paypal: Paypal? = nil,
+                paypay: Paypay? = nil,
                 payto: Payto? = nil,
                 pix: Pix? = nil,
                 promptpay: Promptpay? = nil,
@@ -4956,6 +5087,7 @@ extension Stripe.Setup.Intent.Update {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -5007,6 +5139,7 @@ extension Stripe.Setup.Intent.Update {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -5016,6 +5149,7 @@ extension Stripe.Setup.Intent.Update {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -5071,6 +5205,7 @@ extension Stripe.Setup.Intent.Update {
                 case payco
                 case paynow
                 case paypal
+                case paypay
                 case payto
                 case pix
                 case promptpay
@@ -5079,6 +5214,7 @@ extension Stripe.Setup.Intent.Update {
                 case satispay
                 case scalapay
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case sunbit
                 case swish
@@ -5124,12 +5260,12 @@ extension Stripe.Setup.Intent.Update {
                 public init() {}
             }
 
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public struct Alma: Codable, Hashable, Sendable {
                 public init() {}
             }
 
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public struct AmazonPay: Codable, Hashable, Sendable {
                 public init() {}
             }
@@ -5595,6 +5731,11 @@ extension Stripe.Setup.Intent.Update {
                 public init() {}
             }
 
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public struct Payto: Codable, Hashable, Sendable {
                 /// The account number for the bank account.
@@ -5667,6 +5808,11 @@ extension Stripe.Setup.Intent.Update {
                 ) {
                     self.iban = iban
                 }
+            }
+
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public struct Sequra: Codable, Hashable, Sendable {
+                public init() {}
             }
 
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
@@ -5805,6 +5951,8 @@ extension Stripe.Setup.Intent.Update {
             public var bacsDebit: BacsDebit?
             /// If this is a `bizum` SetupIntent, this sub-hash contains details about the Bizum payment method options.
             public var bizum: Bizum?
+            /// If this is a `blik` PaymentMethod, this hash contains details about the BLIK payment method.
+            public var blik: Blik?
             /// Configuration for any card setup attempted on this SetupIntent.
             public var card: Card?
             /// If this is a `card_present` PaymentMethod, this sub-hash contains details about the card-present payment method.
@@ -5831,6 +5979,7 @@ extension Stripe.Setup.Intent.Update {
                 amazonPay: AmazonPay? = nil,
                 bacsDebit: BacsDebit? = nil,
                 bizum: Bizum? = nil,
+                blik: Blik? = nil,
                 card: Card? = nil,
                 cardPresent: CardPresent? = nil,
                 klarna: Klarna? = nil,
@@ -5846,6 +5995,7 @@ extension Stripe.Setup.Intent.Update {
                 self.amazonPay = amazonPay
                 self.bacsDebit = bacsDebit
                 self.bizum = bizum
+                self.blik = blik
                 self.card = card
                 self.cardPresent = cardPresent
                 self.klarna = klarna
@@ -5967,6 +6117,34 @@ extension Stripe.Setup.Intent.Update {
                 public init() {}
             }
 
+            /// If this is a `blik` PaymentMethod, this hash contains details about the BLIK payment method.
+            public struct Blik: Codable, Hashable, Sendable {
+                /// The 6-digit BLIK code that a customer has generated using their banking application.
+                public var code: String?
+                /// Details of the BLIK mandate.
+                public var mandateOptions: MandateOptions?
+
+                public init(
+                    code: String? = nil,
+                    mandateOptions: MandateOptions? = nil
+                ) {
+                    self.code = code
+                    self.mandateOptions = mandateOptions
+                }
+
+                /// Details of the BLIK mandate.
+                public struct MandateOptions: Codable, Hashable, Sendable {
+                    /// Expiry date of the mandate.
+                    public var expiresAt: Date?
+
+                    public init(
+                        expiresAt: Date? = nil
+                    ) {
+                        self.expiresAt = expiresAt
+                    }
+                }
+            }
+
             /// Configuration for any card setup attempted on this SetupIntent.
             public struct Card: Codable, Hashable, Sendable {
                 /// Configuration options for setting up an eMandate for cards issued in India.
@@ -5977,6 +6155,8 @@ extension Stripe.Setup.Intent.Update {
                 public var network: Network?
                 /// We strongly recommend that you rely on our SCA Engine to automatically prompt your customers for authentication based.
                 public var requestThreeDSecure: RequestThreeDSecure?
+                /// Set to indicate the future transaction type usage for the card being set up.
+                public var setupCredentialUsage: SetupCredentialUsage?
                 /// If 3D Secure authentication was performed with a third-party provider, the authentication details to use for this.
                 public var threeDSecure: ThreeDSecure?
 
@@ -5985,12 +6165,14 @@ extension Stripe.Setup.Intent.Update {
                     moto: Bool? = nil,
                     network: Network? = nil,
                     requestThreeDSecure: RequestThreeDSecure? = nil,
+                    setupCredentialUsage: SetupCredentialUsage? = nil,
                     threeDSecure: ThreeDSecure? = nil
                 ) {
                     self.mandateOptions = mandateOptions
                     self.moto = moto
                     self.network = network
                     self.requestThreeDSecure = requestThreeDSecure
+                    self.setupCredentialUsage = setupCredentialUsage
                     self.threeDSecure = threeDSecure
                 }
 
@@ -6014,6 +6196,12 @@ extension Stripe.Setup.Intent.Update {
                     case `any`
                     case automatic
                     case challenge
+                }
+
+                public enum SetupCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
                 }
 
                 /// Configuration options for setting up an eMandate for cards issued in India.

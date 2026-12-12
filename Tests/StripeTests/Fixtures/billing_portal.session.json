@@ -1,4 +1,10 @@
 {
+ "after_expiration": {
+  "customer_login": {
+   "expires_at": 1700000000
+  },
+  "type": "customer_login"
+ },
  "configuration": "billing_portal.configuration_1",
  "created": 1700000000,
  "customer": "customer_1",
@@ -21,6 +27,9 @@
     },
     "type": "coupon_offer"
    },
+   "subscription": "subscription_1"
+  },
+  "subscription_pause": {
    "subscription": "subscription_1"
   },
   "subscription_update": {

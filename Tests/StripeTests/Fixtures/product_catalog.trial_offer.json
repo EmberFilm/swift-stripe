@@ -1,0 +1,20 @@
+{
+ "active": true,
+ "duration": {
+  "relative": {
+   "iterations": 1
+  },
+  "type": "relative"
+ },
+ "end_behavior": {
+  "transition": {
+   "price": "price_1"
+  },
+  "type": "transition"
+ },
+ "id": "product_catalog.trial_offer_1",
+ "livemode": true,
+ "nickname": "nickname_1",
+ "object": "product_catalog.trial_offer",
+ "price": "price_1"
+}

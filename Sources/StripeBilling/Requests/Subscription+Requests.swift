@@ -30,6 +30,7 @@ extension Stripe.Billing.Subscription {
     public enum DeleteDiscount {}
     public enum List {}
     public enum Migrate {}
+    public enum Pause {}
     public enum Resume {}
     public enum Retrieve {}
     public enum Search {}
@@ -735,6 +736,8 @@ extension Stripe.Billing.Subscription.Create {
         public struct Items: Codable, Hashable, Sendable {
             /// Define thresholds at which an invoice will be sent, and the subscription advanced to a new billing period.
             public var billingThresholds: Stripe.Clearable<BillingThresholds>?
+            /// The trial offer to apply to this subscription item.
+            public var currentTrial: CurrentTrial?
             /// The coupons to redeem into discounts for the subscription item.
             public var discounts: Stripe.Clearable<[Discounts]>?
             /// Set of key-value pairs that you can attach to an object.
@@ -752,6 +755,7 @@ extension Stripe.Billing.Subscription.Create {
 
             public init(
                 billingThresholds: Stripe.Clearable<BillingThresholds>? = nil,
+                currentTrial: CurrentTrial? = nil,
                 discounts: Stripe.Clearable<[Discounts]>? = nil,
                 metadata: [String: String]? = nil,
                 plan: String? = nil,
@@ -761,6 +765,7 @@ extension Stripe.Billing.Subscription.Create {
                 taxRates: Stripe.Clearable<[String]>? = nil
             ) {
                 self.billingThresholds = billingThresholds
+                self.currentTrial = currentTrial
                 self.discounts = discounts
                 self.metadata = metadata
                 self.plan = plan
@@ -778,6 +783,18 @@ extension Stripe.Billing.Subscription.Create {
                     usageGte: Int
                 ) {
                     self.usageGte = usageGte
+                }
+            }
+
+            /// The trial offer to apply to this subscription item.
+            public struct CurrentTrial: Codable, Hashable, Sendable {
+                /// The ID of the trial offer to apply to the subscription item.
+                public var trialOffer: String
+
+                public init(
+                    trialOffer: String
+                ) {
+                    self.trialOffer = trialOffer
                 }
             }
 
@@ -892,6 +909,7 @@ extension Stripe.Billing.Subscription.Create {
                 case bacsDebit = "bacs_debit"
                 case bancontact
                 case billie
+                case blik
                 case boleto
                 case card
                 case cashapp
@@ -925,6 +943,7 @@ extension Stripe.Billing.Subscription.Create {
                 case satispay
                 case sepaCreditTransfer = "sepa_credit_transfer"
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case swish
                 case twint
@@ -946,6 +965,8 @@ extension Stripe.Billing.Subscription.Create {
                 public var bancontact: Stripe.Clearable<Bancontact>?
                 /// This sub-hash contains details about the Billie payment method options to pass to the invoice’s PaymentIntent.
                 public var billie: Stripe.Clearable<Billie>?
+                /// This sub-hash contains details about the Blik payment method options to pass to the invoice’s PaymentIntent.
+                public var blik: Stripe.Clearable<Blik>?
                 /// This sub-hash contains details about the Card payment method options to pass to the invoice’s PaymentIntent.
                 public var card: Stripe.Clearable<Card>?
                 /// This sub-hash contains details about the Bank transfer payment method options to pass to the invoice’s PaymentIntent.
@@ -967,6 +988,7 @@ extension Stripe.Billing.Subscription.Create {
                     acssDebit: Stripe.Clearable<AcssDebit>? = nil,
                     bancontact: Stripe.Clearable<Bancontact>? = nil,
                     billie: Stripe.Clearable<Billie>? = nil,
+                    blik: Stripe.Clearable<Blik>? = nil,
                     card: Stripe.Clearable<Card>? = nil,
                     customerBalance: Stripe.Clearable<CustomerBalance>? = nil,
                     konbini: Stripe.Clearable<Konbini>? = nil,
@@ -979,6 +1001,7 @@ extension Stripe.Billing.Subscription.Create {
                     self.acssDebit = acssDebit
                     self.bancontact = bancontact
                     self.billie = billie
+                    self.blik = blik
                     self.card = card
                     self.customerBalance = customerBalance
                     self.konbini = konbini
@@ -1046,7 +1069,113 @@ extension Stripe.Billing.Subscription.Create {
                 }
 
                 public struct Billie: Codable, Hashable, Sendable {
-                    public init() {}
+                    /// Registration details about the buyer's organization.
+                    public var companyDetails: Stripe.Clearable<CompanyDetails>?
+
+                    public init(
+                        companyDetails: Stripe.Clearable<CompanyDetails>? = nil
+                    ) {
+                        self.companyDetails = companyDetails
+                    }
+
+                    public struct CompanyDetails: Codable, Hashable, Sendable {
+                        /// The address the company or entity is registered with.
+                        public var registeredAddress: Stripe.Clearable<RegisteredAddress>?
+                        /// Company or entity name.
+                        public var registeredName: String?
+                        /// The official registration number for the given registration type.
+                        public var registrationNumber: String?
+                        /// Type of registration the company or entity holds in their registered country.
+                        public var registrationType: RegistrationType?
+                        /// VAT ID number.
+                        public var vat: String?
+
+                        public init(
+                            registeredAddress: Stripe.Clearable<RegisteredAddress>? = nil,
+                            registeredName: String? = nil,
+                            registrationNumber: String? = nil,
+                            registrationType: RegistrationType? = nil,
+                            vat: String? = nil
+                        ) {
+                            self.registeredAddress = registeredAddress
+                            self.registeredName = registeredName
+                            self.registrationNumber = registrationNumber
+                            self.registrationType = registrationType
+                            self.vat = vat
+                        }
+
+                        public enum RegistrationType: String, Codable, Hashable, Sendable {
+                            case value = ""
+                            case chEin = "ch_ein"
+                            case deHrb = "de_hrb"
+                            case dkCvr = "dk_cvr"
+                            case esCif = "es_cif"
+                            case fiTunnus = "fi_tunnus"
+                            case frSiren = "fr_siren"
+                            case frSiret = "fr_siret"
+                            case itRea = "it_rea"
+                            case nlKvk = "nl_kvk"
+                            case noOrgNumber = "no_org_number"
+                            case noPno = "no_pno"
+                            case seOrgNumber = "se_org_number"
+                            case sePno = "se_pno"
+                            case ukCrn = "uk_crn"
+                        }
+
+                        public struct RegisteredAddress: Codable, Hashable, Sendable {
+                            /// City, district, suburb, town, or village.
+                            public var city: String?
+                            /// Two-letter country code.
+                            public var country: String?
+                            /// Address line 1 (for example, street, PO Box, or company name).
+                            public var line1: String?
+                            /// Address line 2 (for example, apartment, suite, unit, or building).
+                            public var line2: String?
+                            /// ZIP or postal code.
+                            public var postalCode: String?
+                            /// State, county, province, or region.
+                            public var state: String?
+
+                            public init(
+                                city: String? = nil,
+                                country: String? = nil,
+                                line1: String? = nil,
+                                line2: String? = nil,
+                                postalCode: String? = nil,
+                                state: String? = nil
+                            ) {
+                                self.city = city
+                                self.country = country
+                                self.line1 = line1
+                                self.line2 = line2
+                                self.postalCode = postalCode
+                                self.state = state
+                            }
+                        }
+                    }
+                }
+
+                public struct Blik: Codable, Hashable, Sendable {
+                    /// Configuration options for setting up a mandate.
+                    public var mandateOptions: MandateOptions?
+
+                    public init(
+                        mandateOptions: MandateOptions? = nil
+                    ) {
+                        self.mandateOptions = mandateOptions
+                    }
+
+                    /// Configuration options for setting up a mandate.
+                    public struct MandateOptions: Codable, Hashable, Sendable {
+                        /// Date when the mandate expires and no further payments will be charged.
+                        public var expiresAt: Date?
+
+                        public init(
+                            expiresAt: Date? = nil
+                        ) {
+                            self.expiresAt = expiresAt
+                        }
+                    }
                 }
 
                 public struct Card: Codable, Hashable, Sendable {
@@ -1204,7 +1333,7 @@ extension Stripe.Billing.Subscription.Create {
                 }
 
                 public struct Pix: Codable, Hashable, Sendable {
-                    /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
+                    /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
                     public var expiresAfterSeconds: Int?
                     /// Configuration options for setting up a mandate.
                     public var mandateOptions: MandateOptions?
@@ -1449,13 +1578,22 @@ extension Stripe.Billing.Subscription.Create {
 
             /// Defines how the subscription should behave when the user's free trial ends.
             public struct EndBehavior: Codable, Hashable, Sendable {
+                /// Indicates how the subscription's billing cycle anchor is reset when a trial ends.
+                public var billingCycleAnchor: BillingCycleAnchor?
                 /// Indicates how the subscription should change when the trial ends if the user did not provide a payment method.
-                public var missingPaymentMethod: MissingPaymentMethod
+                public var missingPaymentMethod: MissingPaymentMethod?
 
                 public init(
-                    missingPaymentMethod: MissingPaymentMethod
+                    billingCycleAnchor: BillingCycleAnchor? = nil,
+                    missingPaymentMethod: MissingPaymentMethod? = nil
                 ) {
+                    self.billingCycleAnchor = billingCycleAnchor
                     self.missingPaymentMethod = missingPaymentMethod
+                }
+
+                public enum BillingCycleAnchor: String, Codable, Hashable, Sendable {
+                    case now
+                    case unchanged
                 }
 
                 public enum MissingPaymentMethod: String, Codable, Hashable, Sendable {
@@ -1630,6 +1768,90 @@ extension Stripe.Billing.Subscription.Migrate {
     public typealias Response = Stripe.Billing.Subscription
 }
 
+// POST /v1/subscriptions/{subscription}/pause
+extension Stripe.Billing.Subscription.Pause {
+    public struct Request: Codable, Hashable, Sendable {
+        /// Controls what to bill for when pausing the subscription.
+        public var billFor: BillFor?
+        /// Specifies which fields in the response should be expanded.
+        public var expand: [String]?
+        /// Determines how to handle debits and credits when pausing.
+        public var invoicingBehavior: InvoicingBehavior?
+        /// The type of pause to apply.
+        public var `type`: String?
+
+        public init(
+            billFor: BillFor? = nil,
+            expand: [String]? = nil,
+            invoicingBehavior: InvoicingBehavior? = nil,
+            `type`: String? = nil
+        ) {
+            self.billFor = billFor
+            self.expand = expand
+            self.invoicingBehavior = invoicingBehavior
+            self.`type` = `type`
+        }
+
+        public enum InvoicingBehavior: String, Codable, Hashable, Sendable {
+            case invoice
+            case pendingInvoiceItem = "pending_invoice_item"
+        }
+
+        /// Controls what to bill for when pausing the subscription.
+        public struct BillFor: Codable, Hashable, Sendable {
+            /// Controls when to bill for metered usage in the current period.
+            public var outstandingUsageThrough: OutstandingUsageThrough?
+            /// Controls when to credit for unused time on licensed items.
+            public var unusedTimeFrom: UnusedTimeFrom?
+
+            public init(
+                outstandingUsageThrough: OutstandingUsageThrough? = nil,
+                unusedTimeFrom: UnusedTimeFrom? = nil
+            ) {
+                self.outstandingUsageThrough = outstandingUsageThrough
+                self.unusedTimeFrom = unusedTimeFrom
+            }
+
+            /// Controls when to bill for metered usage in the current period.
+            public struct OutstandingUsageThrough: Codable, Hashable, Sendable {
+                /// When to bill metered usage in the current period.
+                public var `type`: Type
+
+                public init(
+                    `type`: Type
+                ) {
+                    self.`type` = `type`
+                }
+
+                public enum `Type`: String, Codable, Hashable, Sendable {
+                    case none
+                    case now
+                }
+            }
+
+            /// Controls when to credit for unused time on licensed items.
+            public struct UnusedTimeFrom: Codable, Hashable, Sendable {
+                /// When to credit for unused time.
+                public var `type`: Type
+
+                public init(
+                    `type`: Type
+                ) {
+                    self.`type` = `type`
+                }
+
+                public enum `Type`: String, Codable, Hashable, Sendable {
+                    case itemCurrentPeriodStart = "item_current_period_start"
+                    case none
+                    case now
+                }
+            }
+        }
+    }
+
+    public typealias Response = Stripe.Billing.Subscription
+}
+
 // POST /v1/subscriptions/{subscription}/resume
 extension Stripe.Billing.Subscription.Resume {
     public struct Request: Codable, Hashable, Sendable {
@@ -1637,6 +1859,8 @@ extension Stripe.Billing.Subscription.Resume {
         public var billingCycleAnchor: BillingCycleAnchor?
         /// Specifies which fields in the response should be expanded.
         public var expand: [String]?
+        /// Controls whether Stripe attempts payment on the resumption invoice in the resume request, and how payment on that.
+        public var paymentBehavior: PaymentBehavior?
         /// Determines how to handle prorations resulting from the `billing_cycle_anchor` being `unchanged`.
         public var prorationBehavior: ProrationBehavior?
         /// If set, prorations will be calculated as though the subscription was resumed at the given time.
@@ -1645,24 +1869,43 @@ extension Stripe.Billing.Subscription.Resume {
         public init(
             billingCycleAnchor: BillingCycleAnchor? = nil,
             expand: [String]? = nil,
+            paymentBehavior: PaymentBehavior? = nil,
             prorationBehavior: ProrationBehavior? = nil,
             prorationDate: Date? = nil
         ) {
             self.billingCycleAnchor = billingCycleAnchor
             self.expand = expand
+            self.paymentBehavior = paymentBehavior
             self.prorationBehavior = prorationBehavior
             self.prorationDate = prorationDate
         }
 
-        public enum BillingCycleAnchor: String, Codable, Hashable, Sendable {
-            case now
-            case unchanged
+        public enum PaymentBehavior: String, Codable, Hashable, Sendable {
+            case resumeOnPaymentAttempt = "resume_on_payment_attempt"
+            case resumeOnPaymentSuccess = "resume_on_payment_success"
         }
 
         public enum ProrationBehavior: String, Codable, Hashable, Sendable {
             case alwaysInvoice = "always_invoice"
             case createProrations = "create_prorations"
             case none
+        }
+
+        /// The billing cycle anchor that applies when the subscription is resumed.
+        public struct BillingCycleAnchor: Codable, Hashable, Sendable {
+            /// Determines how the billing cycle anchor changes when the subscription resumes.
+            public var `type`: Type
+
+            public init(
+                `type`: Type
+            ) {
+                self.`type` = `type`
+            }
+
+            public enum `Type`: String, Codable, Hashable, Sendable {
+                case now
+                case unchanged
+            }
         }
     }
 
@@ -1722,7 +1965,7 @@ extension Stripe.Billing.Subscription.Update {
         public var applicationFeePercent: Stripe.Clearable<Decimal>?
         /// Automatic tax settings for this subscription.
         public var automaticTax: AutomaticTax?
-        /// Either `now` or `unchanged`.
+        /// Controls how the subscription's billing cycle anchor changes.
         public var billingCycleAnchor: BillingCycleAnchor?
         /// An array of billing schedules, which allow you to bill customers in advance for multiple service periods.
         public var billingSchedules: Stripe.Clearable<[BillingSchedules]>?
@@ -1847,11 +2090,6 @@ extension Stripe.Billing.Subscription.Update {
             self.trialEnd = trialEnd
             self.trialFromPlan = trialFromPlan
             self.trialSettings = trialSettings
-        }
-
-        public enum BillingCycleAnchor: String, Codable, Hashable, Sendable {
-            case now
-            case unchanged
         }
 
         public enum CollectionMethod: String, Codable, Hashable, Sendable {
@@ -2057,6 +2295,23 @@ extension Stripe.Billing.Subscription.Update {
                     case account
                     case `self`
                 }
+            }
+        }
+
+        /// Controls how the subscription's billing cycle anchor changes.
+        public struct BillingCycleAnchor: Codable, Hashable, Sendable {
+            /// Determines how the billing cycle anchor changes when the subscription is updated.
+            public var `type`: Type
+
+            public init(
+                `type`: Type
+            ) {
+                self.`type` = `type`
+            }
+
+            public enum `Type`: String, Codable, Hashable, Sendable {
+                case now
+                case unchanged
             }
         }
 
@@ -2313,6 +2568,8 @@ extension Stripe.Billing.Subscription.Update {
             public var billingThresholds: Stripe.Clearable<BillingThresholds>?
             /// Delete all usage for a given subscription item.
             public var clearUsage: Bool?
+            /// The trial offer to apply to this subscription item.
+            public var currentTrial: CurrentTrial?
             /// A flag that, if set to `true`, will delete the specified item.
             public var deleted: Bool?
             /// The coupons to redeem into discounts for the subscription item.
@@ -2335,6 +2592,7 @@ extension Stripe.Billing.Subscription.Update {
             public init(
                 billingThresholds: Stripe.Clearable<BillingThresholds>? = nil,
                 clearUsage: Bool? = nil,
+                currentTrial: CurrentTrial? = nil,
                 deleted: Bool? = nil,
                 discounts: Stripe.Clearable<[Discounts]>? = nil,
                 id: String? = nil,
@@ -2347,6 +2605,7 @@ extension Stripe.Billing.Subscription.Update {
             ) {
                 self.billingThresholds = billingThresholds
                 self.clearUsage = clearUsage
+                self.currentTrial = currentTrial
                 self.deleted = deleted
                 self.discounts = discounts
                 self.id = id
@@ -2366,6 +2625,18 @@ extension Stripe.Billing.Subscription.Update {
                     usageGte: Int
                 ) {
                     self.usageGte = usageGte
+                }
+            }
+
+            /// The trial offer to apply to this subscription item.
+            public struct CurrentTrial: Codable, Hashable, Sendable {
+                /// The ID of the trial offer to apply to the subscription item.
+                public var trialOffer: String
+
+                public init(
+                    trialOffer: String
+                ) {
+                    self.trialOffer = trialOffer
                 }
             }
 
@@ -2501,6 +2772,7 @@ extension Stripe.Billing.Subscription.Update {
                 case bacsDebit = "bacs_debit"
                 case bancontact
                 case billie
+                case blik
                 case boleto
                 case card
                 case cashapp
@@ -2534,6 +2806,7 @@ extension Stripe.Billing.Subscription.Update {
                 case satispay
                 case sepaCreditTransfer = "sepa_credit_transfer"
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case swish
                 case twint
@@ -2555,6 +2828,8 @@ extension Stripe.Billing.Subscription.Update {
                 public var bancontact: Stripe.Clearable<Bancontact>?
                 /// This sub-hash contains details about the Billie payment method options to pass to the invoice’s PaymentIntent.
                 public var billie: Stripe.Clearable<Billie>?
+                /// This sub-hash contains details about the Blik payment method options to pass to the invoice’s PaymentIntent.
+                public var blik: Stripe.Clearable<Blik>?
                 /// This sub-hash contains details about the Card payment method options to pass to the invoice’s PaymentIntent.
                 public var card: Stripe.Clearable<Card>?
                 /// This sub-hash contains details about the Bank transfer payment method options to pass to the invoice’s PaymentIntent.
@@ -2576,6 +2851,7 @@ extension Stripe.Billing.Subscription.Update {
                     acssDebit: Stripe.Clearable<AcssDebit>? = nil,
                     bancontact: Stripe.Clearable<Bancontact>? = nil,
                     billie: Stripe.Clearable<Billie>? = nil,
+                    blik: Stripe.Clearable<Blik>? = nil,
                     card: Stripe.Clearable<Card>? = nil,
                     customerBalance: Stripe.Clearable<CustomerBalance>? = nil,
                     konbini: Stripe.Clearable<Konbini>? = nil,
@@ -2588,6 +2864,7 @@ extension Stripe.Billing.Subscription.Update {
                     self.acssDebit = acssDebit
                     self.bancontact = bancontact
                     self.billie = billie
+                    self.blik = blik
                     self.card = card
                     self.customerBalance = customerBalance
                     self.konbini = konbini
@@ -2655,7 +2932,113 @@ extension Stripe.Billing.Subscription.Update {
                 }
 
                 public struct Billie: Codable, Hashable, Sendable {
-                    public init() {}
+                    /// Registration details about the buyer's organization.
+                    public var companyDetails: Stripe.Clearable<CompanyDetails>?
+
+                    public init(
+                        companyDetails: Stripe.Clearable<CompanyDetails>? = nil
+                    ) {
+                        self.companyDetails = companyDetails
+                    }
+
+                    public struct CompanyDetails: Codable, Hashable, Sendable {
+                        /// The address the company or entity is registered with.
+                        public var registeredAddress: Stripe.Clearable<RegisteredAddress>?
+                        /// Company or entity name.
+                        public var registeredName: String?
+                        /// The official registration number for the given registration type.
+                        public var registrationNumber: String?
+                        /// Type of registration the company or entity holds in their registered country.
+                        public var registrationType: RegistrationType?
+                        /// VAT ID number.
+                        public var vat: String?
+
+                        public init(
+                            registeredAddress: Stripe.Clearable<RegisteredAddress>? = nil,
+                            registeredName: String? = nil,
+                            registrationNumber: String? = nil,
+                            registrationType: RegistrationType? = nil,
+                            vat: String? = nil
+                        ) {
+                            self.registeredAddress = registeredAddress
+                            self.registeredName = registeredName
+                            self.registrationNumber = registrationNumber
+                            self.registrationType = registrationType
+                            self.vat = vat
+                        }
+
+                        public enum RegistrationType: String, Codable, Hashable, Sendable {
+                            case value = ""
+                            case chEin = "ch_ein"
+                            case deHrb = "de_hrb"
+                            case dkCvr = "dk_cvr"
+                            case esCif = "es_cif"
+                            case fiTunnus = "fi_tunnus"
+                            case frSiren = "fr_siren"
+                            case frSiret = "fr_siret"
+                            case itRea = "it_rea"
+                            case nlKvk = "nl_kvk"
+                            case noOrgNumber = "no_org_number"
+                            case noPno = "no_pno"
+                            case seOrgNumber = "se_org_number"
+                            case sePno = "se_pno"
+                            case ukCrn = "uk_crn"
+                        }
+
+                        public struct RegisteredAddress: Codable, Hashable, Sendable {
+                            /// City, district, suburb, town, or village.
+                            public var city: String?
+                            /// Two-letter country code.
+                            public var country: String?
+                            /// Address line 1 (for example, street, PO Box, or company name).
+                            public var line1: String?
+                            /// Address line 2 (for example, apartment, suite, unit, or building).
+                            public var line2: String?
+                            /// ZIP or postal code.
+                            public var postalCode: String?
+                            /// State, county, province, or region.
+                            public var state: String?
+
+                            public init(
+                                city: String? = nil,
+                                country: String? = nil,
+                                line1: String? = nil,
+                                line2: String? = nil,
+                                postalCode: String? = nil,
+                                state: String? = nil
+                            ) {
+                                self.city = city
+                                self.country = country
+                                self.line1 = line1
+                                self.line2 = line2
+                                self.postalCode = postalCode
+                                self.state = state
+                            }
+                        }
+                    }
+                }
+
+                public struct Blik: Codable, Hashable, Sendable {
+                    /// Configuration options for setting up a mandate.
+                    public var mandateOptions: MandateOptions?
+
+                    public init(
+                        mandateOptions: MandateOptions? = nil
+                    ) {
+                        self.mandateOptions = mandateOptions
+                    }
+
+                    /// Configuration options for setting up a mandate.
+                    public struct MandateOptions: Codable, Hashable, Sendable {
+                        /// Date when the mandate expires and no further payments will be charged.
+                        public var expiresAt: Date?
+
+                        public init(
+                            expiresAt: Date? = nil
+                        ) {
+                            self.expiresAt = expiresAt
+                        }
+                    }
                 }
 
                 public struct Card: Codable, Hashable, Sendable {
@@ -2813,7 +3196,7 @@ extension Stripe.Billing.Subscription.Update {
                 }
 
                 public struct Pix: Codable, Hashable, Sendable {
-                    /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
+                    /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
                     public var expiresAfterSeconds: Int?
                     /// Configuration options for setting up a mandate.
                     public var mandateOptions: MandateOptions?
@@ -3057,13 +3440,22 @@ extension Stripe.Billing.Subscription.Update {
 
             /// Defines how the subscription should behave when the user's free trial ends.
             public struct EndBehavior: Codable, Hashable, Sendable {
+                /// Indicates how the subscription's billing cycle anchor is reset when a trial ends.
+                public var billingCycleAnchor: BillingCycleAnchor?
                 /// Indicates how the subscription should change when the trial ends if the user did not provide a payment method.
-                public var missingPaymentMethod: MissingPaymentMethod
+                public var missingPaymentMethod: MissingPaymentMethod?
 
                 public init(
-                    missingPaymentMethod: MissingPaymentMethod
+                    billingCycleAnchor: BillingCycleAnchor? = nil,
+                    missingPaymentMethod: MissingPaymentMethod? = nil
                 ) {
+                    self.billingCycleAnchor = billingCycleAnchor
                     self.missingPaymentMethod = missingPaymentMethod
+                }
+
+                public enum BillingCycleAnchor: String, Codable, Hashable, Sendable {
+                    case now
+                    case unchanged
                 }
 
                 public enum MissingPaymentMethod: String, Codable, Hashable, Sendable {

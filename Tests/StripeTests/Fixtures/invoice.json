@@ -99,7 +99,7 @@
    "percentage": 1.5,
    "rate_type": "flat_amount",
    "state": "state_1",
-   "tax_type": "amusement_tax"
+   "tax_type": "admissions_tax"
   }
  ],
  "description": "description_1",
@@ -306,7 +306,33 @@
    "object": "payment_intent",
    "on_behalf_of": "account_1",
    "payment_details": {
+    "car_rental_data": [
+     {
+      "booking_number": "booking_number_1",
+      "carrier_name": "carrier_name_1",
+      "customer_service_phone_number": "customer_service_phone_number_1",
+      "days_rented": 1,
+      "drivers": [],
+      "insurances": [],
+      "no_show_indicator": true,
+      "renter_name": "renter_name_1"
+     }
+    ],
     "customer_reference": "customer_reference_1",
+    "lodging_data": [
+     {
+      "booking_number": "booking_number_1",
+      "checkin_at": 1700000000,
+      "checkout_at": 1700000000,
+      "customer_service_phone_number": "customer_service_phone_number_1",
+      "fire_safety_act_compliance_indicator": true,
+      "guests": [],
+      "insurances": [],
+      "no_show_indicator": true,
+      "renter_id_number": "renter_id_number_1",
+      "renter_name": "renter_name_1"
+     }
+    ],
     "order_reference": "order_reference_1"
    },
    "payment_method": "payment_method_1",
@@ -353,7 +379,8 @@
      "setup_future_usage": "none"
     },
     "billie": {
-     "capture_method": "manual"
+     "capture_method": "manual",
+     "reference": "reference_1"
     },
     "bizum": {},
     "blik": {
@@ -372,9 +399,11 @@
      "request_overcapture": "if_available",
      "request_three_d_secure": "any",
      "require_cvc_recollection": true,
+     "setup_credential_usage": "installment",
      "setup_future_usage": "none",
      "statement_descriptor_suffix_kana": "EMBERFILM",
-     "statement_descriptor_suffix_kanji": "EMBERFILM"
+     "statement_descriptor_suffix_kanji": "EMBERFILM",
+     "stored_credential_usage": "installment"
     },
     "card_present": {
      "capture_method": "manual",
@@ -472,6 +501,7 @@
      "reference": "reference_1",
      "setup_future_usage": "none"
     },
+    "paypay": {},
     "payto": {
      "setup_future_usage": "none"
     },
@@ -502,6 +532,10 @@
     "sepa_debit": {
      "setup_future_usage": "none",
      "target_date": "target_date_1"
+    },
+    "sequra": {
+     "capture_method": "manual",
+     "setup_future_usage": "none"
     },
     "sofort": {
      "preferred_language": "de",
@@ -539,6 +573,7 @@
    "payment_method_types": [
     "payment_method_types_1"
    ],
+   "payment_record": "payment_record_1",
    "presentment_details": {
     "presentment_amount": 1,
     "presentment_currency": "usd"
@@ -803,6 +838,7 @@
     "payer_email": "payer_email_1",
     "payer_id": "payer_id_1"
    },
+   "paypay": {},
    "payto": {
     "bsb_number": "bsb_number_1",
     "last4": "last4_1",
@@ -830,6 +866,7 @@
     },
     "last4": "last4_1"
    },
+   "sequra": {},
    "sofort": {
     "country": "country_1"
    },
@@ -938,9 +975,11 @@
     "amazon_pay": {},
     "bacs_debit": {},
     "bizum": {},
+    "blik": {},
     "card": {
      "network": "amex",
-     "request_three_d_secure": "any"
+     "request_three_d_secure": "any",
+     "setup_credential_usage": "installment"
     },
     "card_present": {},
     "klarna": {
@@ -1083,7 +1122,16 @@
    "bancontact": {
     "preferred_language": "de"
    },
-   "billie": {},
+   "billie": {
+    "company_details": {
+     "registered_name": "registered_name_1",
+     "registration_number": "registration_number_1",
+     "registration_type": "ch_ein",
+     "vat": "vat_1"
+    },
+    "reference": "reference_1"
+   },
+   "blik": {},
    "card": {
     "installments": {
      "enabled": true
@@ -1206,7 +1254,7 @@
      "percentage": 1.5,
      "rate_type": "flat_amount",
      "state": "state_1",
-     "tax_type": "amusement_tax"
+     "tax_type": "admissions_tax"
     },
     "taxability_reason": "customer_exempt",
     "taxable_amount": 1
@@ -1230,6 +1278,11 @@
  "starting_balance": 1,
  "statement_descriptor": "EMBERFILM",
  "status": "draft",
+ "status_details": {
+  "uncollectible": {
+   "reason": "max_payment_attempts"
+  }
+ },
  "status_transitions": {
   "finalized_at": 1700000000,
   "marked_uncollectible_at": 1700000000,

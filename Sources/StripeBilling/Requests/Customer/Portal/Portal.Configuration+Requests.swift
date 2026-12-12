@@ -97,6 +97,8 @@ extension Stripe.Billing.Customer.Portal.Configuration.Create {
             public var paymentMethodUpdate: PaymentMethodUpdate?
             /// Information about canceling subscriptions in the portal.
             public var subscriptionCancel: SubscriptionCancel?
+            /// Information about pausing subscriptions in the portal.
+            public var subscriptionPause: SubscriptionPause?
             /// Information about updating subscriptions in the portal.
             public var subscriptionUpdate: SubscriptionUpdate?
 
@@ -105,12 +107,14 @@ extension Stripe.Billing.Customer.Portal.Configuration.Create {
                 invoiceHistory: InvoiceHistory? = nil,
                 paymentMethodUpdate: PaymentMethodUpdate? = nil,
                 subscriptionCancel: SubscriptionCancel? = nil,
+                subscriptionPause: SubscriptionPause? = nil,
                 subscriptionUpdate: SubscriptionUpdate? = nil
             ) {
                 self.customerUpdate = customerUpdate
                 self.invoiceHistory = invoiceHistory
                 self.paymentMethodUpdate = paymentMethodUpdate
                 self.subscriptionCancel = subscriptionCancel
+                self.subscriptionPause = subscriptionPause
                 self.subscriptionUpdate = subscriptionUpdate
             }
 
@@ -229,6 +233,65 @@ extension Stripe.Billing.Customer.Portal.Configuration.Create {
                         case tooComplex = "too_complex"
                         case tooExpensive = "too_expensive"
                         case unused
+                    }
+                }
+            }
+
+            /// Information about pausing subscriptions in the portal.
+            public struct SubscriptionPause: Codable, Hashable, Sendable {
+                /// Controls how long a subscription can be paused.
+                public var duration: Duration?
+                /// Whether the feature is enabled.
+                public var enabled: Bool?
+
+                public init(
+                    duration: Duration? = nil,
+                    enabled: Bool? = nil
+                ) {
+                    self.duration = duration
+                    self.enabled = enabled
+                }
+
+                /// Controls how long a subscription can be paused.
+                public struct Duration: Codable, Hashable, Sendable {
+                    /// The preset pause durations customers can choose from.
+                    public var intervalOptions: Stripe.Clearable<[IntervalOptions]>?
+                    /// Whether subscriptions can be paused indefinitely or for a preset duration.
+                    public var `type`: Type
+
+                    public init(
+                        intervalOptions: Stripe.Clearable<[IntervalOptions]>? = nil,
+                        `type`: Type
+                    ) {
+                        self.intervalOptions = intervalOptions
+                        self.`type` = `type`
+                    }
+
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case indefinite
+                        case intervalOptions = "interval_options"
+                    }
+
+                    public struct IntervalOptions: Codable, Hashable, Sendable {
+                        /// Specifies the pause duration unit.
+                        public var interval: Interval
+                        /// The number of intervals in the pause duration.
+                        public var intervalCount: Int?
+
+                        public init(
+                            interval: Interval,
+                            intervalCount: Int? = nil
+                        ) {
+                            self.interval = interval
+                            self.intervalCount = intervalCount
+                        }
+
+                        public enum Interval: String, Codable, Hashable, Sendable {
+                            case day
+                            case month
+                            case week
+                            case year
+                        }
                     }
                 }
             }
@@ -497,6 +560,8 @@ extension Stripe.Billing.Customer.Portal.Configuration.Update {
             public var paymentMethodUpdate: PaymentMethodUpdate?
             /// Information about canceling subscriptions in the portal.
             public var subscriptionCancel: SubscriptionCancel?
+            /// Information about pausing subscriptions in the portal.
+            public var subscriptionPause: SubscriptionPause?
             /// Information about updating subscriptions in the portal.
             public var subscriptionUpdate: SubscriptionUpdate?
 
@@ -505,12 +570,14 @@ extension Stripe.Billing.Customer.Portal.Configuration.Update {
                 invoiceHistory: InvoiceHistory? = nil,
                 paymentMethodUpdate: PaymentMethodUpdate? = nil,
                 subscriptionCancel: SubscriptionCancel? = nil,
+                subscriptionPause: SubscriptionPause? = nil,
                 subscriptionUpdate: SubscriptionUpdate? = nil
             ) {
                 self.customerUpdate = customerUpdate
                 self.invoiceHistory = invoiceHistory
                 self.paymentMethodUpdate = paymentMethodUpdate
                 self.subscriptionCancel = subscriptionCancel
+                self.subscriptionPause = subscriptionPause
                 self.subscriptionUpdate = subscriptionUpdate
             }
 
@@ -629,6 +696,65 @@ extension Stripe.Billing.Customer.Portal.Configuration.Update {
                         case tooComplex = "too_complex"
                         case tooExpensive = "too_expensive"
                         case unused
+                    }
+                }
+            }
+
+            /// Information about pausing subscriptions in the portal.
+            public struct SubscriptionPause: Codable, Hashable, Sendable {
+                /// Controls how long a subscription can be paused.
+                public var duration: Duration?
+                /// Whether the feature is enabled.
+                public var enabled: Bool?
+
+                public init(
+                    duration: Duration? = nil,
+                    enabled: Bool? = nil
+                ) {
+                    self.duration = duration
+                    self.enabled = enabled
+                }
+
+                /// Controls how long a subscription can be paused.
+                public struct Duration: Codable, Hashable, Sendable {
+                    /// The preset pause durations customers can choose from.
+                    public var intervalOptions: Stripe.Clearable<[IntervalOptions]>?
+                    /// Whether subscriptions can be paused indefinitely or for a preset duration.
+                    public var `type`: Type
+
+                    public init(
+                        intervalOptions: Stripe.Clearable<[IntervalOptions]>? = nil,
+                        `type`: Type
+                    ) {
+                        self.intervalOptions = intervalOptions
+                        self.`type` = `type`
+                    }
+
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case indefinite
+                        case intervalOptions = "interval_options"
+                    }
+
+                    public struct IntervalOptions: Codable, Hashable, Sendable {
+                        /// Specifies the pause duration unit.
+                        public var interval: Interval
+                        /// The number of intervals in the pause duration.
+                        public var intervalCount: Int?
+
+                        public init(
+                            interval: Interval,
+                            intervalCount: Int? = nil
+                        ) {
+                            self.interval = interval
+                            self.intervalCount = intervalCount
+                        }
+
+                        public enum Interval: String, Codable, Hashable, Sendable {
+                            case day
+                            case month
+                            case week
+                            case year
+                        }
                     }
                 }
             }

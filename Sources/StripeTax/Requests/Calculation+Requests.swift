@@ -139,7 +139,7 @@ extension Stripe.Tax.Calculation.Create {
             }
 
             public struct TaxIds: Codable, Hashable, Sendable {
-                /// Type of the tax ID, one of `ad_nrt`, `ae_trn`, `al_tin`, `am_tin`, `ao_tin`, `ar_cuit`, `au_abn`, `au_arn`, `aw_tin`.
+                /// Type of the tax ID, one of `ad_nrt`, `ae_trn`, `al_tin`, `am_tin`, `ao_tin`, `ar_cuit`, `au_abn`, `au_acn`, `au_arn`.
                 public var `type`: Type
                 /// Value of the tax ID.
                 public var value: String
@@ -160,7 +160,9 @@ extension Stripe.Tax.Calculation.Create {
                     case aoTin = "ao_tin"
                     case arCuit = "ar_cuit"
                     case auAbn = "au_abn"
+                    case auAcn = "au_acn"
                     case auArn = "au_arn"
+                    case auWpn = "au_wpn"
                     case awTin = "aw_tin"
                     case azTin = "az_tin"
                     case baTin = "ba_tin"
@@ -174,6 +176,7 @@ extension Stripe.Tax.Calculation.Create {
                     case brCnpj = "br_cnpj"
                     case brCpf = "br_cpf"
                     case bsTin = "bs_tin"
+                    case bwVat = "bw_vat"
                     case byTin = "by_tin"
                     case caBn = "ca_bn"
                     case caGstHst = "ca_gst_hst"
@@ -184,12 +187,14 @@ extension Stripe.Tax.Calculation.Create {
                     case cdNif = "cd_nif"
                     case chUid = "ch_uid"
                     case chVat = "ch_vat"
+                    case ciVat = "ci_vat"
                     case clTin = "cl_tin"
                     case cmNiu = "cm_niu"
                     case cnTin = "cn_tin"
                     case coNit = "co_nit"
                     case crTin = "cr_tin"
                     case cvNif = "cv_nif"
+                    case czDic = "cz_dic"
                     case deStn = "de_stn"
                     case doRcn = "do_rcn"
                     case ecRuc = "ec_ruc"
@@ -199,8 +204,12 @@ extension Stripe.Tax.Calculation.Create {
                     case euOssVat = "eu_oss_vat"
                     case euVat = "eu_vat"
                     case foVat = "fo_vat"
+                    case frSiren = "fr_siren"
+                    case frSiret = "fr_siret"
+                    case frSpi = "fr_spi"
                     case gbVat = "gb_vat"
                     case geVat = "ge_vat"
+                    case ghTin = "gh_tin"
                     case giTin = "gi_tin"
                     case gnNif = "gn_nif"
                     case hkBr = "hk_br"
@@ -210,6 +219,7 @@ extension Stripe.Tax.Calculation.Create {
                     case idNpwp = "id_npwp"
                     case ilVat = "il_vat"
                     case inGst = "in_gst"
+                    case isKt = "is_kt"
                     case isVat = "is_vat"
                     case itCf = "it_cf"
                     case jpCn = "jp_cn"
@@ -225,23 +235,28 @@ extension Stripe.Tax.Calculation.Create {
                     case liVat = "li_vat"
                     case lkVat = "lk_vat"
                     case maVat = "ma_vat"
+                    case mdCf = "md_cf"
                     case mdVat = "md_vat"
                     case mePib = "me_pib"
                     case mkVat = "mk_vat"
                     case mrNif = "mr_nif"
+                    case muVat = "mu_vat"
                     case mxRfc = "mx_rfc"
                     case myFrp = "my_frp"
                     case myItn = "my_itn"
                     case mySst = "my_sst"
+                    case mzNuit = "mz_nuit"
                     case ngTin = "ng_tin"
                     case noVat = "no_vat"
                     case noVoec = "no_voec"
                     case npPan = "np_pan"
+                    case nzBn = "nz_bn"
                     case nzGst = "nz_gst"
                     case omVat = "om_vat"
                     case peRuc = "pe_ruc"
                     case phTin = "ph_tin"
                     case plNip = "pl_nip"
+                    case ptNif = "pt_nif"
                     case pyRuc = "py_ruc"
                     case roTin = "ro_tin"
                     case rsPib = "rs_pib"
@@ -251,12 +266,15 @@ extension Stripe.Tax.Calculation.Create {
                     case sgGst = "sg_gst"
                     case sgUen = "sg_uen"
                     case siTin = "si_tin"
+                    case smCoe = "sm_coe"
                     case snNinea = "sn_ninea"
                     case srFin = "sr_fin"
                     case svNit = "sv_nit"
                     case thVat = "th_vat"
                     case tjTin = "tj_tin"
                     case trTin = "tr_tin"
+                    case ttBir = "tt_bir"
+                    case ttVat = "tt_vat"
                     case twVat = "tw_vat"
                     case tzVat = "tz_vat"
                     case uaVat = "ua_vat"
@@ -279,6 +297,8 @@ extension Stripe.Tax.Calculation.Create {
             public var amount: Int
             /// Set of key-value pairs that you can attach to an object.
             public var metadata: [String: String]?
+            /// A tax location ID.
+            public var performanceLocation: String?
             /// If provided, the product's `tax_code` will be used as the line item's `tax_code`.
             public var product: String?
             /// The number of units of the item being purchased.
@@ -293,6 +313,7 @@ extension Stripe.Tax.Calculation.Create {
             public init(
                 amount: Int,
                 metadata: [String: String]? = nil,
+                performanceLocation: String? = nil,
                 product: String? = nil,
                 quantity: Int? = nil,
                 reference: String? = nil,
@@ -301,6 +322,7 @@ extension Stripe.Tax.Calculation.Create {
             ) {
                 self.amount = amount
                 self.metadata = metadata
+                self.performanceLocation = performanceLocation
                 self.product = product
                 self.quantity = quantity
                 self.reference = reference

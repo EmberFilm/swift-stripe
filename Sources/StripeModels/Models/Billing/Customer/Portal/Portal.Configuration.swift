@@ -103,6 +103,7 @@ extension Stripe.Billing.Customer.Portal {
             public var invoiceHistory: InvoiceHistory?
             public var paymentMethodUpdate: PaymentMethodUpdate?
             public var subscriptionCancel: SubscriptionCancel?
+            public var subscriptionPause: SubscriptionPause?
             public var subscriptionUpdate: SubscriptionUpdate?
 
             public init(
@@ -110,12 +111,14 @@ extension Stripe.Billing.Customer.Portal {
                 invoiceHistory: InvoiceHistory? = nil,
                 paymentMethodUpdate: PaymentMethodUpdate? = nil,
                 subscriptionCancel: SubscriptionCancel? = nil,
+                subscriptionPause: SubscriptionPause? = nil,
                 subscriptionUpdate: SubscriptionUpdate? = nil
             ) {
                 self.customerUpdate = customerUpdate
                 self.invoiceHistory = invoiceHistory
                 self.paymentMethodUpdate = paymentMethodUpdate
                 self.subscriptionCancel = subscriptionCancel
+                self.subscriptionPause = subscriptionPause
                 self.subscriptionUpdate = subscriptionUpdate
             }
 
@@ -230,6 +233,64 @@ extension Stripe.Billing.Customer.Portal {
                         case tooComplex = "too_complex"
                         case tooExpensive = "too_expensive"
                         case unused
+                    }
+                }
+            }
+
+            public struct SubscriptionPause: Codable, Hashable, Sendable {
+                public var duration: Duration?
+                /// Whether the feature is enabled.
+                public var enabled: Bool?
+
+                public init(
+                    duration: Duration? = nil,
+                    enabled: Bool? = nil
+                ) {
+                    self.duration = duration
+                    self.enabled = enabled
+                }
+
+                public struct Duration: Codable, Hashable, Sendable {
+                    /// The preset pause durations customers can choose from.
+                    public var intervalOptions: [IntervalOptions]?
+                    /// Whether subscriptions can be paused indefinitely or for a preset duration.
+                    public var `type`: Type?
+
+                    public init(
+                        intervalOptions: [IntervalOptions]? = nil,
+                        `type`: Type? = nil
+                    ) {
+                        self.intervalOptions = intervalOptions
+                        self.`type` = `type`
+                    }
+
+                    /// Whether subscriptions can be paused indefinitely or for a preset duration.
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case indefinite
+                        case intervalOptions = "interval_options"
+                    }
+
+                    public struct IntervalOptions: Codable, Hashable, Sendable {
+                        /// Specifies the pause duration unit.
+                        public var interval: Interval?
+                        /// The number of intervals in the pause duration.
+                        public var intervalCount: Int?
+
+                        public init(
+                            interval: Interval? = nil,
+                            intervalCount: Int? = nil
+                        ) {
+                            self.interval = interval
+                            self.intervalCount = intervalCount
+                        }
+
+                        /// Specifies the pause duration unit.
+                        public enum Interval: String, Codable, Hashable, Sendable {
+                            case day
+                            case month
+                            case week
+                            case year
+                        }
                     }
                 }
             }

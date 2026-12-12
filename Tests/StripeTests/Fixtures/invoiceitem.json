@@ -14,6 +14,11 @@
  ],
  "id": "invoiceitem_1",
  "invoice": "invoice_1",
+ "invoicing_rules": [
+  {
+   "type": "defer_until_credited_items_resolved"
+  }
+ ],
  "livemode": true,
  "metadata": {
   "key": "metadata_1"
@@ -84,7 +89,7 @@
    "percentage": 1.5,
    "rate_type": "flat_amount",
    "state": "state_1",
-   "tax_type": "amusement_tax"
+   "tax_type": "admissions_tax"
   }
  ],
  "test_clock": "test_helpers.test_clock_1"

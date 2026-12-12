@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Treasury {
-    /// Stripe Treasury for Platforms provides users with a container for money called a FinancialAccount that is separate.
+    /// Legacy FinancialAccounts are part of the v1 version of Treasury for platforms and do not support many of the features.
     public struct FinancialAccount: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID
@@ -182,6 +182,7 @@ extension Stripe.Treasury {
 
             public enum SupportedNetworks: String, Codable, Hashable, Sendable {
                 case ach
+                case rtp
                 case usDomesticWire = "us_domestic_wire"
             }
 

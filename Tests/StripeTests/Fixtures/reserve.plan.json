@@ -2,6 +2,7 @@
  "created": 1700000000,
  "created_by": "application",
  "currency": "usd",
+ "destination": "other",
  "disabled_at": 1700000000,
  "fixed_release": {
   "release_after": 1,
@@ -9,6 +10,7 @@
  },
  "id": "reserve.plan_1",
  "livemode": true,
+ "manual_release": {},
  "metadata": {
   "key": "metadata_1"
  },

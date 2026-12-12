@@ -27,6 +27,9 @@
    "preferred_language": "de",
    "verified_name": "verified_name_1"
   },
+  "blik": {
+   "buyer_id": "buyer_id_1"
+  },
   "boleto": {},
   "card": {
    "brand": "amex",
@@ -292,7 +295,33 @@
    "object": "payment_intent",
    "on_behalf_of": "account_1",
    "payment_details": {
+    "car_rental_data": [
+     {
+      "booking_number": "booking_number_1",
+      "carrier_name": "carrier_name_1",
+      "customer_service_phone_number": "customer_service_phone_number_1",
+      "days_rented": 1,
+      "drivers": [],
+      "insurances": [],
+      "no_show_indicator": true,
+      "renter_name": "renter_name_1"
+     }
+    ],
     "customer_reference": "customer_reference_1",
+    "lodging_data": [
+     {
+      "booking_number": "booking_number_1",
+      "checkin_at": 1700000000,
+      "checkout_at": 1700000000,
+      "customer_service_phone_number": "customer_service_phone_number_1",
+      "fire_safety_act_compliance_indicator": true,
+      "guests": [],
+      "insurances": [],
+      "no_show_indicator": true,
+      "renter_id_number": "renter_id_number_1",
+      "renter_name": "renter_name_1"
+     }
+    ],
     "order_reference": "order_reference_1"
    },
    "payment_method": "payment_method_1",
@@ -339,7 +368,8 @@
      "setup_future_usage": "none"
     },
     "billie": {
-     "capture_method": "manual"
+     "capture_method": "manual",
+     "reference": "reference_1"
     },
     "bizum": {},
     "blik": {
@@ -358,9 +388,11 @@
      "request_overcapture": "if_available",
      "request_three_d_secure": "any",
      "require_cvc_recollection": true,
+     "setup_credential_usage": "installment",
      "setup_future_usage": "none",
      "statement_descriptor_suffix_kana": "EMBERFILM",
-     "statement_descriptor_suffix_kanji": "EMBERFILM"
+     "statement_descriptor_suffix_kanji": "EMBERFILM",
+     "stored_credential_usage": "installment"
     },
     "card_present": {
      "capture_method": "manual",
@@ -458,6 +490,7 @@
      "reference": "reference_1",
      "setup_future_usage": "none"
     },
+    "paypay": {},
     "payto": {
      "setup_future_usage": "none"
     },
@@ -488,6 +521,10 @@
     "sepa_debit": {
      "setup_future_usage": "none",
      "target_date": "target_date_1"
+    },
+    "sequra": {
+     "capture_method": "manual",
+     "setup_future_usage": "none"
     },
     "sofort": {
      "preferred_language": "de",
@@ -525,6 +562,7 @@
    "payment_method_types": [
     "payment_method_types_1"
    ],
+   "payment_record": "payment_record_1",
    "presentment_details": {
     "presentment_amount": 1,
     "presentment_currency": "usd"
@@ -789,6 +827,7 @@
     "payer_email": "payer_email_1",
     "payer_id": "payer_id_1"
    },
+   "paypay": {},
    "payto": {
     "bsb_number": "bsb_number_1",
     "last4": "last4_1",
@@ -816,6 +855,7 @@
     },
     "last4": "last4_1"
    },
+   "sequra": {},
    "sofort": {
     "country": "country_1"
    },
@@ -924,9 +964,11 @@
     "amazon_pay": {},
     "bacs_debit": {},
     "bizum": {},
+    "blik": {},
     "card": {
      "network": "amex",
-     "request_three_d_secure": "any"
+     "request_three_d_secure": "any",
+     "setup_credential_usage": "installment"
     },
     "card_present": {},
     "klarna": {

@@ -31,6 +31,8 @@ extension Stripe.Billing.Customer.Portal.Session {
 // POST /v1/billing_portal/sessions
 extension Stripe.Billing.Customer.Portal.Session.Create {
     public struct Request: Codable, Hashable, Sendable {
+        /// Behavior after the portal session expires.
+        public var afterExpiration: AfterExpiration?
         /// The ID of an existing configuration to use for this session, describing its functionality and features.
         public var configuration: String?
         /// The ID of an existing customer.
@@ -49,6 +51,7 @@ extension Stripe.Billing.Customer.Portal.Session.Create {
         public var returnUrl: String?
 
         public init(
+            afterExpiration: AfterExpiration? = nil,
             configuration: String? = nil,
             customer: String? = nil,
             customerAccount: String? = nil,
@@ -58,6 +61,7 @@ extension Stripe.Billing.Customer.Portal.Session.Create {
             onBehalfOf: String? = nil,
             returnUrl: String? = nil
         ) {
+            self.afterExpiration = afterExpiration
             self.configuration = configuration
             self.customer = customer
             self.customerAccount = customerAccount
@@ -118,12 +122,42 @@ extension Stripe.Billing.Customer.Portal.Session.Create {
             case zhTW = "zh-TW"
         }
 
+        /// Behavior after the portal session expires.
+        public struct AfterExpiration: Codable, Hashable, Sendable {
+            /// Configuration for authenticating the customer after the session expires.
+            public var customerLogin: CustomerLogin?
+            /// The behavior to apply when the session expires.
+            public var `type`: String
+
+            public init(
+                customerLogin: CustomerLogin? = nil,
+                `type`: String
+            ) {
+                self.customerLogin = customerLogin
+                self.`type` = `type`
+            }
+
+            /// Configuration for authenticating the customer after the session expires.
+            public struct CustomerLogin: Codable, Hashable, Sendable {
+                /// The Unix timestamp after which the customer can no longer recover this session.
+                public var expiresAt: Date?
+
+                public init(
+                    expiresAt: Date? = nil
+                ) {
+                    self.expiresAt = expiresAt
+                }
+            }
+        }
+
         /// Information about a specific flow for the customer to go through.
         public struct FlowData: Codable, Hashable, Sendable {
             /// Behavior after the flow is completed.
             public var afterCompletion: AfterCompletion?
             /// Configuration when `flow_data.type=subscription_cancel`.
             public var subscriptionCancel: SubscriptionCancel?
+            /// Configuration when `flow_data.type=subscription_pause`.
+            public var subscriptionPause: SubscriptionPause?
             /// Configuration when `flow_data.type=subscription_update`.
             public var subscriptionUpdate: SubscriptionUpdate?
             /// Configuration when `flow_data.type=subscription_update_confirm`.
@@ -134,12 +168,14 @@ extension Stripe.Billing.Customer.Portal.Session.Create {
             public init(
                 afterCompletion: AfterCompletion? = nil,
                 subscriptionCancel: SubscriptionCancel? = nil,
+                subscriptionPause: SubscriptionPause? = nil,
                 subscriptionUpdate: SubscriptionUpdate? = nil,
                 subscriptionUpdateConfirm: SubscriptionUpdateConfirm? = nil,
                 `type`: Type
             ) {
                 self.afterCompletion = afterCompletion
                 self.subscriptionCancel = subscriptionCancel
+                self.subscriptionPause = subscriptionPause
                 self.subscriptionUpdate = subscriptionUpdate
                 self.subscriptionUpdateConfirm = subscriptionUpdateConfirm
                 self.`type` = `type`
@@ -149,6 +185,7 @@ extension Stripe.Billing.Customer.Portal.Session.Create {
                 case customerUpdate = "customer_update"
                 case paymentMethodUpdate = "payment_method_update"
                 case subscriptionCancel = "subscription_cancel"
+                case subscriptionPause = "subscription_pause"
                 case subscriptionUpdate = "subscription_update"
                 case subscriptionUpdateConfirm = "subscription_update_confirm"
             }
@@ -244,6 +281,18 @@ extension Stripe.Billing.Customer.Portal.Session.Create {
                             self.coupon = coupon
                         }
                     }
+                }
+            }
+
+            /// Configuration when `flow_data.type=subscription_pause`.
+            public struct SubscriptionPause: Codable, Hashable, Sendable {
+                /// The ID of the subscription to be paused.
+                public var subscription: String
+
+                public init(
+                    subscription: String
+                ) {
+                    self.subscription = subscription
                 }
             }
 

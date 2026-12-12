@@ -65,6 +65,41 @@
   "key": "metadata_1"
  },
  "object": "subscription_schedule",
+ "pause_schedules": [
+  {
+   "key": "key_1",
+   "pause": {
+    "pause_at": 1700000000,
+    "settings": {
+     "bill_for": {},
+     "invoicing_behavior": "invoice",
+     "type": "subscription"
+    },
+    "status": {
+     "error": {
+      "code": "code_1",
+      "message": "message_1"
+     },
+     "type": "error"
+    }
+   },
+   "resume": {
+    "resume_at": 1700000000,
+    "settings": {
+     "billing_cycle_anchor": "resume_at",
+     "payment_behavior": "resume_on_payment_attempt",
+     "proration_behavior": "always_invoice"
+    },
+    "status": {
+     "error": {
+      "code": "code_1",
+      "message": "message_1"
+     },
+     "type": "error"
+    }
+   }
+  }
+ ],
  "phases": [
   {
    "add_invoice_items": [
@@ -116,7 +151,7 @@
        "percentage": 1.5,
        "rate_type": "flat_amount",
        "state": "state_1",
-       "tax_type": "amusement_tax"
+       "tax_type": "admissions_tax"
       }
      ]
     }
@@ -162,7 +197,7 @@
      "percentage": 1.5,
      "rate_type": "flat_amount",
      "state": "state_1",
-     "tax_type": "amusement_tax"
+     "tax_type": "admissions_tax"
     }
    ],
    "description": "description_1",
@@ -234,7 +269,7 @@
        "percentage": 1.5,
        "rate_type": "flat_amount",
        "state": "state_1",
-       "tax_type": "amusement_tax"
+       "tax_type": "admissions_tax"
       }
      ]
     }

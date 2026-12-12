@@ -205,9 +205,6 @@
   "account_subcategories": [
    "checking"
   ],
-  "countries": [
-   "countries_1"
-  ],
   "country": "country_1",
   "require_payment_method_support": "all"
  },

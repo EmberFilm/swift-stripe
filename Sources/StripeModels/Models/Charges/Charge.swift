@@ -409,6 +409,7 @@ extension Stripe.Charges {
                 case payco
                 case paynow
                 case paypal
+                case paypay
                 case payto
                 case pix
                 case promptpay
@@ -418,6 +419,7 @@ extension Stripe.Charges {
                 case scalapay
                 case sepaCreditTransfer
                 case sepaDebit
+                case sequra
                 case sofort
                 case stripeAccount
                 case sunbit
@@ -786,6 +788,8 @@ extension Stripe.Charges {
                 public var country: String?
                 /// A high-level description of the type of cards issued in this range.
                 public var description: String?
+                /// The Electronic Commerce Indicator (ECI) returned by the card network in the authorization response.
+                public var electronicCommerceIndicator: String?
                 /// Two-digit number representing the card's expiration month.
                 public var expMonth: Int?
                 /// Four-digit number representing the card's expiration year.
@@ -805,7 +809,7 @@ extension Stripe.Charges {
                 /// The last four digits of the card.
                 public var last4: String?
                 /// ID of the mandate used to make this payment or created by it.
-                public var mandate: String?
+                @Expandable<Stripe.Mandates.Mandate, String> public var mandate: String?
                 /// True if this payment was marked as MOTO and out of scope for SCA.
                 public var moto: Bool?
                 public var multicapture: Multicapture?
@@ -818,6 +822,10 @@ extension Stripe.Charges {
                 public var overcapture: Overcapture?
                 /// Status of a card based on the card issuer.
                 public var regulatedStatus: RegulatedStatus?
+                /// The payment_method_options.card.setup_credential_usage value that was passed when setup_future_usage was present at.
+                public var setupCredentialUsage: SetupCredentialUsage?
+                /// The payment_method_options.card.stored_credential_usage value that was passed for an off session, merchant-initiated.
+                public var storedCredentialUsage: StoredCredentialUsage?
                 /// Populated if this transaction used 3D Secure authentication.
                 public var threeDSecure: ThreeDSecure?
                 /// Transaction Link ID (TLID) is a unique identifier for a transaction.
@@ -833,6 +841,7 @@ extension Stripe.Charges {
                     checks: Checks? = nil,
                     country: String? = nil,
                     description: String? = nil,
+                    electronicCommerceIndicator: String? = nil,
                     expMonth: Int? = nil,
                     expYear: Int? = nil,
                     extendedAuthorization: ExtendedAuthorization? = nil,
@@ -851,6 +860,8 @@ extension Stripe.Charges {
                     networkTransactionId: String? = nil,
                     overcapture: Overcapture? = nil,
                     regulatedStatus: RegulatedStatus? = nil,
+                    setupCredentialUsage: SetupCredentialUsage? = nil,
+                    storedCredentialUsage: StoredCredentialUsage? = nil,
                     threeDSecure: ThreeDSecure? = nil,
                     transactionLinkId: String? = nil,
                     wallet: Wallet? = nil
@@ -862,6 +873,7 @@ extension Stripe.Charges {
                     self.checks = checks
                     self.country = country
                     self.description = description
+                    self.electronicCommerceIndicator = electronicCommerceIndicator
                     self.expMonth = expMonth
                     self.expYear = expYear
                     self.extendedAuthorization = extendedAuthorization
@@ -872,7 +884,7 @@ extension Stripe.Charges {
                     self.installments = installments
                     self.issuer = issuer
                     self.last4 = last4
-                    self.mandate = mandate
+                    self._mandate = Expandable(id: mandate)
                     self.moto = moto
                     self.multicapture = multicapture
                     self.network = network
@@ -880,6 +892,8 @@ extension Stripe.Charges {
                     self.networkTransactionId = networkTransactionId
                     self.overcapture = overcapture
                     self.regulatedStatus = regulatedStatus
+                    self.setupCredentialUsage = setupCredentialUsage
+                    self.storedCredentialUsage = storedCredentialUsage
                     self.threeDSecure = threeDSecure
                     self.transactionLinkId = transactionLinkId
                     self.wallet = wallet
@@ -891,10 +905,24 @@ extension Stripe.Charges {
                     case unregulated
                 }
 
+                /// The payment_method_options.card.setup_credential_usage value that was passed when setup_future_usage was present at.
+                public enum SetupCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
+                }
+
+                /// The payment_method_options.card.stored_credential_usage value that was passed for an off session, merchant-initiated.
+                public enum StoredCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
+                }
+
                 public struct Checks: Codable, Hashable, Sendable {
-                    /// If a address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                    /// If an address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
                     public var addressLine1Check: String?
-                    /// If a address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                    /// If an address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
                     public var addressPostalCodeCheck: String?
                     /// If a CVC was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
                     public var cvcCheck: String?
@@ -1157,11 +1185,243 @@ extension Stripe.Charges {
                     public struct Link: Codable, Hashable, Sendable {
                         /// The funding source group code applied to this Link payment at confirmation time.
                         public var fundingSourceGroup: String?
+                        /// Details about the funding sources used for this Link payment.
+                        public var fundingSources: [FundingSources]?
 
                         public init(
-                            fundingSourceGroup: String? = nil
+                            fundingSourceGroup: String? = nil,
+                            fundingSources: [FundingSources]? = nil
                         ) {
                             self.fundingSourceGroup = fundingSourceGroup
+                            self.fundingSources = fundingSources
+                        }
+
+                        public struct FundingSources: Codable, Hashable, Sendable {
+                            @Boxed public var card: Card?
+                            /// The type of funding source used for this Link payment.
+                            public var `type`: String?
+
+                            public init(
+                                card: Card? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self._card = Boxed(wrappedValue: card)
+                                self.`type` = `type`
+                            }
+
+                            public struct Card: Codable, Hashable, Sendable {
+                                /// The authorized amount.
+                                public var amountAuthorized: Int?
+                                /// Authorization code on the charge.
+                                public var authorizationCode: String?
+                                /// Card brand.
+                                public var brand: String?
+                                /// Check results by Card networks on Card address and CVC at time of payment.
+                                public var checks: Checks?
+                                /// Two-letter ISO code representing the country of the card.
+                                public var country: String?
+                                /// A high-level description of the type of cards issued in this range.
+                                public var description: String?
+                                /// The Electronic Commerce Indicator (ECI) returned by the card network in the authorization response.
+                                public var electronicCommerceIndicator: String?
+                                /// Two-digit number representing the card's expiration month.
+                                public var expMonth: Int?
+                                /// Four-digit number representing the card's expiration year.
+                                public var expYear: Int?
+                                /// Uniquely identifies this particular card number.
+                                public var fingerprint: String?
+                                /// Card funding type.
+                                public var funding: String?
+                                /// Issuer identification number of the card.
+                                public var iin: String?
+                                /// The name of the card's issuing bank.
+                                public var issuer: String?
+                                /// The last four digits of the card.
+                                public var last4: String?
+                                /// Identifies which network this charge was processed on.
+                                public var network: String?
+                                /// If this card has network token credentials, this contains the details of the network token credentials.
+                                public var networkToken: NetworkToken?
+                                /// This is used by the financial networks to identify a transaction.
+                                public var networkTransactionId: String?
+                                /// Status of a card based on the card issuer.
+                                public var regulatedStatus: RegulatedStatus?
+                                /// Populated if this transaction used 3D Secure authentication.
+                                public var threeDSecure: ThreeDSecure?
+                                /// Transaction Link ID (TLID) is a unique identifier for a transaction.
+                                public var transactionLinkId: String?
+
+                                public init(
+                                    amountAuthorized: Int? = nil,
+                                    authorizationCode: String? = nil,
+                                    brand: String? = nil,
+                                    checks: Checks? = nil,
+                                    country: String? = nil,
+                                    description: String? = nil,
+                                    electronicCommerceIndicator: String? = nil,
+                                    expMonth: Int? = nil,
+                                    expYear: Int? = nil,
+                                    fingerprint: String? = nil,
+                                    funding: String? = nil,
+                                    iin: String? = nil,
+                                    issuer: String? = nil,
+                                    last4: String? = nil,
+                                    network: String? = nil,
+                                    networkToken: NetworkToken? = nil,
+                                    networkTransactionId: String? = nil,
+                                    regulatedStatus: RegulatedStatus? = nil,
+                                    threeDSecure: ThreeDSecure? = nil,
+                                    transactionLinkId: String? = nil
+                                ) {
+                                    self.amountAuthorized = amountAuthorized
+                                    self.authorizationCode = authorizationCode
+                                    self.brand = brand
+                                    self.checks = checks
+                                    self.country = country
+                                    self.description = description
+                                    self.electronicCommerceIndicator = electronicCommerceIndicator
+                                    self.expMonth = expMonth
+                                    self.expYear = expYear
+                                    self.fingerprint = fingerprint
+                                    self.funding = funding
+                                    self.iin = iin
+                                    self.issuer = issuer
+                                    self.last4 = last4
+                                    self.network = network
+                                    self.networkToken = networkToken
+                                    self.networkTransactionId = networkTransactionId
+                                    self.regulatedStatus = regulatedStatus
+                                    self.threeDSecure = threeDSecure
+                                    self.transactionLinkId = transactionLinkId
+                                }
+
+                                /// Status of a card based on the card issuer.
+                                public enum RegulatedStatus: String, Codable, Hashable, Sendable {
+                                    case regulated
+                                    case unregulated
+                                }
+
+                                public struct Checks: Codable, Hashable, Sendable {
+                                    /// If an address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                                    public var addressLine1Check: String?
+                                    /// If an address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                                    public var addressPostalCodeCheck: String?
+                                    /// If a CVC was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                                    public var cvcCheck: String?
+
+                                    public init(
+                                        addressLine1Check: String? = nil,
+                                        addressPostalCodeCheck: String? = nil,
+                                        cvcCheck: String? = nil
+                                    ) {
+                                        self.addressLine1Check = addressLine1Check
+                                        self.addressPostalCodeCheck = addressPostalCodeCheck
+                                        self.cvcCheck = cvcCheck
+                                    }
+                                }
+
+                                public struct NetworkToken: Codable, Hashable, Sendable {
+                                    /// Indicates if Stripe used a network token, either user provided or Stripe managed when processing the transaction.
+                                    public var used: Bool?
+
+                                    public init(
+                                        used: Bool? = nil
+                                    ) {
+                                        self.used = used
+                                    }
+                                }
+
+                                public struct ThreeDSecure: Codable, Hashable, Sendable {
+                                    /// For authenticated transactions: how the customer was authenticated by the issuing bank.
+                                    public var authenticationFlow: AuthenticationFlow?
+                                    /// The Electronic Commerce Indicator (ECI).
+                                    public var electronicCommerceIndicator: ElectronicCommerceIndicator?
+                                    /// The exemption requested via 3DS and accepted by the issuer at authentication time.
+                                    public var exemptionIndicator: ExemptionIndicator?
+                                    /// Whether Stripe requested the value of `exemption_indicator` in the transaction.
+                                    public var exemptionIndicatorApplied: Bool?
+                                    /// Indicates the outcome of 3D Secure authentication.
+                                    public var result: Result?
+                                    /// Additional information about why 3D Secure succeeded or failed based on the `result`.
+                                    public var resultReason: ResultReason?
+                                    /// The 3D Secure 1 XID or 3D Secure 2 Directory Server Transaction ID (dsTransId) for this payment.
+                                    public var transactionId: String?
+                                    /// The version of 3D Secure that was used.
+                                    public var version: Version?
+
+                                    public init(
+                                        authenticationFlow: AuthenticationFlow? = nil,
+                                        electronicCommerceIndicator: ElectronicCommerceIndicator? = nil,
+                                        exemptionIndicator: ExemptionIndicator? = nil,
+                                        exemptionIndicatorApplied: Bool? = nil,
+                                        result: Result? = nil,
+                                        resultReason: ResultReason? = nil,
+                                        transactionId: String? = nil,
+                                        version: Version? = nil
+                                    ) {
+                                        self.authenticationFlow = authenticationFlow
+                                        self.electronicCommerceIndicator = electronicCommerceIndicator
+                                        self.exemptionIndicator = exemptionIndicator
+                                        self.exemptionIndicatorApplied = exemptionIndicatorApplied
+                                        self.result = result
+                                        self.resultReason = resultReason
+                                        self.transactionId = transactionId
+                                        self.version = version
+                                    }
+
+                                    /// For authenticated transactions: how the customer was authenticated by the issuing bank.
+                                    public enum AuthenticationFlow: String, Codable, Hashable, Sendable {
+                                        case challenge
+                                        case frictionless
+                                    }
+
+                                    /// The Electronic Commerce Indicator (ECI).
+                                    public enum ElectronicCommerceIndicator: String, Codable, Hashable, Sendable {
+                                        case value01 = "01"
+                                        case value02 = "02"
+                                        case value05 = "05"
+                                        case value06 = "06"
+                                        case value07 = "07"
+                                    }
+
+                                    /// The exemption requested via 3DS and accepted by the issuer at authentication time.
+                                    public enum ExemptionIndicator: String, Codable, Hashable, Sendable {
+                                        case lowRisk = "low_risk"
+                                        case none
+                                    }
+
+                                    /// Indicates the outcome of 3D Secure authentication.
+                                    public enum Result: String, Codable, Hashable, Sendable {
+                                        case attemptAcknowledged = "attempt_acknowledged"
+                                        case authenticated
+                                        case dataShareOnly = "data_share_only"
+                                        case exempted
+                                        case failed
+                                        case notSupported = "not_supported"
+                                        case processingError = "processing_error"
+                                    }
+
+                                    /// Additional information about why 3D Secure succeeded or failed based on the `result`.
+                                    public enum ResultReason: String, Codable, Hashable, Sendable {
+                                        case abandoned
+                                        case bypassed
+                                        case canceled
+                                        case cardNotEnrolled = "card_not_enrolled"
+                                        case networkNotSupported = "network_not_supported"
+                                        case protocolError = "protocol_error"
+                                        case rejected
+                                    }
+
+                                    /// The version of 3D Secure that was used.
+                                    public enum Version: String, Codable, Hashable, Sendable {
+                                        case value1_0_2 = "1.0.2"
+                                        case value2_1_0 = "2.1.0"
+                                        case value2_2_0 = "2.2.0"
+                                        case value2_3_0 = "2.3.0"
+                                        case value2_3_1 = "2.3.1"
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -1591,13 +1851,245 @@ extension Stripe.Charges {
                 public var country: String?
                 /// The funding source group code applied to this Link payment at confirmation time.
                 public var fundingSourceGroup: String?
+                /// Details about the funding sources used for this Link payment.
+                public var fundingSources: [FundingSources]?
 
                 public init(
                     country: String? = nil,
-                    fundingSourceGroup: String? = nil
+                    fundingSourceGroup: String? = nil,
+                    fundingSources: [FundingSources]? = nil
                 ) {
                     self.country = country
                     self.fundingSourceGroup = fundingSourceGroup
+                    self.fundingSources = fundingSources
+                }
+
+                public struct FundingSources: Codable, Hashable, Sendable {
+                    @Boxed public var card: Card?
+                    /// The type of funding source used for this Link payment.
+                    public var `type`: String?
+
+                    public init(
+                        card: Card? = nil,
+                        `type`: String? = nil
+                    ) {
+                        self._card = Boxed(wrappedValue: card)
+                        self.`type` = `type`
+                    }
+
+                    public struct Card: Codable, Hashable, Sendable {
+                        /// The authorized amount.
+                        public var amountAuthorized: Int?
+                        /// Authorization code on the charge.
+                        public var authorizationCode: String?
+                        /// Card brand.
+                        public var brand: String?
+                        /// Check results by Card networks on Card address and CVC at time of payment.
+                        public var checks: Checks?
+                        /// Two-letter ISO code representing the country of the card.
+                        public var country: String?
+                        /// A high-level description of the type of cards issued in this range.
+                        public var description: String?
+                        /// The Electronic Commerce Indicator (ECI) returned by the card network in the authorization response.
+                        public var electronicCommerceIndicator: String?
+                        /// Two-digit number representing the card's expiration month.
+                        public var expMonth: Int?
+                        /// Four-digit number representing the card's expiration year.
+                        public var expYear: Int?
+                        /// Uniquely identifies this particular card number.
+                        public var fingerprint: String?
+                        /// Card funding type.
+                        public var funding: String?
+                        /// Issuer identification number of the card.
+                        public var iin: String?
+                        /// The name of the card's issuing bank.
+                        public var issuer: String?
+                        /// The last four digits of the card.
+                        public var last4: String?
+                        /// Identifies which network this charge was processed on.
+                        public var network: String?
+                        /// If this card has network token credentials, this contains the details of the network token credentials.
+                        public var networkToken: NetworkToken?
+                        /// This is used by the financial networks to identify a transaction.
+                        public var networkTransactionId: String?
+                        /// Status of a card based on the card issuer.
+                        public var regulatedStatus: RegulatedStatus?
+                        /// Populated if this transaction used 3D Secure authentication.
+                        public var threeDSecure: ThreeDSecure?
+                        /// Transaction Link ID (TLID) is a unique identifier for a transaction.
+                        public var transactionLinkId: String?
+
+                        public init(
+                            amountAuthorized: Int? = nil,
+                            authorizationCode: String? = nil,
+                            brand: String? = nil,
+                            checks: Checks? = nil,
+                            country: String? = nil,
+                            description: String? = nil,
+                            electronicCommerceIndicator: String? = nil,
+                            expMonth: Int? = nil,
+                            expYear: Int? = nil,
+                            fingerprint: String? = nil,
+                            funding: String? = nil,
+                            iin: String? = nil,
+                            issuer: String? = nil,
+                            last4: String? = nil,
+                            network: String? = nil,
+                            networkToken: NetworkToken? = nil,
+                            networkTransactionId: String? = nil,
+                            regulatedStatus: RegulatedStatus? = nil,
+                            threeDSecure: ThreeDSecure? = nil,
+                            transactionLinkId: String? = nil
+                        ) {
+                            self.amountAuthorized = amountAuthorized
+                            self.authorizationCode = authorizationCode
+                            self.brand = brand
+                            self.checks = checks
+                            self.country = country
+                            self.description = description
+                            self.electronicCommerceIndicator = electronicCommerceIndicator
+                            self.expMonth = expMonth
+                            self.expYear = expYear
+                            self.fingerprint = fingerprint
+                            self.funding = funding
+                            self.iin = iin
+                            self.issuer = issuer
+                            self.last4 = last4
+                            self.network = network
+                            self.networkToken = networkToken
+                            self.networkTransactionId = networkTransactionId
+                            self.regulatedStatus = regulatedStatus
+                            self.threeDSecure = threeDSecure
+                            self.transactionLinkId = transactionLinkId
+                        }
+
+                        /// Status of a card based on the card issuer.
+                        public enum RegulatedStatus: String, Codable, Hashable, Sendable {
+                            case regulated
+                            case unregulated
+                        }
+
+                        public struct Checks: Codable, Hashable, Sendable {
+                            /// If an address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                            public var addressLine1Check: String?
+                            /// If an address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                            public var addressPostalCodeCheck: String?
+                            /// If a CVC was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                            public var cvcCheck: String?
+
+                            public init(
+                                addressLine1Check: String? = nil,
+                                addressPostalCodeCheck: String? = nil,
+                                cvcCheck: String? = nil
+                            ) {
+                                self.addressLine1Check = addressLine1Check
+                                self.addressPostalCodeCheck = addressPostalCodeCheck
+                                self.cvcCheck = cvcCheck
+                            }
+                        }
+
+                        public struct NetworkToken: Codable, Hashable, Sendable {
+                            /// Indicates if Stripe used a network token, either user provided or Stripe managed when processing the transaction.
+                            public var used: Bool?
+
+                            public init(
+                                used: Bool? = nil
+                            ) {
+                                self.used = used
+                            }
+                        }
+
+                        public struct ThreeDSecure: Codable, Hashable, Sendable {
+                            /// For authenticated transactions: how the customer was authenticated by the issuing bank.
+                            public var authenticationFlow: AuthenticationFlow?
+                            /// The Electronic Commerce Indicator (ECI).
+                            public var electronicCommerceIndicator: ElectronicCommerceIndicator?
+                            /// The exemption requested via 3DS and accepted by the issuer at authentication time.
+                            public var exemptionIndicator: ExemptionIndicator?
+                            /// Whether Stripe requested the value of `exemption_indicator` in the transaction.
+                            public var exemptionIndicatorApplied: Bool?
+                            /// Indicates the outcome of 3D Secure authentication.
+                            public var result: Result?
+                            /// Additional information about why 3D Secure succeeded or failed based on the `result`.
+                            public var resultReason: ResultReason?
+                            /// The 3D Secure 1 XID or 3D Secure 2 Directory Server Transaction ID (dsTransId) for this payment.
+                            public var transactionId: String?
+                            /// The version of 3D Secure that was used.
+                            public var version: Version?
+
+                            public init(
+                                authenticationFlow: AuthenticationFlow? = nil,
+                                electronicCommerceIndicator: ElectronicCommerceIndicator? = nil,
+                                exemptionIndicator: ExemptionIndicator? = nil,
+                                exemptionIndicatorApplied: Bool? = nil,
+                                result: Result? = nil,
+                                resultReason: ResultReason? = nil,
+                                transactionId: String? = nil,
+                                version: Version? = nil
+                            ) {
+                                self.authenticationFlow = authenticationFlow
+                                self.electronicCommerceIndicator = electronicCommerceIndicator
+                                self.exemptionIndicator = exemptionIndicator
+                                self.exemptionIndicatorApplied = exemptionIndicatorApplied
+                                self.result = result
+                                self.resultReason = resultReason
+                                self.transactionId = transactionId
+                                self.version = version
+                            }
+
+                            /// For authenticated transactions: how the customer was authenticated by the issuing bank.
+                            public enum AuthenticationFlow: String, Codable, Hashable, Sendable {
+                                case challenge
+                                case frictionless
+                            }
+
+                            /// The Electronic Commerce Indicator (ECI).
+                            public enum ElectronicCommerceIndicator: String, Codable, Hashable, Sendable {
+                                case value01 = "01"
+                                case value02 = "02"
+                                case value05 = "05"
+                                case value06 = "06"
+                                case value07 = "07"
+                            }
+
+                            /// The exemption requested via 3DS and accepted by the issuer at authentication time.
+                            public enum ExemptionIndicator: String, Codable, Hashable, Sendable {
+                                case lowRisk = "low_risk"
+                                case none
+                            }
+
+                            /// Indicates the outcome of 3D Secure authentication.
+                            public enum Result: String, Codable, Hashable, Sendable {
+                                case attemptAcknowledged = "attempt_acknowledged"
+                                case authenticated
+                                case dataShareOnly = "data_share_only"
+                                case exempted
+                                case failed
+                                case notSupported = "not_supported"
+                                case processingError = "processing_error"
+                            }
+
+                            /// Additional information about why 3D Secure succeeded or failed based on the `result`.
+                            public enum ResultReason: String, Codable, Hashable, Sendable {
+                                case abandoned
+                                case bypassed
+                                case canceled
+                                case cardNotEnrolled = "card_not_enrolled"
+                                case networkNotSupported = "network_not_supported"
+                                case protocolError = "protocol_error"
+                                case rejected
+                            }
+
+                            /// The version of 3D Secure that was used.
+                            public enum Version: String, Codable, Hashable, Sendable {
+                                case value1_0_2 = "1.0.2"
+                                case value2_1_0 = "2.1.0"
+                                case value2_2_0 = "2.2.0"
+                                case value2_3_0 = "2.3.0"
+                                case value2_3_1 = "2.3.1"
+                            }
+                        }
+                    }
                 }
             }
 
@@ -1806,6 +2298,17 @@ extension Stripe.Charges {
                 }
             }
 
+            public struct Paypay: Codable, Hashable, Sendable {
+                /// Uniquely identifies this particular PayPay account.
+                public var fingerprint: String?
+
+                public init(
+                    fingerprint: String? = nil
+                ) {
+                    self.fingerprint = fingerprint
+                }
+            }
+
             public struct Payto: Codable, Hashable, Sendable {
                 /// Bank-State-Branch number of the bank account.
                 public var bsbNumber: String?
@@ -1987,6 +2490,17 @@ extension Stripe.Charges {
                     self.fingerprint = fingerprint
                     self.last4 = last4
                     self.mandate = mandate
+                }
+            }
+
+            public struct Sequra: Codable, Hashable, Sendable {
+                /// The SeQura transaction ID associated with this payment.
+                public var transactionId: String?
+
+                public init(
+                    transactionId: String? = nil
+                ) {
+                    self.transactionId = transactionId
                 }
             }
 
@@ -2222,6 +2736,7 @@ extension Stripe.Charges {
                 case payco(Payco)
                 case paynow(Paynow)
                 case paypal(Stripe.Shared.Paypal)
+                case paypay(Paypay)
                 case payto(Payto)
                 case pix(Pix)
                 case promptpay(Promptpay)
@@ -2231,6 +2746,7 @@ extension Stripe.Charges {
                 case scalapay(Scalapay)
                 case sepaCreditTransfer(Stripe.Shared.SepaCreditTransfer)
                 case sepaDebit(SepaDebit)
+                case sequra(Sequra)
                 case sofort(Sofort)
                 case stripeAccount(Stripe.Shared.StripeAccount)
                 case sunbit(Sunbit)
@@ -2411,6 +2927,10 @@ extension Stripe.Charges {
                     if case .paypal(let value) = self { return value }
                     return nil
                 }
+                public var paypay: Paypay? {
+                    if case .paypay(let value) = self { return value }
+                    return nil
+                }
                 public var payto: Payto? {
                     if case .payto(let value) = self { return value }
                     return nil
@@ -2445,6 +2965,10 @@ extension Stripe.Charges {
                 }
                 public var sepaDebit: SepaDebit? {
                     if case .sepaDebit(let value) = self { return value }
+                    return nil
+                }
+                public var sequra: Sequra? {
+                    if case .sequra(let value) = self { return value }
                     return nil
                 }
                 public var sofort: Sofort? {
@@ -2743,6 +3267,12 @@ extension Stripe.Charges {
                         } else {
                             self = .unknown(type: type)
                         }
+                    case "paypay":
+                        if let value = try container.decodeIfPresent(Paypay.self, forKey: .paypay) {
+                            self = .paypay(value)
+                        } else {
+                            self = .unknown(type: type)
+                        }
                     case "payto":
                         if let value = try container.decodeIfPresent(Payto.self, forKey: .payto) {
                             self = .payto(value)
@@ -2794,6 +3324,12 @@ extension Stripe.Charges {
                     case "sepa_debit":
                         if let value = try container.decodeIfPresent(SepaDebit.self, forKey: .sepaDebit) {
                             self = .sepaDebit(value)
+                        } else {
+                            self = .unknown(type: type)
+                        }
+                    case "sequra":
+                        if let value = try container.decodeIfPresent(Sequra.self, forKey: .sequra) {
+                            self = .sequra(value)
                         } else {
                             self = .unknown(type: type)
                         }
@@ -2905,6 +3441,7 @@ extension Stripe.Charges {
                     case .payco(let value): try container.encode(value, forKey: .payco)
                     case .paynow(let value): try container.encode(value, forKey: .paynow)
                     case .paypal(let value): try container.encode(value, forKey: .paypal)
+                    case .paypay(let value): try container.encode(value, forKey: .paypay)
                     case .payto(let value): try container.encode(value, forKey: .payto)
                     case .pix(let value): try container.encode(value, forKey: .pix)
                     case .promptpay(let value): try container.encode(value, forKey: .promptpay)
@@ -2914,6 +3451,7 @@ extension Stripe.Charges {
                     case .scalapay(let value): try container.encode(value, forKey: .scalapay)
                     case .sepaCreditTransfer(let value): try container.encode(value, forKey: .sepaCreditTransfer)
                     case .sepaDebit(let value): try container.encode(value, forKey: .sepaDebit)
+                    case .sequra(let value): try container.encode(value, forKey: .sequra)
                     case .sofort(let value): try container.encode(value, forKey: .sofort)
                     case .stripeAccount(let value): try container.encode(value, forKey: .stripeAccount)
                     case .sunbit(let value): try container.encode(value, forKey: .sunbit)

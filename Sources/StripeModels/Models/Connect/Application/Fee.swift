@@ -19,6 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Connect.Application {
+    /// When you collect a transaction fee on top of a charge made for your user (using Connect), an `Application Fee` object.
     public struct Fee: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID

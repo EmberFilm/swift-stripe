@@ -36,6 +36,14 @@
  ],
  "evidence": {
   "access_activity_log": "access_activity_log_1",
+  "appeal": {
+   "card": {
+    "reason_for_filing": "reason_for_filing_1",
+    "supporting_files": [
+     "supporting_files_1"
+    ]
+   }
+  },
   "billing_address": "billing_address_1",
   "cancellation_policy": "file_1",
   "cancellation_policy_disclosure": "cancellation_policy_disclosure_1",
@@ -111,9 +119,11 @@
   },
   "has_evidence": true,
   "past_due": true,
-  "submission_count": 1
+  "submission_count": 1,
+  "submission_method": "manual"
  },
  "id": "dispute_1",
+ "intended_submission_method": "manual",
  "is_charge_refundable": true,
  "livemode": true,
  "metadata": {
@@ -143,5 +153,5 @@
   "type": "amazon_pay"
  },
  "reason": "bank_cannot_process",
- "status": "lost"
+ "status": "appeal_needs_response"
 }

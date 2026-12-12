@@ -78,6 +78,8 @@ extension Stripe.PaymentRecord.ReportPayment {
     public struct Request: Codable, Hashable, Sendable {
         /// The amount you initially requested for this payment.
         public var amountRequested: AmountRequested
+        /// Information about the payment attempt cancelation.
+        public var canceled: Canceled?
         /// Customer information for this payment.
         public var customerDetails: CustomerDetails?
         /// Indicates whether the customer was present in your checkout flow during this payment.
@@ -105,6 +107,7 @@ extension Stripe.PaymentRecord.ReportPayment {
 
         public init(
             amountRequested: AmountRequested,
+            canceled: Canceled? = nil,
             customerDetails: CustomerDetails? = nil,
             customerPresence: CustomerPresence? = nil,
             description: String? = nil,
@@ -119,6 +122,7 @@ extension Stripe.PaymentRecord.ReportPayment {
             shippingDetails: ShippingDetails? = nil
         ) {
             self.amountRequested = amountRequested
+            self.canceled = canceled
             self.customerDetails = customerDetails
             self.customerPresence = customerPresence
             self.description = description
@@ -139,6 +143,7 @@ extension Stripe.PaymentRecord.ReportPayment {
         }
 
         public enum Outcome: String, Codable, Hashable, Sendable {
+            case canceled
             case failed
             case guaranteed
         }
@@ -159,11 +164,23 @@ extension Stripe.PaymentRecord.ReportPayment {
             }
         }
 
+        /// Information about the payment attempt cancelation.
+        public struct Canceled: Codable, Hashable, Sendable {
+            /// When the reported payment was canceled.
+            public var canceledAt: Date
+
+            public init(
+                canceledAt: Date
+            ) {
+                self.canceledAt = canceledAt
+            }
+        }
+
         /// Customer information for this payment.
         public struct CustomerDetails: Codable, Hashable, Sendable {
             /// The customer who made the payment.
             public var customer: String?
-            /// The customer's phone number.
+            /// The customer's email address.
             public var email: String?
             /// The customer's name.
             public var name: String?
@@ -390,6 +407,8 @@ extension Stripe.PaymentRecord.ReportPayment {
 // POST /v1/payment_records/{id}/report_payment_attempt
 extension Stripe.PaymentRecord.ReportPaymentAttempt {
     public struct Request: Codable, Hashable, Sendable {
+        /// Information about the payment attempt cancelation.
+        public var canceled: Canceled?
         /// An arbitrary string attached to the object.
         public var description: String?
         /// Specifies which fields in the response should be expanded.
@@ -410,6 +429,7 @@ extension Stripe.PaymentRecord.ReportPaymentAttempt {
         public var shippingDetails: ShippingDetails?
 
         public init(
+            canceled: Canceled? = nil,
             description: String? = nil,
             expand: [String]? = nil,
             failed: Failed? = nil,
@@ -420,6 +440,7 @@ extension Stripe.PaymentRecord.ReportPaymentAttempt {
             paymentMethodDetails: PaymentMethodDetails? = nil,
             shippingDetails: ShippingDetails? = nil
         ) {
+            self.canceled = canceled
             self.description = description
             self.expand = expand
             self.failed = failed
@@ -432,8 +453,21 @@ extension Stripe.PaymentRecord.ReportPaymentAttempt {
         }
 
         public enum Outcome: String, Codable, Hashable, Sendable {
+            case canceled
             case failed
             case guaranteed
+        }
+
+        /// Information about the payment attempt cancelation.
+        public struct Canceled: Codable, Hashable, Sendable {
+            /// When the reported payment was canceled.
+            public var canceledAt: Date
+
+            public init(
+                canceledAt: Date
+            ) {
+                self.canceledAt = canceledAt
+            }
         }
 
         /// Information about the payment attempt failure.
@@ -716,7 +750,7 @@ extension Stripe.PaymentRecord.ReportPaymentAttemptInformational {
         public struct CustomerDetails: Codable, Hashable, Sendable {
             /// The customer who made the payment.
             public var customer: String?
-            /// The customer's phone number.
+            /// The customer's email address.
             public var email: String?
             /// The customer's name.
             public var name: String?

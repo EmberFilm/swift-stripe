@@ -1,5 +1,6 @@
 {
  "amount": 1,
+ "application": "application_1",
  "balance_transaction": "balance_transaction_1",
  "charge": "charge_1",
  "created": 1700000000,
@@ -9,11 +10,18 @@
  "description": "description_1",
  "destination_details": {
   "affirm": {},
-  "afterpay_clearpay": {},
+  "afterpay_clearpay": {
+   "reference": "reference_1",
+   "reference_status": "pending"
+  },
   "alipay": {},
   "alma": {},
   "amazon_pay": {},
   "au_bank_transfer": {},
+  "bizum": {
+   "reference": "reference_1",
+   "reference_status": "pending"
+  },
   "blik": {
    "network_decline_code": "network_decline_code_1",
    "reference": "reference_1",
@@ -49,7 +57,10 @@
    "reference": "reference_1",
    "reference_status": "pending"
   },
-  "klarna": {},
+  "klarna": {
+   "reference": "reference_1",
+   "reference_status": "pending"
+  },
   "mb_way": {
    "reference": "reference_1",
    "reference_status": "pending"
@@ -69,7 +80,9 @@
   },
   "paynow": {},
   "paypal": {
-   "network_decline_code": "network_decline_code_1"
+   "network_decline_code": "network_decline_code_1",
+   "reference": "reference_1",
+   "reference_status": "pending"
   },
   "pix": {},
   "revolut": {},
@@ -86,6 +99,10 @@
   },
   "twint": {},
   "type": "type_1",
+  "upi": {
+   "reference": "reference_1",
+   "reference_status": "pending"
+  },
   "us_bank_transfer": {
    "reference": "reference_1",
    "reference_status": "pending"

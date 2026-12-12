@@ -343,6 +343,14 @@
    "value": "off"
   }
  },
+ "paypay": {
+  "available": true,
+  "display_preference": {
+   "overridable": true,
+   "preference": "none",
+   "value": "off"
+  }
+ },
  "payto": {
   "available": true,
   "display_preference": {
@@ -400,6 +408,14 @@
   }
  },
  "sepa_debit": {
+  "available": true,
+  "display_preference": {
+   "overridable": true,
+   "preference": "none",
+   "value": "off"
+  }
+ },
+ "sequra": {
   "available": true,
   "display_preference": {
    "overridable": true,

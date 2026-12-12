@@ -97,7 +97,7 @@ extension Stripe.Products.Coupon.Create {
 
         /// A hash containing directions for what this Coupon will apply discounts to.
         public struct AppliesTo: Codable, Hashable, Sendable {
-            /// An array of Product IDs that this Coupon will apply to.
+            /// An array of up to 100 Product IDs that this Coupon will apply to.
             public var products: [String]?
 
             public init(

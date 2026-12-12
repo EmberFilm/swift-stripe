@@ -86,10 +86,12 @@ extension Stripe.Tax {
             public var bh: Bh?
             public var bj: Bj?
             public var bs: Bs?
+            public var bw: Bw?
             public var by: By?
             public var ca: Ca?
             public var cd: Cd?
             public var ch: Ch?
+            public var ci: Ci?
             public var cl: Cl?
             public var cm: Cm?
             public var co: Co?
@@ -108,6 +110,7 @@ extension Stripe.Tax {
             public var fr: Fr?
             public var gb: Gb?
             public var ge: Ge?
+            public var gh: Gh?
             public var gn: Gn?
             public var gr: Gr?
             public var hr: Hr?
@@ -134,6 +137,7 @@ extension Stripe.Tax {
             public var mk: Mk?
             public var mr: Mr?
             public var mt: Mt?
+            public var mu: Mu?
             public var mx: Mx?
             public var my: My?
             public var ng: Ng?
@@ -189,10 +193,12 @@ extension Stripe.Tax {
                 bh: Bh? = nil,
                 bj: Bj? = nil,
                 bs: Bs? = nil,
+                bw: Bw? = nil,
                 by: By? = nil,
                 ca: Ca? = nil,
                 cd: Cd? = nil,
                 ch: Ch? = nil,
+                ci: Ci? = nil,
                 cl: Cl? = nil,
                 cm: Cm? = nil,
                 co: Co? = nil,
@@ -211,6 +217,7 @@ extension Stripe.Tax {
                 fr: Fr? = nil,
                 gb: Gb? = nil,
                 ge: Ge? = nil,
+                gh: Gh? = nil,
                 gn: Gn? = nil,
                 gr: Gr? = nil,
                 hr: Hr? = nil,
@@ -237,6 +244,7 @@ extension Stripe.Tax {
                 mk: Mk? = nil,
                 mr: Mr? = nil,
                 mt: Mt? = nil,
+                mu: Mu? = nil,
                 mx: Mx? = nil,
                 my: My? = nil,
                 ng: Ng? = nil,
@@ -291,10 +299,12 @@ extension Stripe.Tax {
                 self.bh = bh
                 self.bj = bj
                 self.bs = bs
+                self.bw = bw
                 self.by = by
                 self.ca = ca
                 self.cd = cd
                 self.ch = ch
+                self.ci = ci
                 self.cl = cl
                 self.cm = cm
                 self.co = co
@@ -313,6 +323,7 @@ extension Stripe.Tax {
                 self.fr = fr
                 self.gb = gb
                 self.ge = ge
+                self.gh = gh
                 self.gn = gn
                 self.gr = gr
                 self.hr = hr
@@ -339,6 +350,7 @@ extension Stripe.Tax {
                 self.mk = mk
                 self.mr = mr
                 self.mt = mt
+                self.mu = mu
                 self.mx = mx
                 self.my = my
                 self.ng = ng
@@ -442,17 +454,14 @@ extension Stripe.Tax {
             }
 
             public struct At: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -463,23 +472,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -588,17 +580,14 @@ extension Stripe.Tax {
             }
 
             public struct Be: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -609,23 +598,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -659,17 +631,14 @@ extension Stripe.Tax {
             }
 
             public struct Bg: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -680,23 +649,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -741,6 +693,17 @@ extension Stripe.Tax {
             }
 
             public struct Bs: Codable, Hashable, Sendable {
+                /// Type of registration in `country`.
+                public var `type`: String?
+
+                public init(
+                    `type`: String? = nil
+                ) {
+                    self.`type` = `type`
+                }
+            }
+
+            public struct Bw: Codable, Hashable, Sendable {
                 /// Type of registration in `country`.
                 public var `type`: String?
 
@@ -836,6 +799,17 @@ extension Stripe.Tax {
                 }
             }
 
+            public struct Ci: Codable, Hashable, Sendable {
+                /// Type of registration in `country`.
+                public var `type`: String?
+
+                public init(
+                    `type`: String? = nil
+                ) {
+                    self.`type` = `type`
+                }
+            }
+
             public struct Cl: Codable, Hashable, Sendable {
                 /// Type of registration in `country`.
                 public var `type`: String?
@@ -892,17 +866,14 @@ extension Stripe.Tax {
             }
 
             public struct Cy: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -913,23 +884,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -952,17 +906,14 @@ extension Stripe.Tax {
             }
 
             public struct Cz: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -973,23 +924,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1012,17 +946,14 @@ extension Stripe.Tax {
             }
 
             public struct De: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1033,23 +964,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1072,17 +986,14 @@ extension Stripe.Tax {
             }
 
             public struct Dk: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1093,23 +1004,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1143,17 +1037,14 @@ extension Stripe.Tax {
             }
 
             public struct Ee: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1164,23 +1055,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1216,7 +1090,7 @@ extension Stripe.Tax {
             public struct Es: Codable, Hashable, Sendable {
                 public var igic: Igic?
                 public var standard: Standard?
-                /// Type of registration in an EU country.
+                /// Type of registration in ES.
                 public var `type`: Type?
 
                 public init(
@@ -1229,8 +1103,9 @@ extension Stripe.Tax {
                     self.`type` = `type`
                 }
 
-                /// Type of registration in an EU country.
+                /// Type of registration in ES.
                 public enum `Type`: String, Codable, Hashable, Sendable {
+                    case igic
                     case ioss
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
@@ -1285,17 +1160,14 @@ extension Stripe.Tax {
             }
 
             public struct Fi: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1306,23 +1178,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1345,17 +1200,14 @@ extension Stripe.Tax {
             }
 
             public struct Fr: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1366,23 +1218,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1446,6 +1281,17 @@ extension Stripe.Tax {
                 }
             }
 
+            public struct Gh: Codable, Hashable, Sendable {
+                /// Type of registration in `country`.
+                public var `type`: String?
+
+                public init(
+                    `type`: String? = nil
+                ) {
+                    self.`type` = `type`
+                }
+            }
+
             public struct Gn: Codable, Hashable, Sendable {
                 /// Type of registration in `country`.
                 public var `type`: String?
@@ -1458,17 +1304,14 @@ extension Stripe.Tax {
             }
 
             public struct Gr: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1479,23 +1322,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1518,17 +1344,14 @@ extension Stripe.Tax {
             }
 
             public struct Hr: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1539,23 +1362,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1578,17 +1384,14 @@ extension Stripe.Tax {
             }
 
             public struct Hu: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1599,23 +1402,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1649,17 +1435,14 @@ extension Stripe.Tax {
             }
 
             public struct Ie: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1670,23 +1453,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1731,17 +1497,14 @@ extension Stripe.Tax {
             }
 
             public struct It: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1752,23 +1515,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1899,17 +1645,14 @@ extension Stripe.Tax {
             }
 
             public struct Lt: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1920,23 +1663,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -1959,17 +1685,14 @@ extension Stripe.Tax {
             }
 
             public struct Lu: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -1980,23 +1703,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2019,17 +1725,14 @@ extension Stripe.Tax {
             }
 
             public struct Lv: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2040,23 +1743,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2134,17 +1820,14 @@ extension Stripe.Tax {
             }
 
             public struct Mt: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2155,23 +1838,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2190,6 +1856,17 @@ extension Stripe.Tax {
                         case smallSeller = "small_seller"
                         case standard
                     }
+                }
+            }
+
+            public struct Mu: Codable, Hashable, Sendable {
+                /// Type of registration in `country`.
+                public var `type`: String?
+
+                public init(
+                    `type`: String? = nil
+                ) {
+                    self.`type` = `type`
                 }
             }
 
@@ -2227,17 +1904,14 @@ extension Stripe.Tax {
             }
 
             public struct Nl: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2248,23 +1922,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2393,17 +2050,14 @@ extension Stripe.Tax {
             }
 
             public struct Pl: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2414,23 +2068,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2453,17 +2090,14 @@ extension Stripe.Tax {
             }
 
             public struct Pt: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2474,23 +2108,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2513,17 +2130,14 @@ extension Stripe.Tax {
             }
 
             public struct Ro: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2534,23 +2148,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2606,17 +2203,14 @@ extension Stripe.Tax {
             }
 
             public struct Se: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2627,23 +2221,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2697,17 +2274,14 @@ extension Stripe.Tax {
             }
 
             public struct Si: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2718,23 +2292,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2757,17 +2314,14 @@ extension Stripe.Tax {
             }
 
             public struct Sk: Codable, Hashable, Sendable {
-                public var igic: Igic?
                 public var standard: Standard?
                 /// Type of registration in an EU country.
                 public var `type`: Type?
 
                 public init(
-                    igic: Igic? = nil,
                     standard: Standard? = nil,
                     `type`: Type? = nil
                 ) {
-                    self.igic = igic
                     self.standard = standard
                     self.`type` = `type`
                 }
@@ -2778,23 +2332,6 @@ extension Stripe.Tax {
                     case ossNonUnion = "oss_non_union"
                     case ossUnion = "oss_union"
                     case standard
-                }
-
-                public struct Igic: Codable, Hashable, Sendable {
-                    /// Place of supply scheme used in an IGIC registration.
-                    public var placeOfSupplyScheme: PlaceOfSupplyScheme?
-
-                    public init(
-                        placeOfSupplyScheme: PlaceOfSupplyScheme? = nil
-                    ) {
-                        self.placeOfSupplyScheme = placeOfSupplyScheme
-                    }
-
-                    /// Place of supply scheme used in an IGIC registration.
-                    public enum PlaceOfSupplyScheme: String, Codable, Hashable, Sendable {
-                        case inboundGoods = "inbound_goods"
-                        case standard
-                    }
                 }
 
                 public struct Standard: Codable, Hashable, Sendable {
@@ -2926,11 +2463,20 @@ extension Stripe.Tax {
                 fileprivate enum CodingKeys: String, CodingKey {
                     case state
                     case `type`
+                    case admissionsTax
+                    case attendanceTax
+                    case entertainmentTax
+                    case grossReceiptsTax
+                    case hospitalityTax
                     case localAmusementTax
                     case localLeaseTax
+                    case luxuryTax
                     case massTransitParkingTax
                     case parkingTax
+                    case resortTax
                     case stateSalesTax
+                    case tourismTax
+                    case utilityUsersTax
                 }
 
                 public init(
@@ -2959,13 +2505,78 @@ extension Stripe.Tax {
 
                 /// Type of registration in the US.
                 public enum `Type`: String, Codable, Hashable, Sendable {
+                    case admissionsTax = "admissions_tax"
+                    case attendanceTax = "attendance_tax"
+                    case digitalExciseTax = "digital_excise_tax"
+                    case entertainmentTax = "entertainment_tax"
+                    case grossReceiptsTax = "gross_receipts_tax"
+                    case hospitalityTax = "hospitality_tax"
                     case localAmusementTax = "local_amusement_tax"
                     case localLeaseTax = "local_lease_tax"
+                    case luxuryTax = "luxury_tax"
                     case massTransitParkingTax = "mass_transit_parking_tax"
                     case parkingTax = "parking_tax"
+                    case resortTax = "resort_tax"
                     case stateCommunicationsTax = "state_communications_tax"
                     case stateRetailDeliveryFee = "state_retail_delivery_fee"
                     case stateSalesTax = "state_sales_tax"
+                    case tourismTax = "tourism_tax"
+                    case utilityUsersTax = "utility_users_tax"
+                }
+
+                public struct AdmissionsTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
+                }
+
+                public struct AttendanceTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
+                }
+
+                public struct EntertainmentTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
+                }
+
+                public struct GrossReceiptsTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
+                }
+
+                public struct HospitalityTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
                 }
 
                 public struct LocalAmusementTax: Codable, Hashable, Sendable {
@@ -2990,6 +2601,17 @@ extension Stripe.Tax {
                     }
                 }
 
+                public struct LuxuryTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
+                }
+
                 public struct MassTransitParkingTax: Codable, Hashable, Sendable {
                     /// A jurisdiction code representing the local jurisdiction.
                     public var jurisdiction: String?
@@ -3002,6 +2624,17 @@ extension Stripe.Tax {
                 }
 
                 public struct ParkingTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
+                }
+
+                public struct ResortTax: Codable, Hashable, Sendable {
                     /// A jurisdiction code representing the local jurisdiction.
                     public var jurisdiction: String?
 
@@ -3045,23 +2678,79 @@ extension Stripe.Tax {
                     }
                 }
 
+                public struct TourismTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
+                }
+
+                public struct UtilityUsersTax: Codable, Hashable, Sendable {
+                    /// A jurisdiction code representing the local jurisdiction.
+                    public var jurisdiction: String?
+
+                    public init(
+                        jurisdiction: String? = nil
+                    ) {
+                        self.jurisdiction = jurisdiction
+                    }
+                }
+
                 /// The payload `type` selects; `unknown` carries a type this package does not model.
                 public indirect enum Details: Hashable, Sendable {
+                    case admissionsTax(AdmissionsTax)
+                    case attendanceTax(AttendanceTax)
+                    case entertainmentTax(EntertainmentTax)
+                    case grossReceiptsTax(GrossReceiptsTax)
+                    case hospitalityTax(HospitalityTax)
                     case localAmusementTax(LocalAmusementTax)
                     case localLeaseTax(LocalLeaseTax)
+                    case luxuryTax(LuxuryTax)
                     case massTransitParkingTax(MassTransitParkingTax)
                     case parkingTax(ParkingTax)
+                    case resortTax(ResortTax)
                     case stateSalesTax(StateSalesTax)
+                    case tourismTax(TourismTax)
+                    case utilityUsersTax(UtilityUsersTax)
+                    case digitalExciseTax
                     case stateCommunicationsTax
                     case stateRetailDeliveryFee
                     case unknown(type: String)
 
+                    public var admissionsTax: AdmissionsTax? {
+                        if case .admissionsTax(let value) = self { return value }
+                        return nil
+                    }
+                    public var attendanceTax: AttendanceTax? {
+                        if case .attendanceTax(let value) = self { return value }
+                        return nil
+                    }
+                    public var entertainmentTax: EntertainmentTax? {
+                        if case .entertainmentTax(let value) = self { return value }
+                        return nil
+                    }
+                    public var grossReceiptsTax: GrossReceiptsTax? {
+                        if case .grossReceiptsTax(let value) = self { return value }
+                        return nil
+                    }
+                    public var hospitalityTax: HospitalityTax? {
+                        if case .hospitalityTax(let value) = self { return value }
+                        return nil
+                    }
                     public var localAmusementTax: LocalAmusementTax? {
                         if case .localAmusementTax(let value) = self { return value }
                         return nil
                     }
                     public var localLeaseTax: LocalLeaseTax? {
                         if case .localLeaseTax(let value) = self { return value }
+                        return nil
+                    }
+                    public var luxuryTax: LuxuryTax? {
+                        if case .luxuryTax(let value) = self { return value }
                         return nil
                     }
                     public var massTransitParkingTax: MassTransitParkingTax? {
@@ -3072,13 +2761,55 @@ extension Stripe.Tax {
                         if case .parkingTax(let value) = self { return value }
                         return nil
                     }
+                    public var resortTax: ResortTax? {
+                        if case .resortTax(let value) = self { return value }
+                        return nil
+                    }
                     public var stateSalesTax: StateSalesTax? {
                         if case .stateSalesTax(let value) = self { return value }
+                        return nil
+                    }
+                    public var tourismTax: TourismTax? {
+                        if case .tourismTax(let value) = self { return value }
+                        return nil
+                    }
+                    public var utilityUsersTax: UtilityUsersTax? {
+                        if case .utilityUsersTax(let value) = self { return value }
                         return nil
                     }
 
                     fileprivate init(type: String, from container: KeyedDecodingContainer<CodingKeys>) throws {
                         switch type {
+                        case "admissions_tax":
+                            if let value = try container.decodeIfPresent(AdmissionsTax.self, forKey: .admissionsTax) {
+                                self = .admissionsTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "attendance_tax":
+                            if let value = try container.decodeIfPresent(AttendanceTax.self, forKey: .attendanceTax) {
+                                self = .attendanceTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "entertainment_tax":
+                            if let value = try container.decodeIfPresent(EntertainmentTax.self, forKey: .entertainmentTax) {
+                                self = .entertainmentTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "gross_receipts_tax":
+                            if let value = try container.decodeIfPresent(GrossReceiptsTax.self, forKey: .grossReceiptsTax) {
+                                self = .grossReceiptsTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "hospitality_tax":
+                            if let value = try container.decodeIfPresent(HospitalityTax.self, forKey: .hospitalityTax) {
+                                self = .hospitalityTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
                         case "local_amusement_tax":
                             if let value = try container.decodeIfPresent(LocalAmusementTax.self, forKey: .localAmusementTax) {
                                 self = .localAmusementTax(value)
@@ -3088,6 +2819,12 @@ extension Stripe.Tax {
                         case "local_lease_tax":
                             if let value = try container.decodeIfPresent(LocalLeaseTax.self, forKey: .localLeaseTax) {
                                 self = .localLeaseTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "luxury_tax":
+                            if let value = try container.decodeIfPresent(LuxuryTax.self, forKey: .luxuryTax) {
+                                self = .luxuryTax(value)
                             } else {
                                 self = .unknown(type: type)
                             }
@@ -3103,12 +2840,31 @@ extension Stripe.Tax {
                             } else {
                                 self = .unknown(type: type)
                             }
+                        case "resort_tax":
+                            if let value = try container.decodeIfPresent(ResortTax.self, forKey: .resortTax) {
+                                self = .resortTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
                         case "state_sales_tax":
                             if let value = try container.decodeIfPresent(StateSalesTax.self, forKey: .stateSalesTax) {
                                 self = .stateSalesTax(value)
                             } else {
                                 self = .unknown(type: type)
                             }
+                        case "tourism_tax":
+                            if let value = try container.decodeIfPresent(TourismTax.self, forKey: .tourismTax) {
+                                self = .tourismTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "utility_users_tax":
+                            if let value = try container.decodeIfPresent(UtilityUsersTax.self, forKey: .utilityUsersTax) {
+                                self = .utilityUsersTax(value)
+                            } else {
+                                self = .unknown(type: type)
+                            }
+                        case "digital_excise_tax": self = .digitalExciseTax
                         case "state_communications_tax": self = .stateCommunicationsTax
                         case "state_retail_delivery_fee": self = .stateRetailDeliveryFee
                         default: self = .unknown(type: type)
@@ -3117,11 +2873,20 @@ extension Stripe.Tax {
 
                     fileprivate func encode(into container: inout KeyedEncodingContainer<CodingKeys>) throws {
                         switch self {
+                        case .admissionsTax(let value): try container.encode(value, forKey: .admissionsTax)
+                        case .attendanceTax(let value): try container.encode(value, forKey: .attendanceTax)
+                        case .entertainmentTax(let value): try container.encode(value, forKey: .entertainmentTax)
+                        case .grossReceiptsTax(let value): try container.encode(value, forKey: .grossReceiptsTax)
+                        case .hospitalityTax(let value): try container.encode(value, forKey: .hospitalityTax)
                         case .localAmusementTax(let value): try container.encode(value, forKey: .localAmusementTax)
                         case .localLeaseTax(let value): try container.encode(value, forKey: .localLeaseTax)
+                        case .luxuryTax(let value): try container.encode(value, forKey: .luxuryTax)
                         case .massTransitParkingTax(let value): try container.encode(value, forKey: .massTransitParkingTax)
                         case .parkingTax(let value): try container.encode(value, forKey: .parkingTax)
+                        case .resortTax(let value): try container.encode(value, forKey: .resortTax)
                         case .stateSalesTax(let value): try container.encode(value, forKey: .stateSalesTax)
+                        case .tourismTax(let value): try container.encode(value, forKey: .tourismTax)
+                        case .utilityUsersTax(let value): try container.encode(value, forKey: .utilityUsersTax)
                         default: break
                         }
                     }

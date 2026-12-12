@@ -43,6 +43,7 @@ import StripeReporting
 import StripeSetup
 import StripeTax
 import StripeTerminal
+import StripeThreeDSecure
 import StripeTokens
 import StripeTreasury
 import StripeWebElements
@@ -59,6 +60,7 @@ extension StripeClient {
     public var accounts: AccountsClient { AccountsClient(api: api) }
     public var applePayDomains: ApplePayDomainsClient { ApplePayDomainsClient(api: api) }
     public var applicationFees: ApplicationFeesClient { ApplicationFeesClient(api: api) }
+    public var appsInstalls: AppsInstallsClient { AppsInstallsClient(api: api) }
     public var appsSecrets: AppsSecretsClient { AppsSecretsClient(api: api) }
     public var balance: BalanceClient { BalanceClient(api: api) }
     public var balanceSettings: BalanceSettingsClient { BalanceSettingsClient(api: api) }
@@ -135,6 +137,7 @@ extension StripeClient {
     public var persons: PersonsClient { PersonsClient(api: api) }
     public var plans: PlansClient { PlansClient(api: api) }
     public var prices: PricesClient { PricesClient(api: api) }
+    public var productCatalogTrialOffers: ProductCatalogTrialOffersClient { ProductCatalogTrialOffersClient(api: api) }
     public var productFeatures: ProductFeaturesClient { ProductFeaturesClient(api: api) }
     public var products: ProductsClient { ProductsClient(api: api) }
     public var promotionCodes: PromotionCodesClient { PromotionCodesClient(api: api) }
@@ -159,6 +162,7 @@ extension StripeClient {
     public var taxCalculations: TaxCalculationsClient { TaxCalculationsClient(api: api) }
     public var taxCodes: TaxCodesClient { TaxCodesClient(api: api) }
     public var taxIds: TaxIdsClient { TaxIdsClient(api: api) }
+    public var taxLocations: TaxLocationsClient { TaxLocationsClient(api: api) }
     public var taxRates: TaxRatesClient { TaxRatesClient(api: api) }
     public var taxRegistrations: TaxRegistrationsClient { TaxRegistrationsClient(api: api) }
     public var taxSettings: TaxSettingsClient { TaxSettingsClient(api: api) }
@@ -169,6 +173,7 @@ extension StripeClient {
     public var terminalOnboardingLinks: TerminalOnboardingLinksClient { TerminalOnboardingLinksClient(api: api) }
     public var terminalReaders: TerminalReadersClient { TerminalReadersClient(api: api) }
     public var testHelpersTestClocks: TestHelpersTestClocksClient { TestHelpersTestClocksClient(api: api) }
+    public var threeDSecureAuthentications: ThreeDSecureAuthenticationsClient { ThreeDSecureAuthenticationsClient(api: api) }
     public var tokens: TokensClient { TokensClient(api: api) }
     public var topups: TopupsClient { TopupsClient(api: api) }
     public var transferReversals: TransferReversalsClient { TransferReversalsClient(api: api) }

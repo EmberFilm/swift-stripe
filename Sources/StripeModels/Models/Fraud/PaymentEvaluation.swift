@@ -38,7 +38,7 @@ extension Stripe.Fraud {
         /// Indicates the final outcome for the payment evaluation.
         public var outcome: Outcome?
         public var paymentDetails: PaymentDetails?
-        /// Recommended action based on the score of the `fraudulent_payment` signal.
+        /// Recommended action for this payment based on its evaluated signals and rules.
         public var recommendedAction: RecommendedAction?
         public var signals: Signals?
 
@@ -70,7 +70,7 @@ extension Stripe.Fraud {
             self.signals = signals
         }
 
-        /// Recommended action based on the score of the `fraudulent_payment` signal.
+        /// Recommended action for this payment based on its evaluated signals and rules.
         public enum RecommendedAction: String, Codable, Hashable, Sendable {
             case block
             case `continue`
@@ -437,6 +437,7 @@ extension Stripe.Fraud {
                 case failed
                 case merchantBlocked = "merchant_blocked"
                 case rejected
+                case rerouted
                 case succeeded
             }
 
@@ -597,6 +598,7 @@ extension Stripe.Fraud {
                 case rejected(Rejected)
                 case succeeded(Succeeded)
                 case failed
+                case rerouted
                 case unknown(type: String)
 
                 public var merchantBlocked: MerchantBlocked? {
@@ -633,6 +635,7 @@ extension Stripe.Fraud {
                             self = .unknown(type: type)
                         }
                     case "failed": self = .failed
+                    case "rerouted": self = .rerouted
                     default: self = .unknown(type: type)
                     }
                 }
@@ -685,7 +688,7 @@ extension Stripe.Fraud {
 
             /// Money Movement details attached to this payment.
             public struct MoneyMovementDetails: Codable, Hashable, Sendable {
-                /// Describes card money movement details for the payment evaluation.
+                /// Describes card money movement details.
                 @Boxed public var card: Card?
                 /// Describes the type of money movement.
                 public var moneyMovementType: String?
@@ -744,7 +747,7 @@ extension Stripe.Fraud {
                     self._paymentMethod = Expandable(id: paymentMethod)
                 }
 
-                /// Billing details attached to this payment evaluation.
+                /// Billing details attached to the payment method.
                 public struct BillingDetails: Codable, Hashable, Sendable {
                     public var address: Address?
                     /// Email address.
@@ -854,12 +857,80 @@ extension Stripe.Fraud {
 
         /// Collection of signals for this payment evaluation.
         public struct Signals: Codable, Hashable, Sendable {
+            /// The likelihood that this `PaymentEvaluation` results in an early fraud warning.
+            public var earlyFraudWarning: EarlyFraudWarning?
+            /// The likelihood that this `PaymentEvaluation` results in a dispute with reason code `fraudulent`.
+            public var fraudulentDispute: FraudulentDispute?
             public var fraudulentPayment: FraudulentPayment?
 
             public init(
+                earlyFraudWarning: EarlyFraudWarning? = nil,
+                fraudulentDispute: FraudulentDispute? = nil,
                 fraudulentPayment: FraudulentPayment? = nil
             ) {
+                self.earlyFraudWarning = earlyFraudWarning
+                self.fraudulentDispute = fraudulentDispute
                 self.fraudulentPayment = fraudulentPayment
+            }
+
+            /// A payment evaluation signal with evaluated_at, risk_level, and score fields.
+            public struct EarlyFraudWarning: Codable, Hashable, Sendable {
+                /// The time when this signal was evaluated.
+                public var evaluatedAt: Date?
+                /// Risk level of this signal, based on the score.
+                public var riskLevel: RiskLevel?
+                /// Numeric score for this signal, returned with two decimal places.
+                public var score: Double?
+
+                public init(
+                    evaluatedAt: Date? = nil,
+                    riskLevel: RiskLevel? = nil,
+                    score: Double? = nil
+                ) {
+                    self.evaluatedAt = evaluatedAt
+                    self.riskLevel = riskLevel
+                    self.score = score
+                }
+
+                /// Risk level of this signal, based on the score.
+                public enum RiskLevel: String, Codable, Hashable, Sendable {
+                    case elevated
+                    case highest
+                    case low
+                    case normal
+                    case notAssessed = "not_assessed"
+                    case unknown
+                }
+            }
+
+            /// A payment evaluation signal with evaluated_at, risk_level, and score fields.
+            public struct FraudulentDispute: Codable, Hashable, Sendable {
+                /// The time when this signal was evaluated.
+                public var evaluatedAt: Date?
+                /// Risk level of this signal, based on the score.
+                public var riskLevel: RiskLevel?
+                /// Numeric score for this signal, returned with two decimal places.
+                public var score: Double?
+
+                public init(
+                    evaluatedAt: Date? = nil,
+                    riskLevel: RiskLevel? = nil,
+                    score: Double? = nil
+                ) {
+                    self.evaluatedAt = evaluatedAt
+                    self.riskLevel = riskLevel
+                    self.score = score
+                }
+
+                /// Risk level of this signal, based on the score.
+                public enum RiskLevel: String, Codable, Hashable, Sendable {
+                    case elevated
+                    case highest
+                    case low
+                    case normal
+                    case notAssessed = "not_assessed"
+                    case unknown
+                }
             }
 
             /// A payment evaluation signal with evaluated_at, risk_level, and score fields.
@@ -868,7 +939,7 @@ extension Stripe.Fraud {
                 public var evaluatedAt: Date?
                 /// Risk level of this signal, based on the score.
                 public var riskLevel: RiskLevel?
-                /// Score for this signal.
+                /// Numeric score for this signal, returned with two decimal places.
                 public var score: Double?
 
                 public init(

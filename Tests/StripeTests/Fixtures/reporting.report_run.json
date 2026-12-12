@@ -14,6 +14,7 @@
   "interval_start": 1700000000,
   "payout": "payout_1",
   "reporting_category": "reporting_category_1",
+  "tax_invoice_month": "tax_invoice_month_1",
   "timezone": "timezone_1"
  },
  "report_type": "report_type_1",

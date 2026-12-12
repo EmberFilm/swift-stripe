@@ -84,6 +84,37 @@ struct GeneratedRequestTests {
         #expect(pairs["value"] == "DE123456789")
     }
 
+    @Test("a billing cycle anchor is an object with a type, as 2026-09-30.endive reads it")
+    func billingCycleAnchor() throws {
+        let update = try Self.pairs(Stripe.Billing.Subscription.Update.Request(billingCycleAnchor: .init(type: .now)))
+        #expect(update["billing_cycle_anchor[type]"] == "now")
+        #expect(update["billing_cycle_anchor"] == nil)
+
+        let resume = try Self.pairs(Stripe.Billing.Subscription.Resume.Request(billingCycleAnchor: .init(type: .unchanged)))
+        #expect(resume["billing_cycle_anchor[type]"] == "unchanged")
+
+        // creating a subscription still takes a plain timestamp
+        let create = try Self.pairs(
+            Stripe.Billing.Subscription.Create.Request(billingCycleAnchor: Date(timeIntervalSince1970: 1_700_000_000))
+        )
+        #expect(create["billing_cycle_anchor"] == "1700000000")
+    }
+
+    @Test("pausing a subscription posts to its own endpoint")
+    func pauseSubscription() async throws {
+        try await IntegrationTests.withServer(responses: [
+            ScriptedResponse(body: #"{"id":"sub_1","object":"subscription","status":"paused"}"#)
+        ]) { stripe, server in
+            let subscription = try await stripe.subscriptions.pause(id: "sub_1", .init(invoicingBehavior: .pendingInvoiceItem))
+            #expect(subscription.status == .paused)
+
+            let sent = try #require(server.received.first)
+            #expect(sent.method == .POST)
+            #expect(sent.uri == "/v1/subscriptions/sub_1/pause")
+            #expect(sent.body == "invoicing_behavior=pending_invoice_item")
+        }
+    }
+
     @Test("a list response is a page of the resource")
     func page() throws {
         let json = """

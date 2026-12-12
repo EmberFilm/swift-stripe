@@ -107,6 +107,7 @@ extension Stripe.Setup {
                 case auBecsDebit
                 case bacsDebit
                 case bancontact
+                case blik
                 case boleto
                 case card
                 case cardPresent
@@ -213,6 +214,17 @@ extension Stripe.Setup {
                 }
             }
 
+            public struct Blik: Codable, Hashable, Sendable {
+                /// A unique and immutable identifier assigned by BLIK to every buyer.
+                public var buyerId: String?
+
+                public init(
+                    buyerId: String? = nil
+                ) {
+                    self.buyerId = buyerId
+                }
+            }
+
             public struct Boleto: Codable, Hashable, Sendable {
                 public init() {}
             }
@@ -284,9 +296,9 @@ extension Stripe.Setup {
                 }
 
                 public struct Checks: Codable, Hashable, Sendable {
-                    /// If a address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                    /// If an address line1 was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
                     public var addressLine1Check: String?
-                    /// If a address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
+                    /// If an address postal code was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
                     public var addressPostalCodeCheck: String?
                     /// If a CVC was provided, results of the check, one of `pass`, `fail`, `unavailable`, or `unchecked`.
                     public var cvcCheck: String?
@@ -631,6 +643,7 @@ extension Stripe.Setup {
                 case auBecsDebit(AuBecsDebit)
                 case bacsDebit(BacsDebit)
                 case bancontact(Bancontact)
+                case blik(Blik)
                 case boleto(Boleto)
                 case card(Card)
                 case cardPresent(CardPresent)
@@ -672,6 +685,10 @@ extension Stripe.Setup {
                 }
                 public var bancontact: Bancontact? {
                     if case .bancontact(let value) = self { return value }
+                    return nil
+                }
+                public var blik: Blik? {
+                    if case .blik(let value) = self { return value }
                     return nil
                 }
                 public var boleto: Boleto? {
@@ -788,6 +805,12 @@ extension Stripe.Setup {
                     case "bancontact":
                         if let value = try container.decodeIfPresent(Bancontact.self, forKey: .bancontact) {
                             self = .bancontact(value)
+                        } else {
+                            self = .unknown(type: type)
+                        }
+                    case "blik":
+                        if let value = try container.decodeIfPresent(Blik.self, forKey: .blik) {
+                            self = .blik(value)
                         } else {
                             self = .unknown(type: type)
                         }
@@ -928,6 +951,7 @@ extension Stripe.Setup {
                     case .auBecsDebit(let value): try container.encode(value, forKey: .auBecsDebit)
                     case .bacsDebit(let value): try container.encode(value, forKey: .bacsDebit)
                     case .bancontact(let value): try container.encode(value, forKey: .bancontact)
+                    case .blik(let value): try container.encode(value, forKey: .blik)
                     case .boleto(let value): try container.encode(value, forKey: .boleto)
                     case .card(let value): try container.encode(value, forKey: .card)
                     case .cardPresent(let value): try container.encode(value, forKey: .cardPresent)

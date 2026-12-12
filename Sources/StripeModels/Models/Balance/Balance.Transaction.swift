@@ -37,7 +37,7 @@ extension Stripe.Balance {
         public var currency: Stripe.Currency?
         /// An arbitrary string attached to the object.
         public var description: String?
-        /// If applicable, this transaction uses an exchange rate.
+        /// The exchange rate used for this transaction, if applicable.
         public var exchangeRate: Double?
         /// Fees (in cents (or local equivalent)) paid for this transaction.
         public var fee: Int?
@@ -117,6 +117,8 @@ extension Stripe.Balance {
             case issuingAuthorizationHold = "issuing_authorization_hold"
             case issuingAuthorizationRelease = "issuing_authorization_release"
             case issuingDispute = "issuing_dispute"
+            case issuingDisputeProvisionalCredit = "issuing_dispute_provisional_credit"
+            case issuingDisputeProvisionalCreditReversal = "issuing_dispute_provisional_credit_reversal"
             case issuingTransaction = "issuing_transaction"
             case obligationOutbound = "obligation_outbound"
             case obligationReversalInbound = "obligation_reversal_inbound"
