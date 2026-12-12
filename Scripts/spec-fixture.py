@@ -63,7 +63,7 @@ def sample(node, prop, expandable, depth, stack, parent=None, siblings=()):
     if r and offers_id(node):
         return [f"{r}_1"] if node.get("type") == "array" else f"{r}_1"
     if is_resource_union(node):
-        return None          # discriminated unions are stage 3; a fixture cannot pick a member
+        return None          # a fixture cannot pick a member
     t = node.get("type")
     if t == "array":
         item = node.get("items", {})
@@ -77,7 +77,7 @@ def sample(node, prop, expandable, depth, stack, parent=None, siblings=()):
         if node.get("format") == "currency" or "currenc" in prop:
             return "usd"
         if "statement_descriptor" in prop:
-            return "EMBERFILM"        # validated to 22 characters by the hand type
+            return "EMBERFILM"        # Stripe allows 22 characters
         # a description often names sibling fields ("if `address_zip` was provided…"); those
         # are not values either
         return documented_value(node, {prop, parent, *siblings}) or f"{prop}_1"
@@ -156,78 +156,24 @@ struct FixtureDecodingTests {{
         return try Data(contentsOf: url)
     }}
 
-    /// Hand-written types the generated ones reference that reject a value the spec allows.
-    ///
-    /// A strict enum on a field the spec types as a free string. Each is a defect in that hand
-    /// type, listed here by path so it is acknowledged rather than silently tolerated; remove an
-    /// entry when the hand type is fixed. Anything not listed fails.
-    private static let knownHandStrictness: [String: Set<String>] = [
-        "treasury.received_credit": ["linked_flows.source_flow_details.payout.failure_code"],
-        "treasury.received_debit": ["linked_flows.source_flow_details.payout.failure_code"],
-    ]
-
-    /// Hand-written enums that are strict on a field the spec types as a free string.
-    ///
-    /// Reached from many resources through the card types. Same status as the paths above:
-    /// acknowledged defects, matched by the enum's name in the decoding error, to be removed as
-    /// each is fixed.
-    private static let knownStrictHandEnums: Set<String> = [
-        "CardBrand", "CardFundingType", "CardValidationCheck", "CardTokenizedMethod",
-    ]
+    /// The type a placeholder in `Stripe.Ref` stands for.
+    private static func model<R: Stripe.ResourceReference>(of _: R.Type) -> Any.Type {{ R.Model.self }}
 
     private static func decodes<T: Decodable>(_ schema: String, as type: T.Type) throws {{
-        var json = try JSONSerialization.jsonObject(with: fixture(schema)) as! [String: Any]
-        for _ in 0..<20 {{
-            let data = try JSONSerialization.data(withJSONObject: json)
-            do {{
-                _ = try StripeAPI.decoder.decode(type, from: data)
-                return
-            }} catch let error as DecodingError {{
-                let (path, reason) = describe(error)
-                let wire = path.joined(separator: ".")
-                let strictEnum = knownStrictHandEnums.contains {{ reason.contains("Cannot initialize \\($0) from") }}
-                let known = strictEnum || knownHandStrictness[schema, default: []].contains {{ wire.hasSuffix($0) }}
-                guard known, remove(path: path, from: &json) else {{
-                    Issue.record("\\(schema): \\(wire): \\(reason)")
-                    return
-                }}
-                // acknowledged: strip the field and keep checking the rest of the object
-            }}
+        let data = try fixture(schema)
+        do {{
+            _ = try StripeAPI.decoder.decode(type, from: data)
+        }} catch let error as DecodingError {{
+            Issue.record("\\(schema): \\(error)")
         }}
-        Issue.record("\\(schema): too many rejections")
-    }}
 
-    private static func describe(_ error: DecodingError) -> ([String], String) {{
-        let context: DecodingError.Context
-        switch error {{
-        case .typeMismatch(_, let c), .valueNotFound(_, let c), .keyNotFound(_, let c), .dataCorrupted(let c):
-            context = c
-        @unknown default:
-            return ([], "\\(error)")
+        // An event finds the model by this name. `import Stripe` links every module, so a placeholder
+        // with no model here means a module forgot its conformance.
+        guard let name = try StripeAPI.decoder.decode([String: Stripe.JSONValue].self, from: data)["object"]?.stringValue else {{
+            return
         }}
-        let path = context.codingPath.map {{ key -> String in
-            if let i = key.intValue {{ return "[\\(i)]" }}
-            return key.stringValue.replacingOccurrences(of: "([A-Z])", with: "_$1", options: .regularExpression).lowercased()
-        }}
-        return (path, context.debugDescription)
-    }}
-
-    private static func remove(path: [String], from json: inout [String: Any]) -> Bool {{
-        guard let first = path.first else {{ return false }}
-        if path.count == 1 {{ return json.removeValue(forKey: first) != nil }}
-        let rest = Array(path.dropFirst())
-        if var child = json[first] as? [String: Any] {{
-            guard remove(path: rest, from: &child) else {{ return false }}
-            json[first] = child; return true
-        }}
-        if var list = json[first] as? [Any], let idx = rest.first, idx.hasPrefix("["),
-           let i = Int(idx.dropFirst().dropLast()), i < list.count {{
-            if rest.count == 1 {{ list.remove(at: i); json[first] = list; return true }}
-            guard var element = list[i] as? [String: Any],
-                  remove(path: Array(rest.dropFirst()), from: &element) else {{ return false }}
-            list[i] = element; json[first] = list; return true
-        }}
-        return false
+        let reference = try #require(Stripe.Ref.named(name) as? any Stripe.ResourceReference.Type, "\\(name) has no model")
+        #expect(ObjectIdentifier(model(of: reference)) == ObjectIdentifier(type), "\\(name) has the wrong model")
     }}
 
 {cases}}}

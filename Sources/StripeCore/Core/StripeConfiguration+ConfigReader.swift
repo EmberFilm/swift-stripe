@@ -13,7 +13,6 @@
 //===----------------------------------------------------------------------===//
 
 import Configuration
-import StripeModels
 
 #if canImport(FoundationEssentials)
 import FoundationEssentials

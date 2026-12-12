@@ -13,7 +13,6 @@
 //===----------------------------------------------------------------------===//
 
 import AsyncHTTPClient
-import StripeModels
 
 #if canImport(FoundationEssentials)
 import FoundationEssentials

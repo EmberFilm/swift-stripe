@@ -12,8 +12,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-import StripeModels
-
 #if canImport(FoundationEssentials)
 import FoundationEssentials
 #else
@@ -22,11 +20,11 @@ import Foundation
 
 /// Failures raised by the client itself, as opposed to errors Stripe returns.
 ///
-/// Stripe's own error payloads decode into `StripeError` (from `StripeTypes`)
-/// and surface via ``api(status:error:requestID:)``.
+/// Stripe's own error payloads decode into ``Stripe/Shared/ApiErrors`` and surface via
+/// ``api(status:error:requestID:)``.
 public enum StripeClientError: Swift.Error, Sendable {
     /// Stripe returned a non-2xx status with a decodable error body.
-    case api(status: Int, error: StripeError.Error, requestID: String?)
+    case api(status: Int, error: Stripe.Shared.ApiErrors, requestID: String?)
 
     /// Stripe returned a non-2xx status whose body was not a Stripe error.
     case unexpectedStatus(status: Int, body: String, requestID: String?)
@@ -43,7 +41,7 @@ extension StripeClientError: CustomStringConvertible {
         switch self {
         case .api(let status, let error, let requestID):
             let message = error.message ?? "no message"
-            let code = error.code.map { " (\($0))" } ?? ""
+            let code = error.code.map { " (\($0.rawValue))" } ?? ""
             let request = requestID.map { " [request \($0)]" } ?? ""
             return "Stripe API error \(status): \(message)\(code)\(request)"
         case .unexpectedStatus(let status, let body, let requestID):

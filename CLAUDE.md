@@ -4,10 +4,10 @@ Guidance for Claude Code when working in this repository.
 
 ## Overview
 
-`swift-stripe` is a Stripe REST API client for server-side Swift. One product
-(`Stripe`) containing the models, request types and one client per resource — all three
-generated from Stripe's OpenAPI specification and checked against it in CI — plus a
-hand-written request engine, webhook verification and shared types. Swift 6.3 toolchain,
+`swift-stripe` is a Stripe REST API client for server-side Swift: a library product per part of
+the API (`StripeCheckout`, `StripeBilling`, …) and `Stripe` for all of them. The models, request
+types and one client per resource are generated from Stripe's OpenAPI specification; the request
+engine, webhook verification and shared types are hand-written. Swift 6.3 toolchain,
 language mode 6, macOS 26+ / Linux.
 
 ## Commands
@@ -15,7 +15,7 @@ language mode 6, macOS 26+ / Linux.
 ```bash
 swift build                          # build the library
 swift build --build-tests            # build library + tests (fastest full check)
-swift test                           # run everything (249 tests, 15 suites)
+swift test                           # run everything (259 tests, 16 suites)
 swift test --filter "Stripe webhook signatures"   # one suite, by its @Suite name
 swift format lint --strict --recursive Sources Tests   # what the soundness job runs
 swift format format --in-place --recursive Sources Tests
@@ -55,26 +55,50 @@ StripeClient          value type, holds one client per resource
 
 ```
 Sources/
-├── StripeModels/
-│   ├── Shared/        the Stripe namespace, Expandable, Boxed, Clearable,
+├── StripeCore/
+│   ├── Core/          StripeClient, StripeAPI, StripeConfiguration (+ConfigReader),
+│   │                  StripeClientError, StripeFormEncoder                     hand-written
+│   ├── Shared/        the Stripe namespace, Resource, Expandable, Boxed, Clearable,
 │   │                  Page/SearchPage/RangeQuery, Upload, Error, Interval      hand-written
-│   └── Models/        one file per resource in a namespace tree                generated (+ retained hand types)
-├── StripeCore/        StripeClient, StripeAPI, StripeConfiguration (+ConfigReader),
-│                      StripeClientError, StripeFormEncoder                     hand-written
-├── StripeWebhooks/    StripeWebhook signature verification                     hand-written
-├── Stripe<Feature>/   one module per namespace: StripeBilling, StripeTax, …
-│   ├── Requests/      <Resource>+Requests.swift per resource                   generated (StripeWebElements is hand)
-│   └── Clients/       <Resources>Client.swift per resource                     generated
-└── Stripe/            the umbrella: re-exports every module (Exports.swift, hand-written)
-                       and hosts StripeClient+Resources.swift                   generated
+│   └── Models/        Ref.swift, APIVersion.swift, Shared.swift                generated; Address, Currency,
+│                      ShippingLabel and DeletedObject are                      hand-written
+├── Stripe<Area>/      one module, and one library product, per part of the API
+│   ├── Models/        <Resource>.swift, Shared.swift, Namespaces.swift         generated
+│   ├── Requests/      <Resource>+Requests.swift per resource                   generated
+│   └── Clients/       <Resources>Client.swift, StripeClient+<Area>.swift       generated
+├── StripeWebhooks/    an area module too, plus Event.swift and Webhooks/       hand-written
+├── StripeWebElements/ Stripe.js element options                                hand-written
+└── Stripe/            Exports.swift: re-exports every module                   hand-written
 ```
 
-The split exists for compile memory: Stripe's object graph is cyclic across products, so the
-models stay in one module, while requests and clients are cycle-free. Only the `Stripe` product
-is public. A resource's module is its namespace's (`Billing.Invoice` → `StripeBilling`), with the
-exceptions listed under "Modules" in `generate-requests.py`; generated imports are read from
-`Package.swift`, so dependencies between modules are stated there and nowhere else. A resource in
-a new namespace needs a target in `Package.swift` and a line in `Exports.swift`.
+### Modules
+
+An application depends on the areas it uses and compiles nothing else, which is the point: keep
+it true. `Package.swift` states each module's dependencies, and a module depends on another only
+where its own types or responses need that module's types (`Customer.ListPaymentMethods` returns
+payment methods, so `StripeCustomers` depends on `StripePaymentMethods`). The generators read the
+manifest to decide what a file imports and what it can name.
+
+Stripe's resources refer to each other in circles, which SwiftPM targets cannot, so a reference
+that leaves a module's dependencies goes through a placeholder:
+
+- `Stripe.Ref` (generated, in `StripeCore`) declares an empty enum per resource. The module that
+  models the resource conforms it to `Stripe.ResourceReference`, naming the model. The generator
+  puts that conformance in the model's own file, so a linker that keeps one keeps the other.
+- `@Expandable<Stripe.Ref.Customer>` is used for **every** expandable resource, even one in the
+  same module, so moving a resource between modules does not change how the property reads.
+- `Stripe.Resource<Stripe.Ref.Account>` stands for a resource embedded by value that the module
+  cannot see. `@dynamicMemberLookup` makes both read as the model; `.value` is the model.
+- Decoding looks the conformance up at run time (`as? any ResourceReference.Type`), so the model
+  decodes with the response and a malformed one throws there. With no conformance in the program
+  the JSON is kept as sent.
+
+`MODULE_BY_NAMESPACE`, `MODULE_BY_PREFIX` and `MODULE_BY_RESOURCE` in `generate-models.py` place
+a resource; a type several resources share goes to the deepest module all of them can see, and to
+`StripeCore` only when there is no other. A new module needs a target and a product in
+`Package.swift`, a line in `Exports.swift`, a row in the README's table, and an entry in
+`.spi.yml`. Swift tests run in one process with every module linked, so a test of the unlinked
+case needs a placeholder of its own (`ExpandableTests.Unmodelled`).
 
 Nothing in a generated file marks it as generated; `Scripts/generated-files.txt`, written by the
 generators, is what the tooling keys on. Everything else is hand-written.
@@ -99,7 +123,7 @@ Models declare plain camelCase properties and rely on
 the way out. **Do not declare `CodingKeys` that merely restate the property names**, with or
 without snake_case raw values — Swift synthesizes them, and the redundant enums were removed
 throughout. A `CodingKeys` enum belongs only where it does work: a custom `init(from:)` that
-decodes keys which are not stored properties (a union's payloads, `Event.Object`'s `object`),
+decodes keys which are not stored properties (a union's payloads, a resource union's `object`),
 or a key whose wire name is not the snake_case of its property.
 
 The encode side mirrors this: `StripeFormEncoder` snake-cases keys itself, so
@@ -111,10 +135,8 @@ and corrected (see the Wire format section of README.md).
 
 ### File naming
 
-Model and request files are named after the namespace path of their principal
-type: `Stripe.Billing.Subscription.swift`,
-`Stripe.Customers.API.swift`. Follow that when adding files under `Models/` or
-`Requests/`.
+Model and request files are named after their principal type, in folders that follow its
+namespace: see "Generated models".
 
 ### Imports
 
@@ -133,21 +155,10 @@ import Foundation
 Resource IDs are `String` typealiases (`Stripe.Customers.Customer.ID`). Don't
 reintroduce wrapper types.
 
-### Adding a resource client
+### No compatibility layers
 
-1. Add `Sources/Stripe<Feature>/Clients/<Resource>Client.swift` with a
-   `public protocol <Resource>API: Sendable` and a `struct <Resource>Client`
-   holding a `StripeAPI`.
-2. Wire it into `StripeClient`: a `public let` property plus a line in `init`.
-3. Reuse the modelled request/response types from `Requests/`; add them there if
-   the endpoint isn't covered yet.
-4. Use `api.send(_:_:body:)` for writes and `api.list(_:parameters:)` for list
-   endpoints — Stripe wants list filters in the query string, not the body.
-5. Give each write an `idempotencyKey: String?` parameter, forward it to
-   `api.send`, and add the unkeyed overload to the protocol extension at the
-   foot of the file.
-
-The protocol is the mocking seam. There is no transport abstraction to stub.
+The package is pre-1.0. When a name or a shape changes, change it: no deprecated aliases, no hand
+copies of what the generator now produces, no allowances for what an older version sent.
 
 ### Tests
 
@@ -158,6 +169,9 @@ swift-testing (`@Suite` / `@Test` / `#expect` / `#require`), not XCTest.
 requests and replays scripted responses; `IntegrationTests.withServer` wires a
 client to it. Use it when the assertion is about bytes on the wire. For pure
 logic, call `StripeAPI.makeRequest` / `StripeAPI.decode` directly.
+
+The suite runs on Linux in CI, where a test file importing `FoundationEssentials` has no `Bundle`
+or `JSONSerialization`; `FixtureDecodingTests` is the one that imports `Foundation`.
 
 Retry tests really sleep through the backoff — keep `maxRetries: 0` in tests
 that aren't about retrying.
@@ -188,37 +202,19 @@ large types, build locally with `swift build --swift-sdk aarch64-swift-linux-mus
 
 ### Stack frames
 
-`Stripe.Events.Event.Object` is an `indirect` enum whose decode is split across small
-`@inline(never)` `decodeGroupN` helpers. At `2026-11-18.endive` (Swift 6.4, aarch64-musl release)
-the full fixtures of the ten payloads measured, the largest among them, decode within 96 KiB;
-`invoice` and `setup_intent` overflow 64 KiB. The margin is real but not generous; re-measure if
-a payload type grows.
+musl gives a pthread a **128 KiB** stack, and NIO runs channel handlers on those threads; glibc and
+Darwin give 8 MiB, so an overflow there never shows in the tests. It is exit 139 with no Swift
+error, on a webhook whose payload is large.
 
-A direct enum with 54 large payloads made the compiler reserve one frame sized for all of
-them: `init(from:)` was 47 KB in release (311 KB in debug) and `==` was 473 KB. musl gives a
-pthread a **128 KiB** stack and NIO runs channel handlers on those threads, so a
-statically-linked Linux build segfaulted — exit 139, no Swift error — on any webhook event
-carrying a `data.object`. glibc and Darwin give 8 MiB and never showed it, tests included.
-
-Measured on aarch64-musl release, decoding one event on a thread of the given stack size:
-
-| | 128 KiB | 64 KiB |
-|---|---|---|
-| neither | segfault | segfault |
-| **`indirect` only** | **ok** | segfault |
-| split only | segfault | segfault |
-| both | ok | ok |
-
-**`indirect` is the fix**; the split on its own does nothing. The split is kept because
-`indirect` alone clears 128 KiB with no headroom, and the real call chain sits deeper than a
-bare decode — Hummingbird and NIO frames are already on the stack under it.
+An event's object is an existential, decoded behind a runtime lookup, so no frame is sized for
+more than one resource. (It was an enum of 54 large payloads once, and `init(from:)` reserved a
+frame for all of them.) Measured at `2026-11-18.endive` with Swift 6.4 on aarch64-musl release, the
+full fixtures of the ten payloads tried, the largest among them, decode on a 48 KiB stack. Keep any
+enum over whole resources `indirect`, and re-measure if a decode path gains one.
 
 To re-measure, build a small executable that decodes an event on a `Thread` with an explicit
 `stackSize` and run it on the target. Per-symbol frames come from disassembling the release
 build and summing `sub sp, sp, #N` (including `, lsl #12`).
-
-`encode(to:)` is still ~41 KB — fine for the encode path, which nothing hot uses, but do not
-let the decode path regress to match it.
 
 ## Behaviour worth knowing before changing it
 
@@ -239,7 +235,7 @@ let the decode path regress to match it.
   required fields (`api_version`, `created`, `data`, `livemode`, `pending_webhooks`) are
   non-optional and a malformed object throws — never wrap `data` in `try?` again: that turned
   a model bug into `data == nil`, a 200 response, and an event Stripe never redelivered. Only
-  an unknown type (`type == nil`, `rawType`) or object (`.unknown(type:)`) is tolerated. The
+  an unknown type (`type == nil`, `rawType`) or object (`Event.UnknownObject`) is tolerated. The
   payload's shape follows the webhook endpoint's API version, not the request header.
 - **Configuration is taken as given** — no range checking, and an unconvertible
   value falls back to the default rather than throwing. This is deliberate
@@ -251,16 +247,17 @@ let the decode path regress to match it.
 
 Every root resource in Stripe's OpenAPI spec is generated (148 at `2026-11-18.endive`; the `deleted_*`
 shapes are `DeletedObject`, not resources of their own); do not edit the
-files under `Sources/StripeModels/Models/` by hand — regenerate them. Generated files sit
-beside the hand-written ones, in a folder tree that mirrors the type's namespace:
-`Models/Customers/Customer.swift`, `Models/Billing/Customer/Portal/Portal.Session.swift`,
+files listed in `Scripts/generated-files.txt` by hand — regenerate them. Generated files sit
+beside the hand-written ones, in a folder tree that mirrors the type's namespace less the part
+its module is named for: `StripeBilling/Models/Customer/Portal/Portal.Session.swift`,
+`StripePayments/Models/Charges/Charge.swift`,
 `StripeCustomers/Requests/Customer+Requests.swift`, `StripeCustomers/Clients/CustomersClient.swift`. The file stem is
 the type's leaf name, lengthened by parent components only while it would clash — SwiftPM
 requires unique basenames across a target, folders notwithstanding — so `Checkout.Session.swift`
-but `Customer.swift` (`layout()` in the generator; `model_file()` spells it). A retained hand
-file shares the stem: `Checkout/Checkout.Session+Retained.swift`. What marks a file as generated is its
+but `Customer.swift` (`layout()` in the generator; `model_file()` spells it).
+What marks a file as generated is its
 entry in `Scripts/generated-files.txt`, which the generators rewrite on every run; cleanup,
-`--check`, the cutover sweep and namespace detection all key on it:
+`--check` and namespace detection all key on it:
 
 ```bash
 curl -sSLO https://raw.githubusercontent.com/stripe/openapi/<pinned commit>/openapi/spec3.sdk.json
@@ -268,17 +265,8 @@ Scripts/generate-models.py spec3.sdk.json          # all generated resources
 Scripts/generate-models.py spec3.sdk.json --only price --keep   # one, leaving the rest
 ```
 
-Each resource's former hand file survives as `*.Retained.swift`, holding only the nested types
-the request layer still names and the generator spells differently (`Price.Tier`,
-`Subscription.PaymentBehavior`, `Session.PaymentMethod.Options`). A nested type that exists in
-both is the generated one; the retained file must not redeclare it.
-
-To cut a further resource over: add it to `RESOURCES` and `RESOURCE_TYPES`, generate it with
-`--only … --keep`, run `Scripts/cutover.py <hand file> <struct> <namespace> <generated file>`,
-then `Scripts/cutover.py --sweep <namespace> <generated file>` for sibling files that extend a
-nested type the generator now declares, and fix the request layer's references the compiler
-reports. `Scripts/batch-cutover.py spec --max-refs N` does all of that for every hand resource
-the request layer references at most N times. The collision set is computed, not listed.
+Only `Event`, `Address`, `ShippingLabel`, `Currency` and `DeletedObject` are modelled by hand. To add
+a resource, give it a place under `Stripe` in `RESOURCES`; its module follows from its namespace.
 
 Unions are generated too, in three shapes:
 
@@ -293,12 +281,14 @@ Unions are generated too, in three shapes:
   `balance_transaction_source`, `deleted_external_account` — `UNION_RESOURCES`) is an
   `indirect enum` under `Stripe` with `unknown(object:)`; a property whose alternatives are a
   subset of one of them is typed as that union.
-- `Event.Object` and `Event.Type` are emitted from the spec's 275 `x-stripeEvent` schemas: one
-  `Object` case per resource any event carries, decoded by `object` in `@inline(never)` groups
-  of eight (the musl stack rule), and one `Type` case per event. `Event` itself stays
-  hand-written: strict about the envelope and the object (a malformed payload throws so the
-  endpoint answers 5xx and Stripe redelivers), lenient only about novelty (`type` nil with
-  `rawType`, `Object.unknown`). `previousAttributes` is `[String: Stripe.JSONValue]`.
+- `Event.Type` is emitted from the spec's 275 `x-stripeEvent` schemas, a case per event, and
+  `Stripe.Ref.named(_:)` maps every `object` value an event can carry to its placeholder.
+  `Event` itself stays hand-written: its object is any model, which the caller casts
+  (`case let session as Stripe.Checkout.Session`). It is strict about the envelope and the object
+  (a malformed payload throws so the endpoint answers 5xx and Stripe redelivers), lenient only
+  about novelty (`type` nil with `rawType`, `Event.UnknownObject`). `previousAttributes` is
+  `[String: Stripe.JSONValue]`. `application` and `discount` are event objects that Stripe does not
+  call resources; they are in `RESOURCES` all the same.
 
 `Scripts/model-drift.py` counts a `Details` case as the property it replaced.
 
@@ -310,7 +300,7 @@ point, and the drift and fixture gates are what make it safe.
 ## Generated requests
 
 Every API operation's request type is generated too, by `Scripts/generate-requests.py`, into
-each feature module's `Requests/`. Operations live under the resource's Swift type, named by
+each module's `Requests/`. Operations live under the resource's Swift type, named by
 the spec's `x-stripeOperations`: `Stripe.Customers.Customer.Create.Request`,
 `Stripe.Checkout.Session.Create.Request`, `Stripe.Billing.Invoice.FinalizeInvoice.Request`.
 Path parameters are not in the request — they are the client method's arguments. Each
@@ -335,7 +325,7 @@ Stripe.js element options rather than an API surface.
 
 ## Generated clients
 
-The same generator emits one client per resource into the feature module's `Clients/`:
+The same generator emits one client per resource into its module's `Clients/`:
 a `<Resources>API` protocol (so tests can substitute a double) and a `<Resources>Client`
 struct over the shared `StripeAPI`, reachable from `StripeClient` as a computed property —
 `stripe.customers`, `stripe.checkoutSessions`, `stripe.billingPortalSessions`, `stripe.balance`.
@@ -350,28 +340,28 @@ intent's amount-details line items, whose element is an inline type.
 
 The client name is the resource name pluralised (`CheckoutSessions`, `TaxIds`); a resource with
 neither `create` nor `list` nor a path parameter stays singular (`Balance`, `TaxSettings`).
-`StripeClient` itself is hand-written and holds only the `api`; `portalSessions` is a deprecated
-alias of `billingPortalSessions`, kept in the hand-written `StripeClient+Deprecated.swift`.
+`StripeClient` itself is hand-written and holds only the `api`.
 
 Rules the generator enforces, and why:
 
 - `format: currency` is `Stripe.Currency`; callers rely on the enum.
+- An enumeration is a Swift `enum`, so a response with a value the spec does not list is rejected.
+  Stripe's error codes are the exception (`OPEN_ENUMS`): they are added outside API versions, and an
+  error that failed to decode would lose its message too, so they are structs with a constant each.
 - A `$ref` with a `type: string` alternative is `@Expandable`; Stripe's `x-expandableFields`
   lists every object-valued property, so membership alone is not the signal.
-- A full resource embedded in another is `@Boxed` — `PaymentIntent → ApiErrors → PaymentIntent`
-  is a cycle a struct cannot contain.
+- A full resource embedded in another is `@Boxed` where the module can name it, since a resource
+  that reaches itself is a cycle a struct cannot contain. Elsewhere it is a `Stripe.Resource`,
+  which is already a box.
 - A root resource always gets `typealias ID`, but `id` is optional where the spec says so; an
   upcoming-invoice preview has none.
-- Mapped hand types are named as they resolve from inside `Stripe`; there is no
-  module-qualified spelling, because inside the module the root enum shadows the module name.
-  A nested namespace that shadows a top-level name (`Stripe.Customers.CashBalance`) is handled
-  by mapping to a type that lives under the enum.
-- `event` is retained by hand; see README.
+- A type is named as it resolves from inside `Stripe`, where a nested namespace can shadow a
+  top-level name.
+- `Event` is hand-written; see README.
 
 `Tests/StripeTests/FixtureDecodingTests.swift` decodes every generated resource from a fixture
-with every spec field populated (`Scripts/spec-fixture.py`). A hand type the generated ones
-reference that rejects a spec-valid value fails there — regenerate the enum's cases from the
-spec rather than adding the one value that failed.
+with every spec field populated (`Scripts/spec-fixture.py`). There are no allowances: a type that
+rejects a spec-valid value is wrong.
 
 ## Measuring model drift
 
@@ -384,7 +374,7 @@ curl -sSLO https://raw.githubusercontent.com/stripe/openapi/<pinned commit>/open
 Scripts/model-drift.py spec3.sdk.json
 ```
 
-Use `spec3.sdk.json`, not `spec3.json`: it carries `x-expandableFields` (which `@ExpandableOf`
+Use `spec3.sdk.json`, not `spec3.json`: it carries `x-expandableFields` (which `@Expandable`
 encodes by hand), `x-stripeResource`/`x-stripeOperations`, and expresses union fields such as
 `charge.payment_method_details` as `anyOf`.
 
@@ -394,13 +384,16 @@ missing too.
 There is no CI pin: the version the models were generated from is `Stripe.generatedAPIVersion`,
 and the drift, `--check` and fixture gates are run locally before committing. To take a newer
 spec: download the current `spec3.sdk.json`, add any resource `generate-models.py --check`
-reports as missing from `RESOURCES`/`RESOURCE_TYPES`, run both generators and
+reports as missing to `RESOURCES`, run both generators and
 `Scripts/spec-fixture.py`, model or acknowledge every gap the drift tool reports, update the
 README's version badge and intro, and land all of that in one change. Adding a field by hand is
 not done until it is decoded in `Tests/StripeTests/AddedFieldDecodingTests.swift` — see the
 blind spot noted in the script.
 
 ## Documentation
+
+A doc comment can link (` ``Symbol`` `) only to its own module; name a symbol of another, `StripeCore`
+included, in single back-ticks. The soundness job fails on a link DocC cannot resolve.
 
 CONTRIBUTING.md is for someone sending a change: bug-report shape, the checks to run before
 a pull request, the generated-sources rule and the label-driven release process. README.md is

@@ -45,10 +45,7 @@ struct EventDecodingTests {
 
         #expect(event.type == .checkoutSessionCompleted)
         #expect(event.rawType == "checkout.session.completed")
-        guard case .checkoutSession(let session) = try #require(event.data.object) else {
-            Issue.record("expected a checkout session")
-            return
-        }
+        let session = try #require(event.data.object as? Stripe.Checkout.Session)
         #expect(session.id == "cs_1")
         #expect(session.subscription == "sub_1")
     }
@@ -64,10 +61,7 @@ struct EventDecodingTests {
         )
 
         #expect(event.type == .threeDSecureAuthenticationSucceeded)
-        guard case .threeDSecureAuthentication(let authentication) = event.data.object else {
-            Issue.record("expected a 3D Secure authentication")
-            return
-        }
+        let authentication = try #require(event.data.object as? Stripe.ThreeDSecure.Authentication)
         #expect(authentication.id == "tdsa_1")
         #expect(authentication.amount == 1099)
     }
@@ -86,7 +80,7 @@ struct EventDecodingTests {
         #expect(event.rawType == "some.brand.new_event")
     }
 
-    @Test("an object this package does not model decodes as .unknown, not a failure")
+    @Test("an object this package does not model decodes as an unknown object, not a failure")
     func unknownObject() throws {
         let event = try Self.event(
             #"""
@@ -96,29 +90,34 @@ struct EventDecodingTests {
         )
 
         #expect(event.type == .invoicePaid)
-        #expect(event.data.object == .unknown(type: "some_future_resource"))
+        let object = try #require(event.data.object as? Stripe.Events.Event.UnknownObject)
+        #expect(object.type == "some_future_resource")
+        #expect(object.json["id"] == .string("obj_1"), "what Stripe sent is kept")
+
+        let encoded = try JSONEncoder().encode(event.data)
+        #expect(try StripeAPI.decoder.decode(Stripe.Events.Event.Data.self, from: encoded) == event.data)
     }
 
-    @Test("every modelled object type is still reachable after the decoder split")
-    func allObjectTypesReachable() throws {
-        // The decoder is split across groups by hand; this guards against a case being dropped.
+    @Test("an event's object switches on the type it was decoded as")
+    func switchOnObject() throws {
+        func describe(_ object: Stripe.AnyResource) -> String {
+            switch object {
+            case let session as Stripe.Checkout.Session: "session \(session.id)"
+            case let invoice as Stripe.Billing.Invoice: "invoice \(invoice.id ?? "")"
+            case let customer as Stripe.Customers.Customer: "customer \(customer.id)"
+            default: "other"
+            }
+        }
         for (object, expected) in [
-            ("charge", "charge"), ("customer", "customer"), ("invoice", "invoice"),
-            ("subscription", "subscription"), ("checkout.session", "checkoutSession"),
-            ("payment_intent", "paymentIntent"), ("transfer", "transfer"),
-            ("account", "account"), ("payout", "payout"), ("refund", "refund"),
+            ("checkout.session", "session obj_1"), ("invoice", "invoice obj_1"), ("customer", "customer obj_1"), ("payout", "other"),
         ] {
             let event = try Self.event(
                 #"""
-                {"id":"evt_x","object":"event","created":1,"api_version":"2026-07-29.dahlia","livemode":false,"pending_webhooks":0,"type":"charge.succeeded",
+                {"id":"evt_x","object":"event","created":1,"api_version":"2026-11-18.endive","livemode":false,"pending_webhooks":0,"type":"charge.succeeded",
                  "data":{"object":{"id":"obj_1","object":"\#(object)","created":1}}}
                 """#
             )
-            let decoded = try #require(event.data.object)
-            #expect(
-                String(describing: decoded).hasPrefix(expected),
-                "\(object) decoded as \(String(describing: decoded).prefix(30))"
-            )
+            #expect(describe(event.data.object) == expected)
         }
     }
 
@@ -135,10 +134,7 @@ struct EventDecodingTests {
             """#
         )
 
-        guard case .invoice(let invoice) = try #require(event.data.object) else {
-            Issue.record("expected an invoice")
-            return
-        }
+        let invoice = try #require(event.data.object as? Stripe.Billing.Invoice)
         #expect(invoice.parent?.type == .subscriptionDetails)
         #expect(invoice.parent?.subscriptionDetails?.subscription == "sub_9")
         // Metadata keys are data, not field names: `.convertFromSnakeCase` does not touch them.

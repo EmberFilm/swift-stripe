@@ -13,7 +13,7 @@
 //===----------------------------------------------------------------------===//
 
 import StripeCore
-import StripeModels
+import StripeFiles
 
 #if canImport(FoundationEssentials)
 import FoundationEssentials

@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
-"""Reports how far the vendored models have drifted from Stripe's OpenAPI spec.
+"""Reports how far the models are from Stripe's OpenAPI spec.
 
-Exit status is the number of unacknowledged gaps, so this doubles as a CI gate.
-
-The models came from swift-stripe-standard and are not regenerated, so fields Stripe adds are
-absent and fields it moves decode to nil — silently, because every property is optional. This
-turns that into a number.
+Fails when there is an unacknowledged gap. Every property is optional, so a field Stripe added and
+the models lack is dropped on decode without a word, and one it moved is always nil. This turns
+both into a number, for the generated models and the hand-written `Event` alike.
 
     curl -sSLO https://raw.githubusercontent.com/stripe/openapi/$STRIPE_OPENAPI_COMMIT/openapi/spec3.sdk.json
     Scripts/model-drift.py spec3.sdk.json
@@ -68,65 +66,17 @@ INTENTIONAL_EXTRA: dict[str, set[str]] = {
 
 # Spec fields deliberately not modelled, with the reason. Anything here is excluded from the
 # drift count, so the number means "unacknowledged gap" rather than "gap".
-ACKNOWLEDGED_MISSING: dict[str, dict[str, str]] = {
-    "charge": {
-        "source": "deprecated legacy Source/Card/BankAccount union; Stripe is removing it",
-    },
-    "payment_intent": {
-        "source": "deprecated legacy Source/Card/BankAccount union; Stripe is removing it",
-    },
-}
-
-# Properties the API no longer returns, kept so accounts pinned to an older version still decode.
-# Excluded from the stale count for the same reason.
-VERSION_GATED: dict[str, dict[str, str]] = {
-    "subscription": {
-        "current_period_start": "moved to subscription items in 2025-03-31.basil",
-        "current_period_end": "moved to subscription items in 2025-03-31.basil",
-        "discount": "replaced by `discounts` in 2025-03-31.basil",
-        "plan": "legacy single-plan field; read items instead",
-        "quantity": "legacy single-plan field; read items instead",
-    },
-    "charge": {
-        "dispute": "removed in 2025-03-31.basil; read `disputed` or list disputes",
-        "invoice": "removed in 2025-03-31.basil",
-    },
-    "product": {
-        "attributes": "removed from the Product object",
-    },
-    "payment_intent": {
-        "invoice": "removed in 2025-03-31.basil",
-    },
-    "checkout.session": {
-        "shipping_details": "moved to collected_information.shipping_details in 2025-03-31.basil",
-        "shipping_rate": "replaced by shipping_cost.shipping_rate in 2025-03-31.basil",
-    },
-    "invoice": {
-        "application_fee_amount": "removed in 2025-03-31.basil",
-        "charge": "moved to payments[].payment.charge in 2025-03-31.basil",
-        "paid": "removed in 2025-03-31.basil; read `status`",
-        "paid_out_of_band": "moved to amount_paid_off_stripe in 2025-03-31.basil",
-        "payment_intent": "moved to payments[].payment.payment_intent in 2025-03-31.basil",
-        "quote": "moved to parent.quote_details.quote in 2025-03-31.basil",
-        "rendering_options": "replaced by `rendering` in 2025-03-31.basil",
-        "subscription_details": "moved under `parent` in 2025-03-31.basil",
-        "subscription_proration_date": "moved under parent.subscription_details in 2025-03-31.basil",
-        "tax": "replaced by total_taxes in 2025-03-31.basil",
-        "total_tax_amounts": "replaced by total_taxes in 2025-03-31.basil",
-        "transfer_data": "removed in 2025-03-31.basil",
-    },
-}
+ACKNOWLEDGED_MISSING: dict[str, dict[str, str]] = {}
 
 _spec = _ilu.spec_from_file_location("gen", pathlib.Path(__file__).with_name("generate-models.py"))
 _gen = _ilu.module_from_spec(_spec)
 _spec.loader.exec_module(_gen)
-M = _gen.MODELS_OUT + "/"   # generated files sit beside the hand-written ones; event stays hand-written
 # schema name, model file, struct name
 # Every generated resource, from the generator's own list, plus the one hand-written resource.
 _places = _gen.layout()
-TARGETS = [(name, M + _gen.model_file(*_places[name]), path.lstrip("/").split(".")[-1])
+TARGETS = [(name, "Sources/" + _gen.place(name, _places[name], "Models"), path.lstrip("/").split(".")[-1])
            for name, path in _gen.RESOURCES.items()]
-TARGETS.append(("event", M + "Events/Event.swift", "Event"))
+TARGETS.append(("event", "Sources/" + _gen.place("event", ("Events", "Event"), "Models"), "Event"))
 
 
 def main() -> int:
@@ -156,7 +106,6 @@ def main() -> int:
         stale = sorted(
             model - spec_fields
             - {camel(k) for k in INTENTIONAL_EXTRA.get(name, set())}
-            - {camel(k) for k in VERSION_GATED.get(name, {})}
         )
         worst += len(missing) + len(stale)
         detail = ", ".join(missing[:4]) + ("…" if len(missing) > 4 else "")
@@ -164,7 +113,7 @@ def main() -> int:
     print()
     if worst:
         print(f"{worst} unacknowledged gap(s). Model them, or record the reason in "
-              f"ACKNOWLEDGED_MISSING / VERSION_GATED.")
+              f"ACKNOWLEDGED_MISSING.")
     else:
         print("No unacknowledged drift.")
     return 1 if worst else 0

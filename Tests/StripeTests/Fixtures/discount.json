@@ -1,0 +1,18 @@
+{
+ "checkout_session": "checkout_session_1",
+ "customer": "customer_1",
+ "customer_account": "customer_account_1",
+ "end": 1700000000,
+ "id": "discount_1",
+ "invoice": "invoice_1",
+ "invoice_item": "invoice_item_1",
+ "object": "discount",
+ "promotion_code": "promotion_code_1",
+ "source": {
+  "coupon": "coupon_1",
+  "type": "coupon"
+ },
+ "start": 1700000000,
+ "subscription": "subscription_1",
+ "subscription_item": "subscription_item_1"
+}

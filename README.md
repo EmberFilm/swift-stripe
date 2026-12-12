@@ -34,12 +34,13 @@ let session = try await stripe.checkoutSessions.create(
 
 - **The whole API, typed.** One client per resource — `stripe.customers`, `stripe.invoices`,
   `stripe.checkoutSessions`, `stripe.billingPortalSessions`, … — with one method per
-  operation: 131 resources, 536 operations.
+  operation: 134 resources, 558 operations.
 - **Models that match the wire.** Every field the specification describes, every enum case,
   nothing transcribed by hand. Polymorphic objects are Swift enums:
-  `charge.paymentMethodDetails?.details.card?.brand`, `event.data?.object` as
-  `.checkoutSession(session)`. A value the package does not know decodes as `.unknown`
-  instead of failing the request.
+  `charge.paymentMethodDetails?.details.card?.brand`. A value the package does not know
+  decodes as `.unknown` instead of failing the request.
+- **Only what you use.** Each part of the API is its own module, so an application that takes
+  payments through Checkout does not compile Issuing, Terminal or Treasury.
 - **Correct by construction.** Requests send the API version the models were generated from;
   writes take idempotency keys and are retried only when they carry one; `metadata: .clear`
   unsets a field the way Stripe expects.
@@ -60,14 +61,38 @@ let session = try await stripe.checkoutSessions.create(
 ```swift
 // Package.swift
 dependencies: [
-    .package(url: "https://github.com/EmberFilm/swift-stripe.git", from: "0.12.0"),
+    .package(url: "https://github.com/EmberFilm/swift-stripe.git", from: "0.16.0"),
 ],
 targets: [
     .target(name: "App", dependencies: [
-        .product(name: "Stripe", package: "swift-stripe"),
+        .product(name: "StripeCheckout", package: "swift-stripe"),
+        .product(name: "StripeWebhooks", package: "swift-stripe"),
     ]),
 ]
 ```
+
+### Choosing modules
+
+Depend on the modules for the parts of Stripe you use. Each one brings its models, requests
+and clients, and adds those clients to `StripeClient`:
+
+| Module | Covers |
+|---|---|
+| `StripeCheckout` | Checkout Sessions, Payment Links |
+| `StripePayments` | Payment Intents, Setup Intents, charges, refunds, disputes, payouts, balance, 3D Secure |
+| `StripePaymentMethods` | payment methods, cards, bank accounts, sources, tokens, mandates |
+| `StripeCustomers` | customers, customer sessions, cash balances, ephemeral keys |
+| `StripeBilling` | subscriptions, invoices, quotes, credit notes, meters, the customer portal |
+| `StripeProducts` | products, prices, coupons, promotion codes, shipping rates, trial offers |
+| `StripeTax` | tax rates, IDs, calculations, registrations |
+| `StripeConnect` | accounts, account links and sessions, transfers, application fees, top-ups |
+| `StripeWebhooks` | signature verification, events, webhook endpoints |
+| `StripeClimate`, `StripeEntitlements`, `StripeFiles`, `StripeFinancialConnections`, `StripeForwarding`, `StripeIdentity`, `StripeIssuing`, `StripeRadar`, `StripeReporting`, `StripeTerminal`, `StripeTreasury` | the product each is named for |
+| `StripeWebElements` | Stripe.js element options |
+| `Stripe` | all of the above |
+
+Every module re-exports `StripeCore`, which holds the client, its configuration and errors.
+The examples below use `import Stripe`; the modules named above work the same way.
 
 ### Creating a client
 
@@ -110,8 +135,17 @@ if let subscription = invoice.parent?.subscriptionDetails?.$subscription {
 }
 ```
 
-Expandable references decode as the ID, or as the object when the request expanded it: the
-property holds the ID and its `$` projection the object.
+An expandable reference holds the ID, and its `$` projection the object when the request
+expanded it. The projection reads like the object; `value` is the object itself:
+
+```swift
+charge.customer                // "cus_123"
+charge.$customer?.email        // "ada@example.com", if expanded
+let customer: Stripe.Customers.Customer? = charge.$customer?.value
+```
+
+Reading an expanded object needs the module that models it — here `StripeCustomers`. Without
+it the ID is still there.
 
 Operations on a child collection are methods on the owner, named as in Stripe's own SDKs:
 
@@ -155,7 +189,9 @@ do {
 }
 ```
 
-Every case carries Stripe's `Request-Id` when the response had one.
+`error.code` has a name for each code Stripe documents, so it can be switched on, and one newer
+than the package still arrives with its `rawValue`. Both cases for a failed response carry
+Stripe's `Request-Id` when it had one.
 
 ### Idempotency and retries
 
@@ -198,9 +234,9 @@ let event = try StripeWebhook.constructEvent(
 )
 
 switch (event.type, event.data.object) {
-case (.checkoutSessionCompleted, .checkoutSession(let session)):
+case (.checkoutSessionCompleted, let session as Stripe.Checkout.Session):
     try await fulfil(session)
-case (.customerSubscriptionUpdated, .subscription(let subscription)):
+case (.customerSubscriptionUpdated, let subscription as Stripe.Billing.Subscription):
     try await reconcile(subscription)
 default:
     break
@@ -209,9 +245,12 @@ default:
 
 Signatures are compared in constant time, timestamps are checked against a five-minute
 tolerance (`tolerance:`), and multiple `v1` signatures are accepted so secrets can rotate.
-`Event.Type` and `Event.Object` cover every event and object Stripe documents; a newer one
-decodes as `type == nil` (with `rawType` set) or `.unknown(type:)` rather than rejecting the
-delivery. A malformed payload, on the other hand, throws — answer 5xx and Stripe redelivers.
+
+An event's object decodes as its own type when you import the module that models it, and as
+`Event.UnknownObject`, with the JSON Stripe sent, when you do not or when the object is newer
+than the package. An event type newer than the package decodes as `type == nil` with `rawType`
+set. Neither rejects the delivery. A malformed payload, on the other hand, throws — answer 5xx
+and Stripe redelivers.
 On `*.updated` events, `event.data.previousAttributes` holds what changed.
 
 A webhook payload takes the shape of the *endpoint's* API version, not the version this
@@ -256,8 +295,8 @@ The models, request types and clients are generated from Stripe's
 [OpenAPI specification](https://github.com/stripe/openapi) — one spec commit, pinned in CI:
 
 ```bash
-Scripts/generate-models.py spec3.sdk.json      # Sources/StripeModels/Models
-Scripts/generate-requests.py spec3.sdk.json    # Requests/ and Clients/ of each feature module
+Scripts/generate-models.py spec3.sdk.json      # Models/ in each module
+Scripts/generate-requests.py spec3.sdk.json    # Requests/ and Clients/ in each module
 ```
 
 CI regenerates and fails if anything on disk differs, measures each model against the spec
@@ -266,9 +305,8 @@ Requests send that version — `2026-11-18.endive`, available as `Stripe.generat
 `Stripe-Version`, so a field Stripe has moved between versions is where the model expects it
 whatever the account's default; pass `apiVersion:` to override it.
 
-Hand-written code is confined to the request engine (`Core/`), webhook verification
-(`Webhooks/`), the property wrappers and shared types (`Shared/`), and `Event`'s lenient
-decoding. Anything Stripe adds to the specification is a regenerate away.
+Hand-written code is confined to the request engine, property wrappers and shared types in
+`StripeCore`, and webhook verification and `Event`'s lenient decoding in `StripeWebhooks`. Anything Stripe adds to the specification is a regenerate away.
 
 ## Development
 

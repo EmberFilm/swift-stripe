@@ -14,7 +14,8 @@
 
 import NIOHTTP1
 import StripeCore
-import StripeModels
+import StripeProducts
+import StripeTax
 
 #if canImport(FoundationEssentials)
 import FoundationEssentials

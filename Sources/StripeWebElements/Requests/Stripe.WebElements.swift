@@ -12,8 +12,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-import StripeCore
-import StripeModels
+@_exported import StripeCore
 
 #if canImport(FoundationEssentials)
 import FoundationEssentials

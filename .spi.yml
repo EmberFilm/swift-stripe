@@ -4,3 +4,25 @@ builder:
     - swift_version: '6.3'
       documentation_targets:
         - Stripe
+        - StripeBilling
+        - StripeCheckout
+        - StripeClimate
+        - StripeConnect
+        - StripeCore
+        - StripeCustomers
+        - StripeEntitlements
+        - StripeFiles
+        - StripeFinancialConnections
+        - StripeForwarding
+        - StripeIdentity
+        - StripeIssuing
+        - StripePaymentMethods
+        - StripePayments
+        - StripeProducts
+        - StripeRadar
+        - StripeReporting
+        - StripeTax
+        - StripeTerminal
+        - StripeTreasury
+        - StripeWebElements
+        - StripeWebhooks

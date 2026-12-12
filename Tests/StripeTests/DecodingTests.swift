@@ -131,12 +131,42 @@ struct DecodingTests {
             """#.utf8
         )
 
-        struct Envelope: Decodable { let error: StripeError.Error }
+        struct Envelope: Decodable { let error: Stripe.Shared.ApiErrors }
         let decoded = try StripeAPI.decoder.decode(Envelope.self, from: json)
 
         #expect(decoded.error.message == "Your card has insufficient funds.")
         #expect(decoded.error.param == "payment_method")
         #expect(decoded.error.type == .cardError)
+    }
+
+    @Test("an error with a code this package does not list keeps its message")
+    func unlistedErrorCode() throws {
+        // Codes are added outside API versions. Rejecting one used to turn a declined card into
+        // `.unexpectedStatus`, with the message and the decline code left in an unparsed body.
+        let body = Data(
+            #"{"error":{"type":"card_error","code":"invented_tomorrow","decline_code":"also_new","message":"No."}}"#.utf8
+        )
+        #expect {
+            let _: Stripe.Charges.Charge = try StripeAPI.decode(status: 402, requestID: "req_1", body: body)
+        } throws: { error in
+            guard case StripeClientError.api(402, let error, "req_1") = error else { return false }
+            return error.message == "No." && error.code?.rawValue == "invented_tomorrow" && error.declineCode == "also_new"
+        }
+    }
+
+    @Test("an error code matches by name")
+    func errorCode() throws {
+        let error = try StripeAPI.decoder.decode(
+            Stripe.Shared.ApiErrors.self,
+            from: Data(#"{"type":"card_error","code":"card_declined"}"#.utf8)
+        )
+        let declined =
+            switch error.code {
+            case .cardDeclined?: true
+            default: false
+            }
+        #expect(declined)
+        #expect(error.type == .cardError)
     }
 
     @Test("fields whose names were misspelled decode again")

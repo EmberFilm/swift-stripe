@@ -22,8 +22,6 @@
 //  This is a direct `Encoder` conformance instead: no dependencies, ~230 lines.
 //
 
-import StripeModels
-
 #if canImport(FoundationEssentials)
 import FoundationEssentials
 #else
