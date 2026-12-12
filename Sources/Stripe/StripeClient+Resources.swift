@@ -185,8 +185,3 @@ extension StripeClient {
     public var treasuryTransactions: TreasuryTransactionsClient { TreasuryTransactionsClient(api: api) }
     public var webhookEndpoints: WebhookEndpointsClient { WebhookEndpointsClient(api: api) }
 }
-
-extension StripeClient {
-    @available(*, deprecated, renamed: "billingPortalSessions")
-    public var portalSessions: BillingPortalSessionsClient { billingPortalSessions }
-}

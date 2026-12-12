@@ -39,7 +39,11 @@ def camel(key: str) -> str:
 
 def swift_fields(path: pathlib.Path, struct: str) -> set[str]:
     src = path.read_text()
-    body = src[src.index(f"public struct {struct}"):]
+    start = re.search(rf"^( *)public struct {struct}\b", src, re.M)
+    if not start:
+        raise ValueError(f"no struct {struct} in {path}")
+    indent = len(start.group(1)) + 4
+    body = whole = src[start.start():]
     cut = body.find("public init(")
     body = body[:cut] if cut > 0 else body
     # `let` as well as `var`: immutable ids are declared `public let id: ID`.
@@ -48,8 +52,8 @@ def swift_fields(path: pathlib.Path, struct: str) -> set[str]:
     names |= set(re.findall(r"public (?:var|let) `?(\w+)`?\s*$", body, re.M))
     # A type-discriminated resource carries its payload properties as the cases of `Details`.
     # The root's own enum sits one level inside the struct; nested structs' are deeper.
-    m = re.search(r"^(?: {4}| {8})public indirect enum (?:Details|Kind): Hashable, Sendable \{\n(.*?)\n\s+fileprivate init\(type:",
-                  src[src.index(f"public struct {struct}"):], re.S | re.M)
+    m = re.search(rf"^ {{{indent}}}public indirect enum (?:Details|Kind): Hashable, Sendable \{{\n(.*?)\n\s+fileprivate init\(type:",
+                  whole, re.S | re.M)
     if m:
         names |= set(re.findall(r"case `?(\w+)`?\(", m.group(1)))
         names.discard("unknown")
@@ -113,16 +117,16 @@ VERSION_GATED: dict[str, dict[str, str]] = {
     },
 }
 
-M = "Sources/Stripe/Models/"
-G = M   # generated files sit beside the hand-written ones; event stays hand-written
-# schema name, model file, struct name
 _spec = _ilu.spec_from_file_location("gen", pathlib.Path(__file__).with_name("generate-models.py"))
 _gen = _ilu.module_from_spec(_spec)
 _spec.loader.exec_module(_gen)
+M = _gen.MODELS_OUT + "/"   # generated files sit beside the hand-written ones; event stays hand-written
+# schema name, model file, struct name
 # Every generated resource, from the generator's own list, plus the one hand-written resource.
 _places = _gen.layout()
-TARGETS = [(name, G + _gen.model_file(*_places[name]), path.split(".")[-1]) for name, path in _gen.RESOURCES.items()]
-TARGETS.append(("event", M + "CoreResources/Events/Stripe.Events.Event.swift", "Event"))
+TARGETS = [(name, M + _gen.model_file(*_places[name]), path.lstrip("/").split(".")[-1])
+           for name, path in _gen.RESOURCES.items()]
+TARGETS.append(("event", M + "Events/Event.swift", "Event"))
 
 
 def main() -> int:
@@ -139,12 +143,14 @@ def main() -> int:
         schema = schemas.get(name)
         if schema is None:
             print(f"{name:<20}    schema not found in spec")
+            worst += 1
             continue
         spec_fields = {camel(k) for k in schema.get("properties", {}).keys()}
         try:
             model = swift_fields(pathlib.Path(path), struct)
         except (OSError, ValueError):
             print(f"{name:<20}    could not parse {path}")
+            worst += 1      # an unread model is an unchecked one, not a clean one
             continue
         missing = sorted(spec_fields - model - {camel(k) for k in ACKNOWLEDGED_MISSING.get(name, {})})
         stale = sorted(

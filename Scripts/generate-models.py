@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates Swift model types from Stripe's OpenAPI spec.
 
-    Scripts/generate-models.py spec3.sdk.json            # emit into Sources/Stripe/Models/Generated
+    Scripts/generate-models.py spec3.sdk.json            # emit into Sources/StripeModels/Models
     Scripts/generate-models.py spec3.sdk.json --check    # only report what it cannot map
 
 The generated files are committed; there is no build plugin. Each resource's former hand file
@@ -849,14 +849,14 @@ class Generator:
     def writes(self, path: pathlib.Path) -> bool:
         """Whether this run emits `path` — a hand-source scan must not read last run's output."""
         try:
-            rel = str(pathlib.Path(path).resolve().relative_to(REPO / "Sources" / "Stripe" / "Models"))
+            rel = str(pathlib.Path(path).resolve().relative_to(REPO / MODELS_OUT))
         except ValueError:
             return False
         return rel in self.emitted
 
     def render_missing_namespaces(self) -> str:
         """Declares first-level containers (`Stripe.Treasury`) the hand sources do not."""
-        hand = "\n".join(p.read_text() for p in pathlib.Path("Sources/Stripe").rglob("*.swift")
+        hand = "\n".join(p.read_text() for p in pathlib.Path("Sources").rglob("*.swift")
                          if not is_generated(p) and not self.writes(p))
         wanted = sorted({p.split(".")[0] for p in RESOURCES.values() if "." in p and not p.startswith("/")})
 
@@ -870,6 +870,9 @@ class Generator:
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = REPO / "Scripts" / "generated-files.txt"
+# Stripe's object graph is cyclic across products, so every model lives in one module. The
+# request and client layers are split by feature; see `module_for` in generate-requests.py.
+MODELS_OUT = "Sources/StripeModels/Models"
 
 
 def manifest() -> set[str]:
@@ -887,15 +890,21 @@ def is_generated(path: pathlib.Path) -> bool:
         return False
 
 
-def generated_files(root: pathlib.Path) -> list[pathlib.Path]:
-    root = pathlib.Path(root).resolve()
-    return [REPO / m for m in sorted(manifest()) if (REPO / m).is_relative_to(root) and (REPO / m).exists()]
+def owned_by(root: pathlib.Path, entry: str, outside: str | None) -> bool:
+    """Whether a manifest entry lies under `root` and not under `outside`. The request generator
+    writes across `Sources`, every module but the models', which belong to this script."""
+    path = REPO / entry
+    return path.is_relative_to(pathlib.Path(root).resolve()) and not (outside and path.is_relative_to(REPO / outside))
 
 
-def record_generated(root: pathlib.Path, names) -> None:
+def generated_files(root: pathlib.Path, outside: str | None = None) -> list[pathlib.Path]:
+    return [REPO / m for m in sorted(manifest()) if owned_by(root, m, outside) and (REPO / m).exists()]
+
+
+def record_generated(root: pathlib.Path, names, outside: str | None = None) -> None:
     """Replaces the manifest's entries under `root` with `names` (relative to it)."""
     root = pathlib.Path(root).resolve()
-    kept = {m for m in manifest() if not (REPO / m).is_relative_to(root)}
+    kept = {m for m in manifest() if not owned_by(root, m, outside)}
     kept |= {str((root / n).relative_to(REPO)) for n in names}
     MANIFEST.write_text("\n".join(sorted(kept)) + "\n")
 
@@ -903,7 +912,8 @@ def record_generated(root: pathlib.Path, names) -> None:
 def shortest_unique(dotted: dict[str, str], taken: set[str]) -> dict[str, str]:
     """key -> file stem: the leaf of a dotted type path, lengthened by parent components while
     it clashes with another key or a name already taken. SwiftPM requires unique basenames
-    across a target, folders notwithstanding."""
+    across a target, folders notwithstanding; they are kept unique across the whole package, so
+    a file keeps its name if its module changes."""
     import collections
     parts = {k: v.split(".") for k, v in dotted.items()}
     depth = {k: 1 for k in dotted}
@@ -919,7 +929,7 @@ def shortest_unique(dotted: dict[str, str], taken: set[str]) -> dict[str, str]:
             return stems
 
 
-def layout(source_root: str = "Sources/Stripe") -> dict[str, tuple[str, str]]:
+def layout(source_root: str = "Sources") -> dict[str, tuple[str, str]]:
     """resource -> (folder, stem) of its generated model file. Requests (`stem+Requests.swift`)
     and retained hand types (`stem+Retained.swift`) share the stem, so a resource's files sit
     together. Hand-written files count as taken names, so a generated file lengthens rather
@@ -1196,7 +1206,7 @@ class Struct:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("spec")
-    ap.add_argument("--out", default="Sources/Stripe/Models")
+    ap.add_argument("--out", default=MODELS_OUT)
     ap.add_argument("--check", action="store_true", help="exit 1 if the files on disk differ from what would be written")
     ap.add_argument("--only", nargs="*", help="emit only these schemas (Shared is always emitted)")
     ap.add_argument("--keep", action="store_true", help="do not delete other generated files under --out")
