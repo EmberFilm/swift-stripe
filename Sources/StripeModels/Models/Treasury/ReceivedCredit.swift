@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Treasury {
-    /// ReceivedCredits represent funds sent to a FinancialAccount (for example, via ACH or wire).
+    /// Legacy ReceivedCredits are part of the v1 version of Treasury for platforms and do not support many of the features.
     public struct ReceivedCredit: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID
@@ -100,6 +100,7 @@ extension Stripe.Treasury {
         public enum Network: String, Codable, Hashable, Sendable {
             case ach
             case card
+            case rtp
             case stripe
             case usDomesticWire = "us_domestic_wire"
         }

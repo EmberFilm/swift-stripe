@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Treasury {
-    /// Use OutboundPayments to send funds to another party's external bank account or FinancialAccount.
+    /// Legacy OutboundPayments are part of the v1 version of Treasury for platforms and do not support many of the features.
     public struct OutboundPayment: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID
@@ -238,14 +238,18 @@ extension Stripe.Treasury {
         public struct ReturnedDetails: Codable, Hashable, Sendable {
             /// Reason for the return.
             public var code: Code?
+            /// Money movement network-specific details regarding the failure.
+            public var networkDetails: Stripe.Shared.NetworkDetails?
             /// The Transaction associated with this object.
             @Expandable<Stripe.Treasury.Transaction, String> public var transaction: String?
 
             public init(
                 code: Code? = nil,
+                networkDetails: Stripe.Shared.NetworkDetails? = nil,
                 transaction: String? = nil
             ) {
                 self.code = code
+                self.networkDetails = networkDetails
                 self._transaction = Expandable(id: transaction)
             }
 

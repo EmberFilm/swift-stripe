@@ -53,6 +53,25 @@ struct EventDecodingTests {
         #expect(session.subscription == "sub_1")
     }
 
+    @Test("a standalone 3D Secure event carries its authentication")
+    func threeDSecureAuthentication() throws {
+        let event = try Self.event(
+            #"""
+            {"id":"evt_3ds","object":"event","created":1,"api_version":"2026-11-18.endive","livemode":false,"pending_webhooks":0,"type":"three_d_secure.authentication.succeeded",
+             "data":{"object":{"id":"tdsa_1","object":"three_d_secure.authentication","created":1,
+                               "amount":1099,"currency":"eur"}}}
+            """#
+        )
+
+        #expect(event.type == .threeDSecureAuthenticationSucceeded)
+        guard case .threeDSecureAuthentication(let authentication) = event.data.object else {
+            Issue.record("expected a 3D Secure authentication")
+            return
+        }
+        #expect(authentication.id == "tdsa_1")
+        #expect(authentication.amount == 1099)
+    }
+
     @Test("an event type this package does not model still decodes")
     func unknownType() throws {
         let event = try Self.event(

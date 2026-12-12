@@ -350,4 +350,12 @@ struct FixtureDecodingTests {
     @Test("customer_cash_balance_transaction") func customerCashBalanceTransaction() throws {
         try Self.decodes("customer_cash_balance_transaction", as: Stripe.Customers.CashBalanceTransaction.self)
     }
+    @Test("apps.install") func appsInstall() throws { try Self.decodes("apps.install", as: Stripe.Connect.AppInstall.self) }
+    @Test("product_catalog.trial_offer") func productCatalogTrialOffer() throws {
+        try Self.decodes("product_catalog.trial_offer", as: Stripe.Products.TrialOffer.self)
+    }
+    @Test("tax.location") func taxLocation() throws { try Self.decodes("tax.location", as: Stripe.Tax.Location.self) }
+    @Test("three_d_secure.authentication") func threeDSecureAuthentication() throws {
+        try Self.decodes("three_d_secure.authentication", as: Stripe.ThreeDSecure.Authentication.self)
+    }
 }

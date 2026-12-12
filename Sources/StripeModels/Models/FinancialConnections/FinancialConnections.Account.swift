@@ -45,7 +45,7 @@ extension FinancialConnections {
         public var last4: String?
         /// If the object exists in live mode, the value is `true`.
         public var livemode: Bool?
-        /// The most recent information about the account's owners.
+        /// The ID of the Financial Connections Account Ownership object associated with this account.
         @Expandable<Ownership, String> public var ownership: String?
         /// The state of the most recent attempt to refresh the account owners.
         public var ownershipRefresh: OwnershipRefresh?
@@ -177,6 +177,8 @@ extension FinancialConnections {
             /// Whether the account number is currently active and usable for transactions.
             public enum Status: String, Codable, Hashable, Sendable {
                 case deactivated
+                case expired
+                case pending
                 case transactable
             }
         }

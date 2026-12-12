@@ -66,6 +66,7 @@ extension Stripe.Treasury.ReceivedCredit.Create {
 
         public enum Network: String, Codable, Hashable, Sendable {
             case ach
+            case rtp
             case usDomesticWire = "us_domestic_wire"
         }
 

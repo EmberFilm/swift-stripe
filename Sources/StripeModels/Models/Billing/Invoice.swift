@@ -140,7 +140,7 @@ extension Stripe.Billing {
         public var prePaymentCreditNotesAmount: Int?
         /// This is the transaction number that appears on email receipts sent for this invoice.
         public var receiptNumber: String?
-        /// The rendering-related settings that control how the invoice is displayed on customer-facing surfaces such as PDF and.
+        /// The rendering-related settings that control how invoices render in customer-facing interfaces such as the PDF or.
         public var rendering: Rendering?
         /// The details of the cost of shipping, including the ShippingRate applied on the invoice.
         public var shippingCost: Stripe.Shared.ShippingCost?
@@ -152,6 +152,7 @@ extension Stripe.Billing {
         public var statementDescriptor: String?
         /// The status of the invoice, one of `draft`, `open`, `paid`, `uncollectible`, or `void`.
         public var status: Status?
+        public var statusDetails: StatusDetails?
         public var statusTransitions: StatusTransitions?
         @Expandable<Stripe.Billing.Subscription, String> public var subscription: String?
         /// Total of all subscriptions, invoice items, and prorations on the invoice before any invoice level discount or.
@@ -242,6 +243,7 @@ extension Stripe.Billing {
             startingBalance: Int? = nil,
             statementDescriptor: String? = nil,
             status: Status? = nil,
+            statusDetails: StatusDetails? = nil,
             statusTransitions: StatusTransitions? = nil,
             subscription: String? = nil,
             subtotal: Int? = nil,
@@ -322,6 +324,7 @@ extension Stripe.Billing {
             self.startingBalance = startingBalance
             self.statementDescriptor = statementDescriptor
             self.status = status
+            self.statusDetails = statusDetails
             self.statusTransitions = statusTransitions
             self._subscription = Expandable(id: subscription)
             self.subtotal = subtotal
@@ -449,7 +452,9 @@ extension Stripe.Billing {
                 case aoTin = "ao_tin"
                 case arCuit = "ar_cuit"
                 case auAbn = "au_abn"
+                case auAcn = "au_acn"
                 case auArn = "au_arn"
+                case auWpn = "au_wpn"
                 case awTin = "aw_tin"
                 case azTin = "az_tin"
                 case baTin = "ba_tin"
@@ -463,6 +468,7 @@ extension Stripe.Billing {
                 case brCnpj = "br_cnpj"
                 case brCpf = "br_cpf"
                 case bsTin = "bs_tin"
+                case bwVat = "bw_vat"
                 case byTin = "by_tin"
                 case caBn = "ca_bn"
                 case caGstHst = "ca_gst_hst"
@@ -473,12 +479,14 @@ extension Stripe.Billing {
                 case cdNif = "cd_nif"
                 case chUid = "ch_uid"
                 case chVat = "ch_vat"
+                case ciVat = "ci_vat"
                 case clTin = "cl_tin"
                 case cmNiu = "cm_niu"
                 case cnTin = "cn_tin"
                 case coNit = "co_nit"
                 case crTin = "cr_tin"
                 case cvNif = "cv_nif"
+                case czDic = "cz_dic"
                 case deStn = "de_stn"
                 case doRcn = "do_rcn"
                 case ecRuc = "ec_ruc"
@@ -488,8 +496,12 @@ extension Stripe.Billing {
                 case euOssVat = "eu_oss_vat"
                 case euVat = "eu_vat"
                 case foVat = "fo_vat"
+                case frSiren = "fr_siren"
+                case frSiret = "fr_siret"
+                case frSpi = "fr_spi"
                 case gbVat = "gb_vat"
                 case geVat = "ge_vat"
+                case ghTin = "gh_tin"
                 case giTin = "gi_tin"
                 case gnNif = "gn_nif"
                 case hkBr = "hk_br"
@@ -499,6 +511,7 @@ extension Stripe.Billing {
                 case idNpwp = "id_npwp"
                 case ilVat = "il_vat"
                 case inGst = "in_gst"
+                case isKt = "is_kt"
                 case isVat = "is_vat"
                 case itCf = "it_cf"
                 case jpCn = "jp_cn"
@@ -514,23 +527,28 @@ extension Stripe.Billing {
                 case liVat = "li_vat"
                 case lkVat = "lk_vat"
                 case maVat = "ma_vat"
+                case mdCf = "md_cf"
                 case mdVat = "md_vat"
                 case mePib = "me_pib"
                 case mkVat = "mk_vat"
                 case mrNif = "mr_nif"
+                case muVat = "mu_vat"
                 case mxRfc = "mx_rfc"
                 case myFrp = "my_frp"
                 case myItn = "my_itn"
                 case mySst = "my_sst"
+                case mzNuit = "mz_nuit"
                 case ngTin = "ng_tin"
                 case noVat = "no_vat"
                 case noVoec = "no_voec"
                 case npPan = "np_pan"
+                case nzBn = "nz_bn"
                 case nzGst = "nz_gst"
                 case omVat = "om_vat"
                 case peRuc = "pe_ruc"
                 case phTin = "ph_tin"
                 case plNip = "pl_nip"
+                case ptNif = "pt_nif"
                 case pyRuc = "py_ruc"
                 case roTin = "ro_tin"
                 case rsPib = "rs_pib"
@@ -540,12 +558,15 @@ extension Stripe.Billing {
                 case sgGst = "sg_gst"
                 case sgUen = "sg_uen"
                 case siTin = "si_tin"
+                case smCoe = "sm_coe"
                 case snNinea = "sn_ninea"
                 case srFin = "sr_fin"
                 case svNit = "sv_nit"
                 case thVat = "th_vat"
                 case tjTin = "tj_tin"
                 case trTin = "tr_tin"
+                case ttBir = "tt_bir"
+                case ttVat = "tt_vat"
                 case twVat = "tw_vat"
                 case tzVat = "tz_vat"
                 case uaVat = "ua_vat"
@@ -686,6 +707,7 @@ extension Stripe.Billing {
                 case bacsDebit = "bacs_debit"
                 case bancontact
                 case billie
+                case blik
                 case boleto
                 case card
                 case cashapp
@@ -719,6 +741,7 @@ extension Stripe.Billing {
                 case satispay
                 case sepaCreditTransfer = "sepa_credit_transfer"
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case swish
                 case twint
@@ -734,6 +757,8 @@ extension Stripe.Billing {
                 public var bancontact: Stripe.Shared.Bancontact?
                 /// If paying by `billie`, this sub-hash contains details about the Billie payment method options to pass to the.
                 public var billie: Billie?
+                /// If paying by `blik`, this sub-hash contains details about the Blik payment method options to pass to the invoice’s.
+                public var blik: Blik?
                 /// If paying by `card`, this sub-hash contains details about the Card payment method options to pass to the invoice’s.
                 @Boxed public var card: Card?
                 /// If paying by `customer_balance`, this sub-hash contains details about the Bank transfer payment method options to.
@@ -745,9 +770,9 @@ extension Stripe.Billing {
                 /// If paying by `pix`, this sub-hash contains details about the Pix payment method options to pass to the invoice’s.
                 public var pix: Pix?
                 /// If paying by `sepa_debit`, this sub-hash contains details about the SEPA Direct Debit payment method options to pass.
-                public var sepaDebit: Stripe.Shared.SepaDebit?
+                public var sepaDebit: SepaDebit?
                 /// If paying by `upi`, this sub-hash contains details about the UPI payment method options to pass to the invoice’s.
-                public var upi: Stripe.Shared.Upi?
+                public var upi: Upi?
                 /// If paying by `us_bank_account`, this sub-hash contains details about the ACH direct debit payment method options to.
                 public var usBankAccount: Stripe.Shared.UsBankAccount?
 
@@ -755,18 +780,20 @@ extension Stripe.Billing {
                     acssDebit: Stripe.Shared.AcssDebit? = nil,
                     bancontact: Stripe.Shared.Bancontact? = nil,
                     billie: Billie? = nil,
+                    blik: Blik? = nil,
                     card: Card? = nil,
                     customerBalance: Stripe.Shared.CustomerBalance? = nil,
                     konbini: Stripe.Shared.Konbini? = nil,
                     payto: Stripe.Shared.Payto? = nil,
                     pix: Pix? = nil,
-                    sepaDebit: Stripe.Shared.SepaDebit? = nil,
-                    upi: Stripe.Shared.Upi? = nil,
+                    sepaDebit: SepaDebit? = nil,
+                    upi: Upi? = nil,
                     usBankAccount: Stripe.Shared.UsBankAccount? = nil
                 ) {
                     self.acssDebit = acssDebit
                     self.bancontact = bancontact
                     self.billie = billie
+                    self.blik = blik
                     self._card = Boxed(wrappedValue: card)
                     self.customerBalance = customerBalance
                     self.konbini = konbini
@@ -778,6 +805,95 @@ extension Stripe.Billing {
                 }
 
                 public struct Billie: Codable, Hashable, Sendable {
+                    public var companyDetails: CompanyDetails?
+                    /// An identifier or reference that this payment corresponds to.
+                    public var reference: String?
+
+                    public init(
+                        companyDetails: CompanyDetails? = nil,
+                        reference: String? = nil
+                    ) {
+                        self.companyDetails = companyDetails
+                        self.reference = reference
+                    }
+
+                    public struct CompanyDetails: Codable, Hashable, Sendable {
+                        public var registeredAddress: RegisteredAddress?
+                        /// Company or entity name.
+                        public var registeredName: String?
+                        /// The official registration number for the given registration type.
+                        public var registrationNumber: String?
+                        /// Type of registration the company or entity holds in their registered country.
+                        public var registrationType: RegistrationType?
+                        /// VAT ID number.
+                        public var vat: String?
+
+                        public init(
+                            registeredAddress: RegisteredAddress? = nil,
+                            registeredName: String? = nil,
+                            registrationNumber: String? = nil,
+                            registrationType: RegistrationType? = nil,
+                            vat: String? = nil
+                        ) {
+                            self.registeredAddress = registeredAddress
+                            self.registeredName = registeredName
+                            self.registrationNumber = registrationNumber
+                            self.registrationType = registrationType
+                            self.vat = vat
+                        }
+
+                        /// Type of registration the company or entity holds in their registered country.
+                        public enum RegistrationType: String, Codable, Hashable, Sendable {
+                            case chEin = "ch_ein"
+                            case deHrb = "de_hrb"
+                            case dkCvr = "dk_cvr"
+                            case esCif = "es_cif"
+                            case fiTunnus = "fi_tunnus"
+                            case frSiren = "fr_siren"
+                            case frSiret = "fr_siret"
+                            case itRea = "it_rea"
+                            case nlKvk = "nl_kvk"
+                            case noOrgNumber = "no_org_number"
+                            case noPno = "no_pno"
+                            case seOrgNumber = "se_org_number"
+                            case sePno = "se_pno"
+                            case ukCrn = "uk_crn"
+                        }
+
+                        public struct RegisteredAddress: Codable, Hashable, Sendable {
+                            /// City, district, suburb, town, or village.
+                            public var city: String?
+                            /// Two-letter country code.
+                            public var country: String?
+                            /// Address line 1 (for example, street, PO Box, or company name).
+                            public var line1: String?
+                            /// Address line 2 (for example, apartment, suite, unit, or building).
+                            public var line2: String?
+                            /// ZIP or postal code.
+                            public var postalCode: String?
+                            /// State, county, province, or region.
+                            public var state: String?
+
+                            public init(
+                                city: String? = nil,
+                                country: String? = nil,
+                                line1: String? = nil,
+                                line2: String? = nil,
+                                postalCode: String? = nil,
+                                state: String? = nil
+                            ) {
+                                self.city = city
+                                self.country = country
+                                self.line1 = line1
+                                self.line2 = line2
+                                self.postalCode = postalCode
+                                self.state = state
+                            }
+                        }
+                    }
+                }
+
+                public struct Blik: Codable, Hashable, Sendable {
                     public init() {}
                 }
 
@@ -816,7 +932,7 @@ extension Stripe.Billing {
                 public struct Pix: Codable, Hashable, Sendable {
                     /// Determines if the amount includes the IOF tax.
                     public var amountIncludesIof: AmountIncludesIof?
-                    /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
+                    /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
                     public var expiresAfterSeconds: Int?
 
                     public init(
@@ -831,6 +947,20 @@ extension Stripe.Billing {
                     public enum AmountIncludesIof: String, Codable, Hashable, Sendable {
                         case always
                         case never
+                    }
+                }
+
+                public struct SepaDebit: Codable, Hashable, Sendable {
+                    public init() {}
+                }
+
+                public struct Upi: Codable, Hashable, Sendable {
+                    public var mandateOptions: Stripe.Shared.InvoicePaymentMethodOptionsMandateOptionsUpi?
+
+                    public init(
+                        mandateOptions: Stripe.Shared.InvoicePaymentMethodOptionsMandateOptionsUpi? = nil
+                    ) {
+                        self.mandateOptions = mandateOptions
                     }
                 }
             }
@@ -897,6 +1027,36 @@ extension Stripe.Billing {
                     case a4
                     case auto
                     case letter
+                }
+            }
+        }
+
+        public struct StatusDetails: Codable, Hashable, Sendable {
+            public var uncollectible: Uncollectible?
+
+            public init(
+                uncollectible: Uncollectible? = nil
+            ) {
+                self.uncollectible = uncollectible
+            }
+
+            public struct Uncollectible: Codable, Hashable, Sendable {
+                /// The reason why the invoice is uncollectible.
+                public var reason: Reason?
+
+                public init(
+                    reason: Reason? = nil
+                ) {
+                    self.reason = reason
+                }
+
+                /// The reason why the invoice is uncollectible.
+                public enum Reason: String, Codable, Hashable, Sendable {
+                    case maxPaymentAttempts = "max_payment_attempts"
+                    case paymentNotReceived = "payment_not_received"
+                    case subscriptionCanceled = "subscription_canceled"
+                    case subscriptionPaused = "subscription_paused"
+                    case userForgiven = "user_forgiven"
                 }
             }
         }

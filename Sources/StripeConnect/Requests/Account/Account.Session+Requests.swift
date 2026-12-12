@@ -87,10 +87,16 @@ extension Stripe.Connect.Account.Session.Create {
             public var payouts: Payouts?
             /// Configuration for the payouts list embedded component.
             public var payoutsList: PayoutsList?
+            /// Configuration for the reporting chart embedded component.
+            public var reportingChart: ReportingChart?
             /// Configuration for the tax registrations embedded component.
             public var taxRegistrations: TaxRegistrations?
             /// Configuration for the tax settings embedded component.
             public var taxSettings: TaxSettings?
+            /// Configuration for the Terminal hardware orders embedded component.
+            public var terminalHardwareOrders: TerminalHardwareOrders?
+            /// Configuration for the Terminal hardware shop embedded component.
+            public var terminalHardwareShop: TerminalHardwareShop?
 
             public init(
                 accountManagement: AccountManagement? = nil,
@@ -113,8 +119,11 @@ extension Stripe.Connect.Account.Session.Create {
                 payoutReconciliationReport: PayoutReconciliationReport? = nil,
                 payouts: Payouts? = nil,
                 payoutsList: PayoutsList? = nil,
+                reportingChart: ReportingChart? = nil,
                 taxRegistrations: TaxRegistrations? = nil,
-                taxSettings: TaxSettings? = nil
+                taxSettings: TaxSettings? = nil,
+                terminalHardwareOrders: TerminalHardwareOrders? = nil,
+                terminalHardwareShop: TerminalHardwareShop? = nil
             ) {
                 self.accountManagement = accountManagement
                 self.accountOnboarding = accountOnboarding
@@ -136,8 +145,11 @@ extension Stripe.Connect.Account.Session.Create {
                 self.payoutReconciliationReport = payoutReconciliationReport
                 self.payouts = payouts
                 self.payoutsList = payoutsList
+                self.reportingChart = reportingChart
                 self.taxRegistrations = taxRegistrations
                 self.taxSettings = taxSettings
+                self.terminalHardwareOrders = terminalHardwareOrders
+                self.terminalHardwareShop = terminalHardwareShop
             }
 
             /// Configuration for the account management embedded component.
@@ -817,6 +829,27 @@ extension Stripe.Connect.Account.Session.Create {
                 }
             }
 
+            /// Configuration for the reporting chart embedded component.
+            public struct ReportingChart: Codable, Hashable, Sendable {
+                /// Whether the embedded component is enabled.
+                public var enabled: Bool
+                /// An empty list, because this embedded component has no features.
+                public var features: Features?
+
+                public init(
+                    enabled: Bool,
+                    features: Features? = nil
+                ) {
+                    self.enabled = enabled
+                    self.features = features
+                }
+
+                /// An empty list, because this embedded component has no features.
+                public struct Features: Codable, Hashable, Sendable {
+                    public init() {}
+                }
+            }
+
             /// Configuration for the tax registrations embedded component.
             public struct TaxRegistrations: Codable, Hashable, Sendable {
                 /// Whether the embedded component is enabled.
@@ -840,6 +873,48 @@ extension Stripe.Connect.Account.Session.Create {
 
             /// Configuration for the tax settings embedded component.
             public struct TaxSettings: Codable, Hashable, Sendable {
+                /// Whether the embedded component is enabled.
+                public var enabled: Bool
+                /// An empty list, because this embedded component has no features.
+                public var features: Features?
+
+                public init(
+                    enabled: Bool,
+                    features: Features? = nil
+                ) {
+                    self.enabled = enabled
+                    self.features = features
+                }
+
+                /// An empty list, because this embedded component has no features.
+                public struct Features: Codable, Hashable, Sendable {
+                    public init() {}
+                }
+            }
+
+            /// Configuration for the Terminal hardware orders embedded component.
+            public struct TerminalHardwareOrders: Codable, Hashable, Sendable {
+                /// Whether the embedded component is enabled.
+                public var enabled: Bool
+                /// An empty list, because this embedded component has no features.
+                public var features: Features?
+
+                public init(
+                    enabled: Bool,
+                    features: Features? = nil
+                ) {
+                    self.enabled = enabled
+                    self.features = features
+                }
+
+                /// An empty list, because this embedded component has no features.
+                public struct Features: Codable, Hashable, Sendable {
+                    public init() {}
+                }
+            }
+
+            /// Configuration for the Terminal hardware shop embedded component.
+            public struct TerminalHardwareShop: Codable, Hashable, Sendable {
                 /// Whether the embedded component is enabled.
                 public var enabled: Bool
                 /// An empty list, because this embedded component has no features.

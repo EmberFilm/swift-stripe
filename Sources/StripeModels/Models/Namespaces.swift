@@ -23,5 +23,6 @@ extension Stripe {
     public enum Entitlements {}
     public enum Issuing {}
     public enum Reserve {}
+    public enum ThreeDSecure {}
     public enum Treasury {}
 }

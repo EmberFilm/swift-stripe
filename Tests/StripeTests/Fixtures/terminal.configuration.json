@@ -16,6 +16,9 @@
  "offline": {
   "enabled": true
  },
+ "reader_security": {
+  "admin_menu_passcode": "admin_menu_passcode_1"
+ },
  "reboot_window": {
   "end_hour": 1,
   "start_hour": 1
@@ -24,6 +27,9 @@
   "splashscreen": "file_1"
  },
  "stripe_s710": {
+  "splashscreen": "file_1"
+ },
+ "stripe_t600": {
   "splashscreen": "file_1"
  },
  "tipping": {

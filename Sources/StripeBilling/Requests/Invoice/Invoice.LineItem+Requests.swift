@@ -201,6 +201,8 @@ extension Stripe.Billing.Invoice.LineItem.Update {
                 public var name: String
                 /// A tax code ID.
                 public var taxCode: String?
+                /// Tax details for this product, including the tax code and an optional performance location.
+                public var taxDetails: TaxDetails?
                 /// A label that represents units of this product.
                 public var unitLabel: String?
 
@@ -210,6 +212,7 @@ extension Stripe.Billing.Invoice.LineItem.Update {
                     metadata: [String: String]? = nil,
                     name: String,
                     taxCode: String? = nil,
+                    taxDetails: TaxDetails? = nil,
                     unitLabel: String? = nil
                 ) {
                     self.description = description
@@ -217,7 +220,24 @@ extension Stripe.Billing.Invoice.LineItem.Update {
                     self.metadata = metadata
                     self.name = name
                     self.taxCode = taxCode
+                    self.taxDetails = taxDetails
                     self.unitLabel = unitLabel
+                }
+
+                /// Tax details for this product, including the tax code and an optional performance location.
+                public struct TaxDetails: Codable, Hashable, Sendable {
+                    /// A tax location ID.
+                    public var performanceLocation: String?
+                    /// A tax code ID.
+                    public var taxCode: String?
+
+                    public init(
+                        performanceLocation: String? = nil,
+                        taxCode: String? = nil
+                    ) {
+                        self.performanceLocation = performanceLocation
+                        self.taxCode = taxCode
+                    }
                 }
             }
         }
@@ -327,21 +347,33 @@ extension Stripe.Billing.Invoice.LineItem.Update {
                 }
 
                 public enum TaxType: String, Codable, Hashable, Sendable {
+                    case admissionsTax = "admissions_tax"
                     case amusementTax = "amusement_tax"
+                    case attendanceTax = "attendance_tax"
                     case communicationsTax = "communications_tax"
+                    case digitalExciseTax = "digital_excise_tax"
+                    case entertainmentTax = "entertainment_tax"
+                    case getFund = "get_fund"
+                    case grossReceiptsTax = "gross_receipts_tax"
                     case gst
+                    case hospitalityTax = "hospitality_tax"
                     case hst
                     case igst
                     case jct
                     case leaseTax = "lease_tax"
+                    case luxuryTax = "luxury_tax"
                     case massTransitParkingTax = "mass_transit_parking_tax"
+                    case nhil
                     case parkingTax = "parking_tax"
                     case pst
                     case qst
+                    case resortTax = "resort_tax"
                     case retailDeliveryFee = "retail_delivery_fee"
                     case rst
                     case salesTax = "sales_tax"
                     case serviceTax = "service_tax"
+                    case tourismTax = "tourism_tax"
+                    case utilityUsersTax = "utility_users_tax"
                     case vat
                 }
             }

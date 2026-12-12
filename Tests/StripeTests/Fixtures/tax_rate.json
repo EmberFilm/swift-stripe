@@ -21,5 +21,5 @@
  "percentage": 1.5,
  "rate_type": "flat_amount",
  "state": "state_1",
- "tax_type": "amusement_tax"
+ "tax_type": "admissions_tax"
 }

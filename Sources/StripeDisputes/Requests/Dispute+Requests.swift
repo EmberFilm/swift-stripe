@@ -107,6 +107,8 @@ extension Stripe.Disputes.Dispute.Update {
         public var evidence: Evidence?
         /// Specifies which fields in the response should be expanded.
         public var expand: [String]?
+        /// Intended submission method for the dispute.
+        public var intendedSubmissionMethod: IntendedSubmissionMethod?
         /// Set of key-value pairs that you can attach to an object.
         public var metadata: Stripe.Clearable<[String: String]>?
         /// Whether to immediately submit evidence to the bank.
@@ -115,19 +117,30 @@ extension Stripe.Disputes.Dispute.Update {
         public init(
             evidence: Evidence? = nil,
             expand: [String]? = nil,
+            intendedSubmissionMethod: IntendedSubmissionMethod? = nil,
             metadata: Stripe.Clearable<[String: String]>? = nil,
             submit: Bool? = nil
         ) {
             self.evidence = evidence
             self.expand = expand
+            self.intendedSubmissionMethod = intendedSubmissionMethod
             self.metadata = metadata
             self.submit = submit
+        }
+
+        public enum IntendedSubmissionMethod: String, Codable, Hashable, Sendable {
+            case manual
+            case preferManual = "prefer_manual"
+            case preferSmartDisputes = "prefer_smart_disputes"
+            case smartDisputes = "smart_disputes"
         }
 
         /// Evidence to upload, to respond to a dispute.
         public struct Evidence: Codable, Hashable, Sendable {
             /// Any server or activity logs showing proof that the customer accessed or downloaded the purchased digital product.
             public var accessActivityLog: String?
+            /// Evidence to submit when appealing a dispute.
+            public var appeal: Stripe.Clearable<Appeal>?
             /// The billing address provided by the customer.
             public var billingAddress: String?
             /// Your subscription cancellation policy, as shown to the customer.
@@ -185,6 +198,7 @@ extension Stripe.Disputes.Dispute.Update {
 
             public init(
                 accessActivityLog: String? = nil,
+                appeal: Stripe.Clearable<Appeal>? = nil,
                 billingAddress: String? = nil,
                 cancellationPolicy: String? = nil,
                 cancellationPolicyDisclosure: String? = nil,
@@ -214,6 +228,7 @@ extension Stripe.Disputes.Dispute.Update {
                 uncategorizedText: String? = nil
             ) {
                 self.accessActivityLog = accessActivityLog
+                self.appeal = appeal
                 self.billingAddress = billingAddress
                 self.cancellationPolicy = cancellationPolicy
                 self.cancellationPolicyDisclosure = cancellationPolicyDisclosure
@@ -241,6 +256,32 @@ extension Stripe.Disputes.Dispute.Update {
                 self.shippingTrackingNumber = shippingTrackingNumber
                 self.uncategorizedFile = uncategorizedFile
                 self.uncategorizedText = uncategorizedText
+            }
+
+            public struct Appeal: Codable, Hashable, Sendable {
+                /// Evidence for a card dispute appeal.
+                public var card: Stripe.Clearable<Card>?
+
+                public init(
+                    card: Stripe.Clearable<Card>? = nil
+                ) {
+                    self.card = card
+                }
+
+                public struct Card: Codable, Hashable, Sendable {
+                    /// An explanation of the reason for filing the appeal.
+                    public var reasonForFiling: String?
+                    /// One or more document IDs returned by a file upload with a `purpose` value of `dispute_evidence` to support the appeal.
+                    public var supportingFiles: Stripe.Clearable<[String]>?
+
+                    public init(
+                        reasonForFiling: String? = nil,
+                        supportingFiles: Stripe.Clearable<[String]>? = nil
+                    ) {
+                        self.reasonForFiling = reasonForFiling
+                        self.supportingFiles = supportingFiles
+                    }
+                }
             }
 
             public struct EnhancedEvidence: Codable, Hashable, Sendable {

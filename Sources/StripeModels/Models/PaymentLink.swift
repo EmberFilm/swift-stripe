@@ -216,11 +216,14 @@ extension Stripe {
             case payByBank = "pay_by_bank"
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
             case satispay
+            case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -1182,11 +1185,27 @@ extension Stripe {
             }
 
             public struct InvoiceSettings: Codable, Hashable, Sendable {
+                /// The account tax IDs associated with the subscription.
+                @ExpandableCollection<Stripe.Tax.ID> public var accountTaxIds: [String]?
+                /// A list of up to 4 custom fields to be displayed on the invoice.
+                public var customFields: [Stripe.Shared.CustomFields]?
+                /// An arbitrary string attached to the object.
+                public var description: String?
+                /// Footer to be displayed on the invoice.
+                public var footer: String?
                 public var issuer: Stripe.Shared.ConnectAccountReference?
 
                 public init(
+                    accountTaxIds: [String]? = nil,
+                    customFields: [Stripe.Shared.CustomFields]? = nil,
+                    description: String? = nil,
+                    footer: String? = nil,
                     issuer: Stripe.Shared.ConnectAccountReference? = nil
                 ) {
+                    self._accountTaxIds = ExpandableCollection(ids: accountTaxIds)
+                    self.customFields = customFields
+                    self.description = description
+                    self.footer = footer
                     self.issuer = issuer
                 }
             }

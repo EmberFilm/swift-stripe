@@ -1,0 +1,108 @@
+{
+ "acquirer_details": {
+  "acquirer_bin": "acquirer_bin_1",
+  "acquirer_country": "acquirer_country_1",
+  "acquirer_merchant_id": "acquirer_merchant_id_1",
+  "mcc": "mcc_1",
+  "merchant_name": "merchant_name_1",
+  "requestor_id": "requestor_id_1"
+ },
+ "amount": 1,
+ "challenge_url": "challenge_url_1",
+ "channel": {
+  "browser": {
+   "accept_header": "accept_header_1",
+   "color_depth": 1,
+   "ip_address": "ip_address_1",
+   "java_enabled": true,
+   "javascript_enabled": true,
+   "language": "language_1",
+   "screen_height": 1,
+   "screen_width": 1,
+   "timezone_offset": 1,
+   "user_agent": "user_agent_1"
+  },
+  "three_r_i": {
+   "previous_authentication": "previous_authentication_1",
+   "type": "delayed_shipment"
+  },
+  "type": "browser"
+ },
+ "created": 1700000000,
+ "currency": "usd",
+ "directory_server": "american_express",
+ "fingerprinting_url": "fingerprinting_url_1",
+ "flow_preference": {
+  "challenge": {
+   "type": "mandated"
+  },
+  "data_share": {
+   "type": "ds_specific"
+  },
+  "frictionless": {
+   "type": "low_risk"
+  },
+  "type": "challenge"
+ },
+ "future_usage": {
+  "installment": {
+   "amount": 1,
+   "expiry": {
+    "date": "date_1",
+    "type": "date"
+   },
+   "interval": "day",
+   "interval_count": 1,
+   "number": 1
+  },
+  "recurring": {
+   "amount": 1,
+   "expiry": {
+    "date": "date_1",
+    "type": "date"
+   },
+   "interval": "day",
+   "interval_count": 1
+  },
+  "type": "card_on_file"
+ },
+ "id": "three_d_secure.authentication_1",
+ "livemode": true,
+ "message_category": "non_payment_authentication",
+ "metadata": {
+  "key": "metadata_1"
+ },
+ "object": "three_d_secure.authentication",
+ "outcome": "abandoned",
+ "outcome_details": {
+  "acs_transaction_id": "acs_transaction_id_1",
+  "ares": "ares_1",
+  "ares_trans_status": "A",
+  "cryptogram": "cryptogram_1",
+  "ds_transaction_id": "ds_transaction_id_1",
+  "eci": "eci_1",
+  "network_details": {
+   "cartes_bancaires": {
+    "avalgo": "avalgo_1",
+    "cb_exemption": "cb_exemption_1",
+    "cb_score": "cb_score_1"
+   }
+  },
+  "protocol_version": "2.1.0",
+  "requestor_challenge_indicator": "01",
+  "rreq": "rreq_1",
+  "rreq_trans_status": "A",
+  "three_ds_server_transaction_id": "three_ds_server_transaction_id_1"
+ },
+ "payment_method": "payment_method_1",
+ "reason": "cardholder_authentication",
+ "shipping_address": {
+  "city": "city_1",
+  "country": "country_1",
+  "line1": "line1_1",
+  "line2": "line2_1",
+  "postal_code": "postal_code_1",
+  "state": "state_1"
+ },
+ "status": "canceled"
+}

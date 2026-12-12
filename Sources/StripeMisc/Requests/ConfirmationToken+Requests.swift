@@ -83,9 +83,9 @@ extension ConfirmationToken.Create {
             public var alipay: Alipay?
             /// This field indicates whether this payment method can be shown again to its customer in a checkout flow.
             public var allowRedisplay: AllowRedisplay?
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public var alma: Alma?
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public var amazonPay: AmazonPay?
             /// If this is an `au_becs_debit` PaymentMethod, this hash contains details about the bank account.
             public var auBecsDebit: AuBecsDebit?
@@ -155,6 +155,8 @@ extension ConfirmationToken.Create {
             public var paynow: Paynow?
             /// If this is a `paypal` PaymentMethod, this hash contains details about the PayPal payment method.
             public var paypal: Paypal?
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public var paypay: Paypay?
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public var payto: Payto?
             /// If this is a `pix` PaymentMethod, this hash contains details about the Pix payment method.
@@ -173,6 +175,8 @@ extension ConfirmationToken.Create {
             public var scalapay: Scalapay?
             /// If this is a `sepa_debit` PaymentMethod, this hash contains details about the SEPA debit bank account.
             public var sepaDebit: SepaDebit?
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public var sequra: Sequra?
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
             public var sofort: Sofort?
             /// If this is a `sunbit` PaymentMethod, this hash contains details about the Sunbit payment method.
@@ -234,6 +238,7 @@ extension ConfirmationToken.Create {
                 payco: Payco? = nil,
                 paynow: Paynow? = nil,
                 paypal: Paypal? = nil,
+                paypay: Paypay? = nil,
                 payto: Payto? = nil,
                 pix: Pix? = nil,
                 promptpay: Promptpay? = nil,
@@ -243,6 +248,7 @@ extension ConfirmationToken.Create {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -294,6 +300,7 @@ extension ConfirmationToken.Create {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -303,6 +310,7 @@ extension ConfirmationToken.Create {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -358,6 +366,7 @@ extension ConfirmationToken.Create {
                 case payco
                 case paynow
                 case paypal
+                case paypay
                 case payto
                 case pix
                 case promptpay
@@ -366,6 +375,7 @@ extension ConfirmationToken.Create {
                 case satispay
                 case scalapay
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case sunbit
                 case swish
@@ -411,12 +421,12 @@ extension ConfirmationToken.Create {
                 public init() {}
             }
 
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public struct Alma: Codable, Hashable, Sendable {
                 public init() {}
             }
 
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public struct AmazonPay: Codable, Hashable, Sendable {
                 public init() {}
             }
@@ -882,6 +892,11 @@ extension ConfirmationToken.Create {
                 public init() {}
             }
 
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public struct Payto: Codable, Hashable, Sendable {
                 /// The account number for the bank account.
@@ -954,6 +969,11 @@ extension ConfirmationToken.Create {
                 ) {
                     self.iban = iban
                 }
+            }
+
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public struct Sequra: Codable, Hashable, Sendable {
+                public init() {}
             }
 
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.

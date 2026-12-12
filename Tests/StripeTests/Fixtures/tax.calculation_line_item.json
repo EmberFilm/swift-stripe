@@ -7,6 +7,7 @@
   "key": "metadata_1"
  },
  "object": "tax.calculation_line_item",
+ "performance_location": "optional",
  "product": "product_1",
  "quantity": 1,
  "reference": "reference_1",
@@ -24,7 +25,7 @@
    "tax_rate_details": {
     "display_name": "display_name_1",
     "percentage_decimal": "percentage_decimal_1",
-    "tax_type": "amusement_tax"
+    "tax_type": "admissions_tax"
    },
    "taxability_reason": "customer_exempt",
    "taxable_amount": 1

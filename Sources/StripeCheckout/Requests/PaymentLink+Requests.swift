@@ -210,11 +210,14 @@ extension Stripe.PaymentLink.Create {
             case payByBank = "pay_by_bank"
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
             case satispay
+            case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -766,6 +769,8 @@ extension Stripe.PaymentLink.Create {
                     public var name: String
                     /// A tax code ID.
                     public var taxCode: String?
+                    /// Tax details for this product, including the tax code and an optional performance location.
+                    public var taxDetails: TaxDetails?
                     /// A label that represents units of this product.
                     public var unitLabel: String?
 
@@ -775,6 +780,7 @@ extension Stripe.PaymentLink.Create {
                         metadata: [String: String]? = nil,
                         name: String,
                         taxCode: String? = nil,
+                        taxDetails: TaxDetails? = nil,
                         unitLabel: String? = nil
                     ) {
                         self.description = description
@@ -782,7 +788,24 @@ extension Stripe.PaymentLink.Create {
                         self.metadata = metadata
                         self.name = name
                         self.taxCode = taxCode
+                        self.taxDetails = taxDetails
                         self.unitLabel = unitLabel
+                    }
+
+                    /// Tax details for this product, including the tax code and an optional performance location.
+                    public struct TaxDetails: Codable, Hashable, Sendable {
+                        /// A tax location ID.
+                        public var performanceLocation: String?
+                        /// A tax code ID.
+                        public var taxCode: String?
+
+                        public init(
+                            performanceLocation: String? = nil,
+                            taxCode: String? = nil
+                        ) {
+                            self.performanceLocation = performanceLocation
+                            self.taxCode = taxCode
+                        }
                     }
                 }
 
@@ -946,6 +969,7 @@ extension Stripe.PaymentLink.Create {
             }
 
             public enum CaptureMethod: String, Codable, Hashable, Sendable {
+                case value = ""
                 case automatic
                 case automaticAsync = "automatic_async"
                 case manual
@@ -1329,13 +1353,44 @@ extension Stripe.PaymentLink.Create {
 
             /// All invoices will be billed using the specified settings.
             public struct InvoiceSettings: Codable, Hashable, Sendable {
+                /// The account tax IDs associated with the subscription.
+                public var accountTaxIds: Stripe.Clearable<[String]>?
+                /// A list of up to 4 custom fields to be displayed on the invoice.
+                public var customFields: Stripe.Clearable<[CustomFields]>?
+                /// An arbitrary string attached to the object.
+                public var description: String?
+                /// Footer to be displayed on the invoice.
+                public var footer: String?
                 /// The connected account that issues the invoice.
                 public var issuer: Issuer?
 
                 public init(
+                    accountTaxIds: Stripe.Clearable<[String]>? = nil,
+                    customFields: Stripe.Clearable<[CustomFields]>? = nil,
+                    description: String? = nil,
+                    footer: String? = nil,
                     issuer: Issuer? = nil
                 ) {
+                    self.accountTaxIds = accountTaxIds
+                    self.customFields = customFields
+                    self.description = description
+                    self.footer = footer
                     self.issuer = issuer
+                }
+
+                public struct CustomFields: Codable, Hashable, Sendable {
+                    /// The name of the custom field.
+                    public var name: String
+                    /// The value of the custom field.
+                    public var value: String
+
+                    public init(
+                        name: String,
+                        value: String
+                    ) {
+                        self.name = name
+                        self.value = value
+                    }
                 }
 
                 /// The connected account that issues the invoice.
@@ -1685,11 +1740,14 @@ extension Stripe.PaymentLink.Update {
             case payByBank = "pay_by_bank"
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
             case satispay
+            case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -2273,6 +2331,8 @@ extension Stripe.PaymentLink.Update {
 
         /// A subset of parameters to be passed to PaymentIntent creation for Checkout Sessions in `payment` mode.
         public struct PaymentIntentData: Codable, Hashable, Sendable {
+            /// Controls when the funds will be captured from the customer's account.
+            public var captureMethod: CaptureMethod?
             /// An arbitrary string attached to the object.
             public var description: String?
             /// Set of key-value pairs that will declaratively set metadata on Payment Intents generated from this payment link.
@@ -2287,6 +2347,7 @@ extension Stripe.PaymentLink.Update {
             public var transferGroup: String?
 
             public init(
+                captureMethod: CaptureMethod? = nil,
                 description: String? = nil,
                 metadata: Stripe.Clearable<[String: String]>? = nil,
                 setupFutureUsage: SetupFutureUsage? = nil,
@@ -2294,12 +2355,20 @@ extension Stripe.PaymentLink.Update {
                 statementDescriptorSuffix: String? = nil,
                 transferGroup: String? = nil
             ) {
+                self.captureMethod = captureMethod
                 self.description = description
                 self.metadata = metadata
                 self.setupFutureUsage = setupFutureUsage
                 self.statementDescriptor = statementDescriptor
                 self.statementDescriptorSuffix = statementDescriptorSuffix
                 self.transferGroup = transferGroup
+            }
+
+            public enum CaptureMethod: String, Codable, Hashable, Sendable {
+                case value = ""
+                case automatic
+                case automaticAsync = "automatic_async"
+                case manual
             }
 
             public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
@@ -2672,13 +2741,44 @@ extension Stripe.PaymentLink.Update {
 
             /// All invoices will be billed using the specified settings.
             public struct InvoiceSettings: Codable, Hashable, Sendable {
+                /// The account tax IDs associated with the subscription.
+                public var accountTaxIds: Stripe.Clearable<[String]>?
+                /// A list of up to 4 custom fields to be displayed on the invoice.
+                public var customFields: Stripe.Clearable<[CustomFields]>?
+                /// An arbitrary string attached to the object.
+                public var description: String?
+                /// Footer to be displayed on the invoice.
+                public var footer: String?
                 /// The connected account that issues the invoice.
                 public var issuer: Issuer?
 
                 public init(
+                    accountTaxIds: Stripe.Clearable<[String]>? = nil,
+                    customFields: Stripe.Clearable<[CustomFields]>? = nil,
+                    description: String? = nil,
+                    footer: String? = nil,
                     issuer: Issuer? = nil
                 ) {
+                    self.accountTaxIds = accountTaxIds
+                    self.customFields = customFields
+                    self.description = description
+                    self.footer = footer
                     self.issuer = issuer
+                }
+
+                public struct CustomFields: Codable, Hashable, Sendable {
+                    /// The name of the custom field.
+                    public var name: String
+                    /// The value of the custom field.
+                    public var value: String
+
+                    public init(
+                        name: String,
+                        value: String
+                    ) {
+                        self.name = name
+                        self.value = value
+                    }
                 }
 
                 /// The connected account that issues the invoice.

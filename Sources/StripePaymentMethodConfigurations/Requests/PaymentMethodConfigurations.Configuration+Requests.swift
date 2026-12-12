@@ -125,6 +125,8 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Create {
         public var paynow: Paynow?
         /// PayPal, a digital wallet popular with customers in Europe, allows your customers worldwide to pay using their PayPal.
         public var paypal: Paypal?
+        /// Customers can pay with PayPay online or using the PayPay app.
+        public var paypay: Paypay?
         /// PayTo is a real-time payment method that enables customers in Australia to pay by providing their bank account.
         public var payto: Payto?
         /// Pix is a payment method popular in Brazil.
@@ -141,6 +143,8 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Create {
         public var scalapay: Scalapay?
         /// The Single Euro Payments Area (SEPA) is an initiative of the European Union to simplify payments within and across.
         public var sepaDebit: SepaDebit?
+        /// SeQura is a single-use payment method that offers customers payment terms ranging from 7-120 days.
+        public var sequra: Sequra?
         /// Stripe users in Europe and the United States can use the Payment Intents API—a single integration path for creating.
         public var sofort: Sofort?
         /// Sunbit is a single-use payment method where customers choose to pay in 3, 6, or 12 installments.
@@ -206,6 +210,7 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Create {
             payco: Payco? = nil,
             paynow: Paynow? = nil,
             paypal: Paypal? = nil,
+            paypay: Paypay? = nil,
             payto: Payto? = nil,
             pix: Pix? = nil,
             promptpay: Promptpay? = nil,
@@ -214,6 +219,7 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Create {
             satispay: Satispay? = nil,
             scalapay: Scalapay? = nil,
             sepaDebit: SepaDebit? = nil,
+            sequra: Sequra? = nil,
             sofort: Sofort? = nil,
             sunbit: Sunbit? = nil,
             swish: Swish? = nil,
@@ -270,6 +276,7 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Create {
             self.payco = payco
             self.paynow = paynow
             self.paypal = paypal
+            self.paypay = paypay
             self.payto = payto
             self.pix = pix
             self.promptpay = promptpay
@@ -278,6 +285,7 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Create {
             self.satispay = satispay
             self.scalapay = scalapay
             self.sepaDebit = sepaDebit
+            self.sequra = sequra
             self.sofort = sofort
             self.sunbit = sunbit
             self.swish = swish
@@ -1608,6 +1616,36 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Create {
             }
         }
 
+        /// Customers can pay with PayPay online or using the PayPay app.
+        public struct Paypay: Codable, Hashable, Sendable {
+            /// Whether or not the payment method should be displayed.
+            public var displayPreference: DisplayPreference?
+
+            public init(
+                displayPreference: DisplayPreference? = nil
+            ) {
+                self.displayPreference = displayPreference
+            }
+
+            /// Whether or not the payment method should be displayed.
+            public struct DisplayPreference: Codable, Hashable, Sendable {
+                /// The account's preference for whether or not to display this payment method.
+                public var preference: Preference?
+
+                public init(
+                    preference: Preference? = nil
+                ) {
+                    self.preference = preference
+                }
+
+                public enum Preference: String, Codable, Hashable, Sendable {
+                    case none
+                    case off
+                    case on
+                }
+            }
+        }
+
         /// PayTo is a real-time payment method that enables customers in Australia to pay by providing their bank account.
         public struct Payto: Codable, Hashable, Sendable {
             /// Whether or not the payment method should be displayed.
@@ -1820,6 +1858,36 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Create {
 
         /// The Single Euro Payments Area (SEPA) is an initiative of the European Union to simplify payments within and across.
         public struct SepaDebit: Codable, Hashable, Sendable {
+            /// Whether or not the payment method should be displayed.
+            public var displayPreference: DisplayPreference?
+
+            public init(
+                displayPreference: DisplayPreference? = nil
+            ) {
+                self.displayPreference = displayPreference
+            }
+
+            /// Whether or not the payment method should be displayed.
+            public struct DisplayPreference: Codable, Hashable, Sendable {
+                /// The account's preference for whether or not to display this payment method.
+                public var preference: Preference?
+
+                public init(
+                    preference: Preference? = nil
+                ) {
+                    self.preference = preference
+                }
+
+                public enum Preference: String, Codable, Hashable, Sendable {
+                    case none
+                    case off
+                    case on
+                }
+            }
+        }
+
+        /// SeQura is a single-use payment method that offers customers payment terms ranging from 7-120 days.
+        public struct Sequra: Codable, Hashable, Sendable {
             /// Whether or not the payment method should be displayed.
             public var displayPreference: DisplayPreference?
 
@@ -2241,6 +2309,8 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Update {
         public var paynow: Paynow?
         /// PayPal, a digital wallet popular with customers in Europe, allows your customers worldwide to pay using their PayPal.
         public var paypal: Paypal?
+        /// Customers can pay with PayPay online or using the PayPay app.
+        public var paypay: Paypay?
         /// PayTo is a real-time payment method that enables customers in Australia to pay by providing their bank account.
         public var payto: Payto?
         /// Pix is a payment method popular in Brazil.
@@ -2257,6 +2327,8 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Update {
         public var scalapay: Scalapay?
         /// The Single Euro Payments Area (SEPA) is an initiative of the European Union to simplify payments within and across.
         public var sepaDebit: SepaDebit?
+        /// SeQura is a single-use payment method that offers customers payment terms ranging from 7-120 days.
+        public var sequra: Sequra?
         /// Stripe users in Europe and the United States can use the Payment Intents API—a single integration path for creating.
         public var sofort: Sofort?
         /// Sunbit is a single-use payment method where customers choose to pay in 3, 6, or 12 installments.
@@ -2322,6 +2394,7 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Update {
             payco: Payco? = nil,
             paynow: Paynow? = nil,
             paypal: Paypal? = nil,
+            paypay: Paypay? = nil,
             payto: Payto? = nil,
             pix: Pix? = nil,
             promptpay: Promptpay? = nil,
@@ -2330,6 +2403,7 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Update {
             satispay: Satispay? = nil,
             scalapay: Scalapay? = nil,
             sepaDebit: SepaDebit? = nil,
+            sequra: Sequra? = nil,
             sofort: Sofort? = nil,
             sunbit: Sunbit? = nil,
             swish: Swish? = nil,
@@ -2386,6 +2460,7 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Update {
             self.payco = payco
             self.paynow = paynow
             self.paypal = paypal
+            self.paypay = paypay
             self.payto = payto
             self.pix = pix
             self.promptpay = promptpay
@@ -2394,6 +2469,7 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Update {
             self.satispay = satispay
             self.scalapay = scalapay
             self.sepaDebit = sepaDebit
+            self.sequra = sequra
             self.sofort = sofort
             self.sunbit = sunbit
             self.swish = swish
@@ -3724,6 +3800,36 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Update {
             }
         }
 
+        /// Customers can pay with PayPay online or using the PayPay app.
+        public struct Paypay: Codable, Hashable, Sendable {
+            /// Whether or not the payment method should be displayed.
+            public var displayPreference: DisplayPreference?
+
+            public init(
+                displayPreference: DisplayPreference? = nil
+            ) {
+                self.displayPreference = displayPreference
+            }
+
+            /// Whether or not the payment method should be displayed.
+            public struct DisplayPreference: Codable, Hashable, Sendable {
+                /// The account's preference for whether or not to display this payment method.
+                public var preference: Preference?
+
+                public init(
+                    preference: Preference? = nil
+                ) {
+                    self.preference = preference
+                }
+
+                public enum Preference: String, Codable, Hashable, Sendable {
+                    case none
+                    case off
+                    case on
+                }
+            }
+        }
+
         /// PayTo is a real-time payment method that enables customers in Australia to pay by providing their bank account.
         public struct Payto: Codable, Hashable, Sendable {
             /// Whether or not the payment method should be displayed.
@@ -3936,6 +4042,36 @@ extension Stripe.PaymentMethodConfigurations.Configuration.Update {
 
         /// The Single Euro Payments Area (SEPA) is an initiative of the European Union to simplify payments within and across.
         public struct SepaDebit: Codable, Hashable, Sendable {
+            /// Whether or not the payment method should be displayed.
+            public var displayPreference: DisplayPreference?
+
+            public init(
+                displayPreference: DisplayPreference? = nil
+            ) {
+                self.displayPreference = displayPreference
+            }
+
+            /// Whether or not the payment method should be displayed.
+            public struct DisplayPreference: Codable, Hashable, Sendable {
+                /// The account's preference for whether or not to display this payment method.
+                public var preference: Preference?
+
+                public init(
+                    preference: Preference? = nil
+                ) {
+                    self.preference = preference
+                }
+
+                public enum Preference: String, Codable, Hashable, Sendable {
+                    case none
+                    case off
+                    case on
+                }
+            }
+        }
+
+        /// SeQura is a single-use payment method that offers customers payment terms ranging from 7-120 days.
+        public struct Sequra: Codable, Hashable, Sendable {
             /// Whether or not the payment method should be displayed.
             public var displayPreference: DisplayPreference?
 

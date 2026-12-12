@@ -4,6 +4,7 @@
  "created": 1700000000,
  "created_by": "application",
  "currency": "usd",
+ "destination": "other",
  "id": "reserve.hold_1",
  "is_releasable": true,
  "livemode": true,

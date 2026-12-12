@@ -11,9 +11,13 @@
   }
  },
  "allow_promotion_codes": true,
+ "allowed_payment_method_types": [
+  "allowed_payment_method_types_1"
+ ],
  "amount_subtotal": 1,
  "amount_total": 1,
  "automatic_tax": {
+  "address_collection_precision": "full",
   "enabled": true,
   "liability": {
    "account": "account_1",
@@ -304,7 +308,7 @@
        "percentage": 1.5,
        "rate_type": "flat_amount",
        "state": "state_1",
-       "tax_type": "amusement_tax"
+       "tax_type": "admissions_tax"
       },
       "taxability_reason": "customer_exempt",
       "taxable_amount": 1
@@ -563,6 +567,9 @@
    "setup_future_usage": "none",
    "target_date": "target_date_1"
   },
+  "sequra": {
+   "capture_method": "manual"
+  },
   "sofort": {
    "setup_future_usage": "none"
   },
@@ -671,7 +678,7 @@
      "percentage": 1.5,
      "rate_type": "flat_amount",
      "state": "state_1",
-     "tax_type": "amusement_tax"
+     "tax_type": "admissions_tax"
     },
     "taxability_reason": "customer_exempt",
     "taxable_amount": 1
@@ -738,7 +745,7 @@
       "percentage": 1.5,
       "rate_type": "flat_amount",
       "state": "state_1",
-      "tax_type": "amusement_tax"
+      "tax_type": "admissions_tax"
      },
      "taxability_reason": "customer_exempt",
      "taxable_amount": 1

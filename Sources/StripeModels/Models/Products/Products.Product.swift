@@ -51,6 +51,8 @@ extension Stripe.Products {
         public var statementDescriptor: String?
         /// A tax code ID.
         @Expandable<Stripe.Tax.Code, String> public var taxCode: String?
+        /// Tax details for this product, including the tax code and an optional performance location.
+        public var taxDetails: TaxDetails?
         /// The type of the product.
         public var `type`: Type?
         /// A label that represents units of this product.
@@ -76,6 +78,7 @@ extension Stripe.Products {
             shippable: Bool? = nil,
             statementDescriptor: String? = nil,
             taxCode: String? = nil,
+            taxDetails: TaxDetails? = nil,
             `type`: Type? = nil,
             unitLabel: String? = nil,
             updated: Date? = nil,
@@ -96,6 +99,7 @@ extension Stripe.Products {
             self.shippable = shippable
             self.statementDescriptor = statementDescriptor
             self._taxCode = Expandable(id: taxCode)
+            self.taxDetails = taxDetails
             self.`type` = `type`
             self.unitLabel = unitLabel
             self.updated = updated
@@ -109,12 +113,16 @@ extension Stripe.Products {
         }
 
         public struct MarketingFeatures: Codable, Hashable, Sendable {
+            /// Optional text that describes what a customer loses by canceling, shown for this marketing feature in the Customer.
+            public var lossMessage: String?
             /// The marketing feature name.
             public var name: String?
 
             public init(
+                lossMessage: String? = nil,
                 name: String? = nil
             ) {
+                self.lossMessage = lossMessage
                 self.name = name
             }
         }
@@ -139,6 +147,22 @@ extension Stripe.Products {
                 self.length = length
                 self.weight = weight
                 self.width = width
+            }
+        }
+
+        /// Tax details contains information about the data that was used to calculate taxes.
+        public struct TaxDetails: Codable, Hashable, Sendable {
+            /// The ID of a tax location with type `performance`, representing where the performance takes place.
+            public var performanceLocation: String?
+            /// A tax code ID.
+            public var taxCode: String?
+
+            public init(
+                performanceLocation: String? = nil,
+                taxCode: String? = nil
+            ) {
+                self.performanceLocation = performanceLocation
+                self.taxCode = taxCode
             }
         }
     }

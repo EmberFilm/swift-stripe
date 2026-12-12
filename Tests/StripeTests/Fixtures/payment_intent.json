@@ -300,6 +300,7 @@
     "payer_email": "payer_email_1",
     "payer_id": "payer_id_1"
    },
+   "paypay": {},
    "payto": {
     "bsb_number": "bsb_number_1",
     "last4": "last4_1",
@@ -327,6 +328,7 @@
     },
     "last4": "last4_1"
    },
+   "sequra": {},
    "sofort": {
     "country": "country_1"
    },
@@ -435,9 +437,11 @@
     "amazon_pay": {},
     "bacs_debit": {},
     "bizum": {},
+    "blik": {},
     "card": {
      "network": "amex",
-     "request_three_d_secure": "any"
+     "request_three_d_secure": "any",
+     "setup_credential_usage": "installment"
     },
     "card_present": {},
     "klarna": {
@@ -624,6 +628,7 @@
    "mobile_auth_url": "mobile_auth_url_1",
    "qr_code": {
     "data": "data_1",
+    "expires_at": 1700000000,
     "image_url_png": "image_url_png_1",
     "image_url_svg": "image_url_svg_1"
    }
@@ -668,7 +673,173 @@
  "object": "payment_intent",
  "on_behalf_of": "account_1",
  "payment_details": {
+  "car_rental_data": [
+   {
+    "affiliate": {
+     "code": "code_1",
+     "name": "name_1"
+    },
+    "booking_number": "booking_number_1",
+    "carrier_name": "carrier_name_1",
+    "customer_service_phone_number": "customer_service_phone_number_1",
+    "days_rented": 1,
+    "distance": {
+     "amount": 1,
+     "unit": "kilometers"
+    },
+    "drivers": [
+     {
+      "date_of_birth": {
+       "day": 1,
+       "month": 1,
+       "year": 1
+      },
+      "driver_identification_number": "driver_identification_number_1",
+      "driver_tax_number": "driver_tax_number_1",
+      "name": "name_1"
+     }
+    ],
+    "drop_off": {
+     "address": {
+      "city": "city_1",
+      "country": "country_1",
+      "line1": "line1_1",
+      "line2": "line2_1",
+      "postal_code": "postal_code_1",
+      "state": "state_1"
+     },
+     "location_name": "location_name_1",
+     "time": 1700000000
+    },
+    "insurances": [
+     {
+      "amount": 1,
+      "currency": "usd",
+      "insurance_company_name": "insurance_company_name_1",
+      "insurance_type": "liability_supplement"
+     }
+    ],
+    "no_show_indicator": true,
+    "pickup": {
+     "address": {
+      "city": "city_1",
+      "country": "country_1",
+      "line1": "line1_1",
+      "line2": "line2_1",
+      "postal_code": "postal_code_1",
+      "state": "state_1"
+     },
+     "location_name": "location_name_1",
+     "time": 1700000000
+    },
+    "renter_name": "renter_name_1",
+    "total": {
+     "amount": 1,
+     "currency": "usd",
+     "discounts": {
+      "corporate_client_code": "corporate_client_code_1",
+      "coupon": "coupon_1",
+      "maximum_free_miles_or_kilometers": 1
+     },
+     "extra_charges": [
+      {
+       "amount": 1,
+       "type": "extra_mileage"
+      }
+     ],
+     "rate_per_unit": 1,
+     "rate_unit": "kilometers",
+     "tax": {
+      "tax_exempt_indicator": true,
+      "tax_items": []
+     }
+    },
+    "vehicle": {
+     "make": "make_1",
+     "model": "model_1",
+     "odometer": 1,
+     "type": "cargo_van",
+     "vehicle_class": "business",
+     "vehicle_identification_number": "vehicle_identification_number_1"
+    }
+   }
+  ],
   "customer_reference": "customer_reference_1",
+  "lodging_data": [
+   {
+    "accommodation": {
+     "accommodation_type": "apartment",
+     "bed_type": "bed_type_1",
+     "daily_rate_amount": 1,
+     "nights": 1,
+     "number_of_rooms": 1,
+     "rate_type": "rate_type_1",
+     "smoking_indicator": true
+    },
+    "affiliate": {
+     "code": "code_1",
+     "name": "name_1"
+    },
+    "booking_number": "booking_number_1",
+    "checkin_at": 1700000000,
+    "checkout_at": 1700000000,
+    "customer_service_phone_number": "customer_service_phone_number_1",
+    "fire_safety_act_compliance_indicator": true,
+    "guests": [
+     {
+      "name": "name_1"
+     }
+    ],
+    "host": {
+     "address": {
+      "city": "city_1",
+      "country": "country_1",
+      "line1": "line1_1",
+      "line2": "line2_1",
+      "postal_code": "postal_code_1",
+      "state": "state_1"
+     },
+     "country_of_domicile": "country_of_domicile_1",
+     "host_reference": "host_reference_1",
+     "host_type": "hostel",
+     "name": "name_1",
+     "number_of_reservations": 1,
+     "property_phone_number": "property_phone_number_1",
+     "registered_at": 1700000000
+    },
+    "insurances": [
+     {
+      "amount": 1,
+      "currency": "usd",
+      "insurance_company_name": "insurance_company_name_1",
+      "insurance_type": "bankruptcy"
+     }
+    ],
+    "no_show_indicator": true,
+    "renter_id_number": "renter_id_number_1",
+    "renter_name": "renter_name_1",
+    "total": {
+     "amount": 1,
+     "cash_advances": 1,
+     "currency": "usd",
+     "discounts": {
+      "corporate_client_code": "corporate_client_code_1",
+      "coupon": "coupon_1"
+     },
+     "extra_charges": [
+      {
+       "amount": 1,
+       "type": "gift_shop"
+      }
+     ],
+     "prepaid_amount": 1,
+     "tax": {
+      "tax_exempt_indicator": true,
+      "tax_items": []
+     }
+    }
+   }
+  ],
   "order_reference": "order_reference_1"
  },
  "payment_method": "payment_method_1",
@@ -724,10 +895,29 @@
    "setup_future_usage": "none"
   },
   "billie": {
-   "capture_method": "manual"
+   "capture_method": "manual",
+   "company_details": {
+    "registered_address": {
+     "city": "city_1",
+     "country": "country_1",
+     "line1": "line1_1",
+     "line2": "line2_1",
+     "postal_code": "postal_code_1",
+     "state": "state_1"
+    },
+    "registered_name": "registered_name_1",
+    "registration_number": "registration_number_1",
+    "registration_type": "ch_ein",
+    "vat": "vat_1"
+   },
+   "reference": "reference_1"
   },
   "bizum": {},
   "blik": {
+   "mandate_options": {
+    "expires_at": 1700000000,
+    "type": "off_session"
+   },
    "setup_future_usage": "none"
   },
   "boleto": {
@@ -771,9 +961,11 @@
    "request_overcapture": "if_available",
    "request_three_d_secure": "any",
    "require_cvc_recollection": true,
+   "setup_credential_usage": "installment",
    "setup_future_usage": "none",
    "statement_descriptor_suffix_kana": "EMBERFILM",
-   "statement_descriptor_suffix_kanji": "EMBERFILM"
+   "statement_descriptor_suffix_kanji": "EMBERFILM",
+   "stored_credential_usage": "installment"
   },
   "card_present": {
    "capture_method": "manual",
@@ -883,6 +1075,7 @@
    "reference": "reference_1",
    "setup_future_usage": "none"
   },
+  "paypay": {},
   "payto": {
    "mandate_options": {
     "amount": 1,
@@ -934,6 +1127,10 @@
    },
    "setup_future_usage": "none",
    "target_date": "target_date_1"
+  },
+  "sequra": {
+   "capture_method": "manual",
+   "setup_future_usage": "none"
   },
   "sofort": {
    "preferred_language": "de",
@@ -988,6 +1185,7 @@
  "payment_method_types": [
   "payment_method_types_1"
  ],
+ "payment_record": "payment_record_1",
  "presentment_details": {
   "presentment_amount": 1,
   "presentment_currency": "usd"

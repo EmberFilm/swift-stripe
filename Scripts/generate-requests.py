@@ -2,7 +2,7 @@
 """
 Generate Swift request types for every Stripe API operation from Stripe's OpenAPI spec.
 
-    Scripts/generate-requests.py spec3.sdk.json [--out Sources/Stripe/Requests/Generated] [--check]
+    Scripts/generate-requests.py spec3.sdk.json [--out Sources] [--check]
 
 Operations are attributed to resources through the spec's `x-stripeOperations`; a resource's
 operations are emitted as nested namespaces of its Swift type, so the request for creating a
@@ -30,6 +30,7 @@ import importlib.util
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 _models_spec = importlib.util.spec_from_file_location(
@@ -39,7 +40,7 @@ _models_spec.loader.exec_module(gm)
 camel, pascal, ident, enum_case, doc, Enum = gm.camel, gm.pascal, gm.ident, gm.enum_case, gm.doc, gm.Enum
 
 HEADER = gm.LICENSE_HEADER + """
-#if canImport(FoundationEssentials)
+{imports}#if canImport(FoundationEssentials)
 import FoundationEssentials
 #else
 import Foundation
@@ -47,6 +48,51 @@ import Foundation
 """
 
 RANGE_QUERY = "Stripe.RangeQuery"
+
+# --------------------------------------------------------------------------------------------
+# Modules
+# --------------------------------------------------------------------------------------------
+
+# Where a resource's requests and client go. A resource under a namespace (`Billing.Invoice`)
+# belongs to that namespace's module (`StripeBilling`); these are the ones its Swift path does
+# not place, by schema name or by the schema's dotted prefix.
+MODULE_BY_PREFIX: dict[str, str] = {
+    "identity": "StripeIdentity",
+    "issuing": "StripeIssuing",
+    "reporting": "StripeReporting",
+    "terminal": "StripeTerminal",
+}
+MODULE_BY_RESOURCE: dict[str, str] = {
+    "balance": "StripeBalance",
+    "card": "StripeIssuing",
+    "payment_link": "StripeCheckout",
+    "scheduled_query_run": "StripeReporting",
+}
+# Everything else without a namespace: small account-level resources.
+MISC_MODULE = "StripeMisc"
+# Resources whose client stays in `StripeMisc` although their requests live with a feature.
+CLIENT_IN_MISC: set[str] = {"card", "payment_link", "promotion_code", "scheduled_query_run"}
+
+
+def module_for(resource: str, folder: str) -> str:
+    """The module a resource's request types belong to; `folder` is its namespace path."""
+    if resource in MODULE_BY_RESOURCE:
+        return MODULE_BY_RESOURCE[resource]
+    if folder:
+        return "Stripe" + folder.split("/")[0]
+    return MODULE_BY_PREFIX.get(resource.split(".")[0] if "." in resource else "", MISC_MODULE)
+
+
+def module_dependencies() -> dict[str, list[str]]:
+    """target -> the package's own targets it depends on, from Package.swift. A generated file
+    imports what its module may, so the manifest is the one place dependencies are stated."""
+    dumped = subprocess.run(["swift", "package", "dump-package"], cwd=gm.REPO, check=True, capture_output=True, text=True)
+    package = json.loads(dumped.stdout)
+    targets = {t["name"] for t in package["targets"]}
+    return {
+        t["name"]: sorted(d["byName"][0] for d in t["dependencies"] if "byName" in d and d["byName"][0] in targets)
+        for t in package["targets"]
+    }
 
 
 def plural(noun: str) -> str:
@@ -503,11 +549,19 @@ class Generator:
         return name, out
 
     def run(self) -> tuple[dict[str, str], dict[str, str]]:
+        """(request files, client files), each path relative to `Sources`."""
         files: dict[str, str] = {}
         clients: dict[str, str] = {}
         properties: list[tuple[str, str]] = []
-        version = self.spec["info"]["version"]
         places = gm.layout()
+        dependencies = module_dependencies()
+
+        def header(module: str, *extra: str, skipping: tuple[str, ...] = ()) -> str:
+            if module not in dependencies:
+                raise SystemExit(f"{module} is not a target in Package.swift; add it, and its dependencies, there")
+            names = sorted({*extra, *dependencies[module]} - {*skipping})
+            return HEADER.format(imports="".join(f"import {n}\n" for n in names) + "\n")
+
         for resource, ops in sorted(self.operations().items()):
             swift_type = swift_type_for_resource(resource)
             if swift_type is None:
@@ -524,60 +578,54 @@ class Generator:
             else:   # a hand-written resource (event): beside its type, by the type's path
                 parts = (swift_type[len("Stripe."):] if swift_type.startswith("Stripe.") else swift_type).split(".")
                 folder, stem = "/".join(parts[:-1]), parts[-1]
-            name = gm.model_file(folder, stem, suffix="+Requests")
-            files[name] = HEADER.format(file=name, version=version) + "\n" + self.render_resource(swift_type, ops)
+            module = module_for(resource, folder)
+            # the module stands for the namespace's first component: `Billing/Invoice` -> `Invoice`
+            name = gm.model_file("/".join(folder.split("/")[1:]), stem, suffix="+Requests")
+            files[f"{module}/Requests/{name}"] = header(module) + "\n" + self.render_resource(swift_type, ops)
             client_name, body = self.render_client(resource, swift_type, ops)
             if body:
-                fname = f"{client_name}Client.swift"
-                clients[fname] = HEADER.format(
-                    file=fname,
-                    version=version).replace(
-                    "import Foundation\n#endif\n",
-                    "import Foundation\n#endif\nimport NIOHTTP1\n") + "\n" + body
+                client_module = MISC_MODULE if resource in CLIENT_IN_MISC else module
+                clients[f"{client_module}/Clients/{client_name}Client.swift"] = header(client_module, "NIOHTTP1") + "\n" + body
                 properties.append((client_name[0].lower() + client_name[1:], client_name))
         if properties:
-            fname = "StripeClient+Resources.swift"
+            # the umbrella module, which sees every client; it names no model and no webhook type
             body = "extension StripeClient {\n" + "".join(
                 f"    public var {ident(p)}: {c}Client {{ {c}Client(api: api) }}\n" for p, c in sorted(properties)) + "}\n"
-            clients[fname] = HEADER.format(file=fname, version=version) + "\n" + body
+            clients["Stripe/StripeClient+Resources.swift"] = header("Stripe", skipping=("StripeModels", "StripeWebhooks")) + "\n" + body
         return files, clients
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("spec")
-    ap.add_argument("--out", default="Sources/Stripe/Requests")
-    ap.add_argument("--clients-out", default="Sources/Stripe/Clients")
+    ap.add_argument("--out", default="Sources")
     ap.add_argument("--check", action="store_true", help="exit 1 if the output differs from what is on disk")
     args = ap.parse_args()
     spec = json.load(open(args.spec))
     gen = Generator(spec)
     requests, clients = gen.run()
-    outputs = [(pathlib.Path(args.out), requests), (pathlib.Path(args.clients_out), clients)]
+    out = pathlib.Path(args.out)
+    files = {**requests, **clients}
     if args.check:
-        bad = False
-        for out, files in outputs:
-            files = gm.formatted(files)
-            stale = [n for n, body in files.items() if not (out / n).exists() or (out / n).read_text() != body]
-            extra = [p for p in gm.generated_files(out) if str(p.relative_to(out.resolve())) not in files]
-            for n in stale:
-                print(f"out of date: {out / n}")
-            for p in extra:
-                print(f"unexpected: {p}")
-            bad = bad or bool(stale or extra)
-        return 1 if bad else 0
-    for out, files in outputs:
-        for p in gm.generated_files(out):
-            if str(p.relative_to(out.resolve())) not in files:
-                p.unlink()
-        for n, body in files.items():
-            (out / n).parent.mkdir(parents=True, exist_ok=True)
-            (out / n).write_text(body)
-        gm.swift_format([out / n for n in files])
-        gm.record_generated(out, files)
-        for d in sorted((d for d in out.rglob("*") if d.is_dir()), reverse=True):
-            if not any(d.iterdir()):
-                d.rmdir()
+        files = gm.formatted(files)
+        stale = [n for n, body in files.items() if not (out / n).exists() or (out / n).read_text() != body]
+        extra = [p for p in gm.generated_files(out, outside=gm.MODELS_OUT) if str(p.relative_to(out.resolve())) not in files]
+        for n in stale:
+            print(f"out of date: {out / n}")
+        for p in extra:
+            print(f"unexpected: {p}")
+        return 1 if stale or extra else 0
+    for p in gm.generated_files(out, outside=gm.MODELS_OUT):
+        if str(p.relative_to(out.resolve())) not in files:
+            p.unlink()
+    for n, body in files.items():
+        (out / n).parent.mkdir(parents=True, exist_ok=True)
+        (out / n).write_text(body)
+    gm.swift_format([out / n for n in files])
+    gm.record_generated(out, files, outside=gm.MODELS_OUT)
+    for d in sorted((d for d in out.rglob("*") if d.is_dir()), reverse=True):
+        if not any(d.iterdir()):
+            d.rmdir()
     for note in sorted(set(gen.notes)):
         print("note:", note, file=sys.stderr)
     print(f"wrote {len(requests)} request files and {len(clients)} client files ({spec['info']['version']})")

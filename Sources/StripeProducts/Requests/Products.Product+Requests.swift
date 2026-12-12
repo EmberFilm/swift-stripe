@@ -59,6 +59,8 @@ extension Stripe.Products.Product.Create {
         public var statementDescriptor: String?
         /// A tax code ID.
         public var taxCode: String?
+        /// Tax details for this product, including the tax code and an optional performance location.
+        public var taxDetails: TaxDetails?
         /// The type of the product.
         public var `type`: Type?
         /// A label that represents units of this product.
@@ -80,6 +82,7 @@ extension Stripe.Products.Product.Create {
             shippable: Bool? = nil,
             statementDescriptor: String? = nil,
             taxCode: String? = nil,
+            taxDetails: TaxDetails? = nil,
             `type`: Type? = nil,
             unitLabel: String? = nil,
             url: String? = nil
@@ -97,6 +100,7 @@ extension Stripe.Products.Product.Create {
             self.shippable = shippable
             self.statementDescriptor = statementDescriptor
             self.taxCode = taxCode
+            self.taxDetails = taxDetails
             self.`type` = `type`
             self.unitLabel = unitLabel
             self.url = url
@@ -311,12 +315,16 @@ extension Stripe.Products.Product.Create {
         }
 
         public struct MarketingFeatures: Codable, Hashable, Sendable {
+            /// Optional text that describes what a customer loses by canceling, shown for this marketing feature in the Customer.
+            public var lossMessage: String?
             /// The marketing feature name.
             public var name: String
 
             public init(
+                lossMessage: String? = nil,
                 name: String
             ) {
+                self.lossMessage = lossMessage
                 self.name = name
             }
         }
@@ -342,6 +350,22 @@ extension Stripe.Products.Product.Create {
                 self.length = length
                 self.weight = weight
                 self.width = width
+            }
+        }
+
+        /// Tax details for this product, including the tax code and an optional performance location.
+        public struct TaxDetails: Codable, Hashable, Sendable {
+            /// A tax location ID.
+            public var performanceLocation: String?
+            /// A tax code ID.
+            public var taxCode: String?
+
+            public init(
+                performanceLocation: String? = nil,
+                taxCode: String? = nil
+            ) {
+                self.performanceLocation = performanceLocation
+                self.taxCode = taxCode
             }
         }
     }
@@ -482,6 +506,8 @@ extension Stripe.Products.Product.Update {
         public var statementDescriptor: String?
         /// A tax code ID.
         public var taxCode: String?
+        /// Tax details for this product, including the tax code and an optional performance location.
+        public var taxDetails: Stripe.Clearable<TaxDetails>?
         /// A label that represents units of this product.
         public var unitLabel: String?
         /// A URL of a publicly-accessible webpage for this product.
@@ -500,6 +526,7 @@ extension Stripe.Products.Product.Update {
             shippable: Bool? = nil,
             statementDescriptor: String? = nil,
             taxCode: String? = nil,
+            taxDetails: Stripe.Clearable<TaxDetails>? = nil,
             unitLabel: String? = nil,
             url: String? = nil
         ) {
@@ -515,17 +542,22 @@ extension Stripe.Products.Product.Update {
             self.shippable = shippable
             self.statementDescriptor = statementDescriptor
             self.taxCode = taxCode
+            self.taxDetails = taxDetails
             self.unitLabel = unitLabel
             self.url = url
         }
 
         public struct MarketingFeatures: Codable, Hashable, Sendable {
+            /// Optional text that describes what a customer loses by canceling, shown for this marketing feature in the Customer.
+            public var lossMessage: String?
             /// The marketing feature name.
             public var name: String
 
             public init(
+                lossMessage: String? = nil,
                 name: String
             ) {
+                self.lossMessage = lossMessage
                 self.name = name
             }
         }
@@ -550,6 +582,21 @@ extension Stripe.Products.Product.Update {
                 self.length = length
                 self.weight = weight
                 self.width = width
+            }
+        }
+
+        public struct TaxDetails: Codable, Hashable, Sendable {
+            /// A tax location ID.
+            public var performanceLocation: String?
+            /// A tax code ID.
+            public var taxCode: String?
+
+            public init(
+                performanceLocation: String? = nil,
+                taxCode: String? = nil
+            ) {
+                self.performanceLocation = performanceLocation
+                self.taxCode = taxCode
             }
         }
     }

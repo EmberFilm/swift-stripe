@@ -28,7 +28,7 @@ extension Stripe.Tax {
         public var headOffice: HeadOffice?
         /// If the object exists in live mode, the value is `true`.
         public var livemode: Bool?
-        /// The status of the Tax `Settings`.
+        /// Whether these settings have the information Stripe Tax needs to calculate tax.
         public var status: Status?
         public var statusDetails: StatusDetails?
 
@@ -48,7 +48,7 @@ extension Stripe.Tax {
             self.statusDetails = statusDetails
         }
 
-        /// The status of the Tax `Settings`.
+        /// Whether these settings have the information Stripe Tax needs to calculate tax.
         public enum Status: String, Codable, Hashable, Sendable {
             case active
             case pending

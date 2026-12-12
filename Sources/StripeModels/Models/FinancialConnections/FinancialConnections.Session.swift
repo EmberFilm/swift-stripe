@@ -114,8 +114,6 @@ extension FinancialConnections {
         public struct Filters: Codable, Hashable, Sendable {
             /// Restricts the Session to subcategories of accounts that can be linked.
             public var accountSubcategories: [AccountSubcategories]?
-            /// List of countries from which to filter accounts.
-            public var countries: [String]?
             /// Country from which to filter accounts.
             public var country: String?
             /// Whether the Session should require that linked accounts support payments and retrieve account numbers before.
@@ -123,12 +121,10 @@ extension FinancialConnections {
 
             public init(
                 accountSubcategories: [AccountSubcategories]? = nil,
-                countries: [String]? = nil,
                 country: String? = nil,
                 requirePaymentMethodSupport: RequirePaymentMethodSupport? = nil
             ) {
                 self.accountSubcategories = accountSubcategories
-                self.countries = countries
                 self.country = country
                 self.requirePaymentMethodSupport = requirePaymentMethodSupport
             }

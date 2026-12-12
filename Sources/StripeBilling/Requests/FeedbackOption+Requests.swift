@@ -35,6 +35,7 @@ extension Stripe.Billing.FeedbackOption {
 // POST /v1/billing/feedback_options
 extension Stripe.Billing.FeedbackOption.Create {
     public struct Request: Codable, Hashable, Sendable {
+        /// The text of the feedback option, which customers see when canceling.
         public var description: String
         /// Specifies which fields in the response should be expanded.
         public var expand: [String]?
@@ -123,6 +124,7 @@ extension Stripe.Billing.FeedbackOption.Retrieve {
 // POST /v1/billing/feedback_options/{id}
 extension Stripe.Billing.FeedbackOption.Update {
     public struct Request: Codable, Hashable, Sendable {
+        /// The text of the feedback option, which customers see when canceling.
         public var description: String?
         /// Specifies which fields in the response should be expanded.
         public var expand: [String]?

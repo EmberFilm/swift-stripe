@@ -1426,6 +1426,8 @@ extension IssuingCard.Update {
         public var cancellationReason: CancellationReason?
         /// Specifies which fields in the response should be expanded.
         public var expand: [String]?
+        /// The new financial account ID the card will be associated with.
+        public var financialAccount: String?
         /// Set of key-value pairs that you can attach to an object.
         public var metadata: Stripe.Clearable<[String: String]>?
         public var personalizationDesign: String?
@@ -1441,6 +1443,7 @@ extension IssuingCard.Update {
         public init(
             cancellationReason: CancellationReason? = nil,
             expand: [String]? = nil,
+            financialAccount: String? = nil,
             metadata: Stripe.Clearable<[String: String]>? = nil,
             personalizationDesign: String? = nil,
             pin: Pin? = nil,
@@ -1450,6 +1453,7 @@ extension IssuingCard.Update {
         ) {
             self.cancellationReason = cancellationReason
             self.expand = expand
+            self.financialAccount = financialAccount
             self.metadata = metadata
             self.personalizationDesign = personalizationDesign
             self.pin = pin

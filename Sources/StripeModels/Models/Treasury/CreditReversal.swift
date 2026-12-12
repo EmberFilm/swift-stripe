@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Treasury {
-    /// You can reverse some ReceivedCredits depending on their network and source flow.
+    /// Legacy CreditReversals are part of the v1 version of Treasury for platforms and do not support many of the features.
     public struct CreditReversal: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID

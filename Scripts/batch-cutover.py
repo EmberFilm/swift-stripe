@@ -28,9 +28,9 @@ GEN = pathlib.Path("Scripts/generate-models.py")
 spec = importlib.util.spec_from_file_location("gen", GEN)
 gen = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gen)
-hand_files = {p: p.read_text() for p in pathlib.Path("Sources/Stripe/Models").rglob("*.swift") if not gen.is_generated(p)}
-requests = "\n".join(p.read_text() for p in list(pathlib.Path("Sources/Stripe/Requests").rglob("*.swift")) +
-                     list(pathlib.Path("Sources/Stripe/Clients").rglob("*.swift")))
+hand_files = {p: p.read_text() for p in pathlib.Path(gen.MODELS_OUT).rglob("*.swift") if not gen.is_generated(p)}
+requests = "\n".join(p.read_text() for p in pathlib.Path("Sources").rglob("*.swift")
+                     if not p.is_relative_to(gen.MODELS_OUT))
 KEEP_BY_HAND = {"event"}   # lenient decoding and the Object union
 
 # Hand types whose names do not follow from the schema name. Each is verified to exist before
@@ -165,7 +165,7 @@ GEN.write_text(head + tmarker + tail)
 subprocess.run([sys.executable, str(GEN), args.spec, "--only", *[n for n, *_ in todo], "--keep"], check=True)
 for n, p, f, struct, full in todo:
     ns = ".".join(full.split(".")[:-1])
-    r = subprocess.run([sys.executable, "Scripts/cutover.py", str(f), struct, full, "Sources/Stripe/Models/" +
+    r = subprocess.run([sys.executable, "Scripts/cutover.py", str(f), struct, full, gen.MODELS_OUT + "/" +
                        gen.model_file(*gen.layout()[n])], capture_output=True, text=True)
     print(("   ok   " if r.returncode == 0 else "   FAIL ") +
           f"{n:<36} {r.stdout.splitlines()[0] if r.stdout else r.stderr.strip().splitlines()[-1]}")

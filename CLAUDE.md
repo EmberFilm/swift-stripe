@@ -15,7 +15,7 @@ language mode 6, macOS 26+ / Linux.
 ```bash
 swift build                          # build the library
 swift build --build-tests            # build library + tests (fastest full check)
-swift test                           # run everything (242 tests, 15 suites)
+swift test                           # run everything (249 tests, 15 suites)
 swift test --filter "Stripe webhook signatures"   # one suite, by its @Suite name
 swift format lint --strict --recursive Sources Tests   # what the soundness job runs
 swift format format --in-place --recursive Sources Tests
@@ -54,16 +54,27 @@ StripeClient          value type, holds one client per resource
 ```
 
 ```
-Sources/Stripe/
-├── Core/        StripeClient, StripeAPI, StripeConfiguration (+ConfigReader),
-│                StripeClientError, StripeFormEncoder                     hand-written
-├── Webhooks/    StripeWebhook signature verification                     hand-written
-├── Shared/      the Stripe namespace, Expandable, Boxed, Clearable,
-│                Page/SearchPage/RangeQuery, Upload, Error, Interval      hand-written
-├── Models/      one file per resource in a namespace tree               generated (+ retained hand types)
-├── Requests/    <Resource>+Requests.swift per resource                   generated (WebElements/ is hand)
-└── Clients/     <Resources>Client.swift per resource, StripeClient+Resources  generated
+Sources/
+├── StripeModels/
+│   ├── Shared/        the Stripe namespace, Expandable, Boxed, Clearable,
+│   │                  Page/SearchPage/RangeQuery, Upload, Error, Interval      hand-written
+│   └── Models/        one file per resource in a namespace tree                generated (+ retained hand types)
+├── StripeCore/        StripeClient, StripeAPI, StripeConfiguration (+ConfigReader),
+│                      StripeClientError, StripeFormEncoder                     hand-written
+├── StripeWebhooks/    StripeWebhook signature verification                     hand-written
+├── Stripe<Feature>/   one module per namespace: StripeBilling, StripeTax, …
+│   ├── Requests/      <Resource>+Requests.swift per resource                   generated (StripeWebElements is hand)
+│   └── Clients/       <Resources>Client.swift per resource                     generated
+└── Stripe/            the umbrella: re-exports every module (Exports.swift, hand-written)
+                       and hosts StripeClient+Resources.swift                   generated
 ```
+
+The split exists for compile memory: Stripe's object graph is cyclic across products, so the
+models stay in one module, while requests and clients are cycle-free. Only the `Stripe` product
+is public. A resource's module is its namespace's (`Billing.Invoice` → `StripeBilling`), with the
+exceptions listed under "Modules" in `generate-requests.py`; generated imports are read from
+`Package.swift`, so dependencies between modules are stated there and nowhere else. A resource in
+a new namespace needs a target in `Package.swift` and a line in `Exports.swift`.
 
 Nothing in a generated file marks it as generated; `Scripts/generated-files.txt`, written by the
 generators, is what the tooling keys on. Everything else is hand-written.
@@ -124,7 +135,7 @@ reintroduce wrapper types.
 
 ### Adding a resource client
 
-1. Add `Sources/Stripe/Clients/<Resource>Client.swift` with a
+1. Add `Sources/Stripe<Feature>/Clients/<Resource>Client.swift` with a
    `public protocol <Resource>API: Sendable` and a `struct <Resource>Client`
    holding a `StripeAPI`.
 2. Wire it into `StripeClient`: a `public let` property plus a line in `init`.
@@ -178,9 +189,10 @@ large types, build locally with `swift build --swift-sdk aarch64-swift-linux-mus
 ### Stack frames
 
 `Stripe.Events.Event.Object` is an `indirect` enum whose decode is split across small
-`@inline(never)` `decodeGroupN` helpers. After the generated Charge (spec-complete, larger than
-the hand one) a full `charge.succeeded` decodes within 128 KiB on aarch64-musl but not 64 KiB,
-so the margin is real but not generous; re-measure if a payload type grows.
+`@inline(never)` `decodeGroupN` helpers. At `2026-11-18.endive` (Swift 6.4, aarch64-musl release)
+the full fixtures of the ten payloads measured, the largest among them, decode within 96 KiB;
+`invoice` and `setup_intent` overflow 64 KiB. The margin is real but not generous; re-measure if
+a payload type grows.
 
 A direct enum with 54 large payloads made the compiler reserve one frame sized for all of
 them: `init(from:)` was 47 KB in release (311 KB in debug) and `==` was 473 KB. musl gives a
@@ -237,12 +249,12 @@ let the decode path regress to match it.
 
 ## Generated models
 
-Every root resource in Stripe's OpenAPI spec is generated (144 at `2026-08-26.dahlia`; the `deleted_*`
+Every root resource in Stripe's OpenAPI spec is generated (148 at `2026-11-18.endive`; the `deleted_*`
 shapes are `DeletedObject`, not resources of their own); do not edit the
-files under `Sources/Stripe/Models/` by hand — regenerate them. Generated files sit
+files under `Sources/StripeModels/Models/` by hand — regenerate them. Generated files sit
 beside the hand-written ones, in a folder tree that mirrors the type's namespace:
 `Models/Customers/Customer.swift`, `Models/Billing/Customer/Portal/Portal.Session.swift`,
-`Requests/Customers/Customer+Requests.swift`, `Clients/CustomersClient.swift`. The file stem is
+`StripeCustomers/Requests/Customer+Requests.swift`, `StripeCustomers/Clients/CustomersClient.swift`. The file stem is
 the type's leaf name, lengthened by parent components only while it would clash — SwiftPM
 requires unique basenames across a target, folders notwithstanding — so `Checkout.Session.swift`
 but `Customer.swift` (`layout()` in the generator; `model_file()` spells it). A retained hand
@@ -281,7 +293,7 @@ Unions are generated too, in three shapes:
   `balance_transaction_source`, `deleted_external_account` — `UNION_RESOURCES`) is an
   `indirect enum` under `Stripe` with `unknown(object:)`; a property whose alternatives are a
   subset of one of them is typed as that union.
-- `Event.Object` and `Event.Type` are emitted from the spec's 265 `x-stripeEvent` schemas: one
+- `Event.Object` and `Event.Type` are emitted from the spec's 275 `x-stripeEvent` schemas: one
   `Object` case per resource any event carries, decoded by `object` in `@inline(never)` groups
   of eight (the musl stack rule), and one `Type` case per event. `Event` itself stays
   hand-written: strict about the envelope and the object (a malformed payload throws so the
@@ -298,7 +310,7 @@ point, and the drift and fixture gates are what make it safe.
 ## Generated requests
 
 Every API operation's request type is generated too, by `Scripts/generate-requests.py`, into
-`Sources/Stripe/Requests/`. Operations live under the resource's Swift type, named by
+each feature module's `Requests/`. Operations live under the resource's Swift type, named by
 the spec's `x-stripeOperations`: `Stripe.Customers.Customer.Create.Request`,
 `Stripe.Checkout.Session.Create.Request`, `Stripe.Billing.Invoice.FinalizeInvoice.Request`.
 Path parameters are not in the request — they are the client method's arguments. Each
@@ -318,12 +330,12 @@ a plain `String` needs no wrapper, and a keyword union gets a `.clear` case inst
 object-or-ID parameter is the ID; a `number` is `Decimal`, which `StripeFormEncoder` renders
 as decimal text. The timezone list on report runs is a `String`, not a 600-case enum.
 
-There is no hand-written request layer left except `Requests/WebElements/`, which describes
+There is no hand-written request layer left except the `StripeWebElements` module, which describes
 Stripe.js element options rather than an API surface.
 
 ## Generated clients
 
-The same generator emits one client per resource into `Sources/Stripe/Clients/`:
+The same generator emits one client per resource into the feature module's `Clients/`:
 a `<Resources>API` protocol (so tests can substitute a double) and a `<Resources>Client`
 struct over the shared `StripeAPI`, reachable from `StripeClient` as a computed property —
 `stripe.customers`, `stripe.checkoutSessions`, `stripe.billingPortalSessions`, `stripe.balance`.
@@ -339,7 +351,7 @@ intent's amount-details line items, whose element is an inline type.
 The client name is the resource name pluralised (`CheckoutSessions`, `TaxIds`); a resource with
 neither `create` nor `list` nor a path parameter stays singular (`Balance`, `TaxSettings`).
 `StripeClient` itself is hand-written and holds only the `api`; `portalSessions` is a deprecated
-alias of `billingPortalSessions`.
+alias of `billingPortalSessions`, kept in the hand-written `StripeClient+Deprecated.swift`.
 
 Rules the generator enforces, and why:
 

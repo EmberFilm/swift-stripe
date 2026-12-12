@@ -150,11 +150,23 @@
    "enabled": true,
    "features": {}
   },
+  "reporting_chart": {
+   "enabled": true,
+   "features": {}
+  },
   "tax_registrations": {
    "enabled": true,
    "features": {}
   },
   "tax_settings": {
+   "enabled": true,
+   "features": {}
+  },
+  "terminal_hardware_orders": {
+   "enabled": true,
+   "features": {}
+  },
+  "terminal_hardware_shop": {
    "enabled": true,
    "features": {}
   }

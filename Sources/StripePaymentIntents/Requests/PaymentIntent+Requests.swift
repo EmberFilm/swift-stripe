@@ -382,17 +382,864 @@ extension Stripe.PaymentIntents.PaymentIntent.Capture {
         }
 
         public struct PaymentDetails: Codable, Hashable, Sendable {
+            /// Car rental data for this PaymentIntent.
+            public var carRentalData: Stripe.Clearable<[CarRentalData]>?
             /// A unique value to identify the customer.
             public var customerReference: String?
+            /// Lodging data for this PaymentIntent.
+            public var lodgingData: Stripe.Clearable<[LodgingData]>?
             /// A unique value assigned by the business to identify the transaction.
             public var orderReference: String?
 
             public init(
+                carRentalData: Stripe.Clearable<[CarRentalData]>? = nil,
                 customerReference: String? = nil,
+                lodgingData: Stripe.Clearable<[LodgingData]>? = nil,
                 orderReference: String? = nil
             ) {
+                self.carRentalData = carRentalData
                 self.customerReference = customerReference
+                self.lodgingData = lodgingData
                 self.orderReference = orderReference
+            }
+
+            public struct CarRentalData: Codable, Hashable, Sendable {
+                /// Affiliate (such as travel agency) details for the rental.
+                public var affiliate: Affiliate?
+                /// Booking confirmation number for the car rental.
+                public var bookingNumber: String?
+                /// Name of the car rental company.
+                public var carrierName: String?
+                /// Customer service phone number for the car rental company.
+                public var customerServicePhoneNumber: String?
+                /// Number of days the car is being rented.
+                public var daysRented: Int?
+                /// Distance details for the rental.
+                public var distance: Distance?
+                /// List of drivers for the rental.
+                public var drivers: [Drivers]?
+                /// Drop-off location details.
+                public var dropOff: DropOff
+                /// Insurance details for the rental.
+                public var insurances: [Insurances]?
+                /// Indicates if the customer was a no-show.
+                public var noShowIndicator: Bool?
+                /// Pickup location details.
+                public var pickup: Pickup
+                /// Name of the person renting the vehicle.
+                public var renterName: String?
+                /// Total cost breakdown for the rental.
+                public var total: Total
+                /// Vehicle details for the rental.
+                public var vehicle: Vehicle?
+
+                public init(
+                    affiliate: Affiliate? = nil,
+                    bookingNumber: String? = nil,
+                    carrierName: String? = nil,
+                    customerServicePhoneNumber: String? = nil,
+                    daysRented: Int? = nil,
+                    distance: Distance? = nil,
+                    drivers: [Drivers]? = nil,
+                    dropOff: DropOff,
+                    insurances: [Insurances]? = nil,
+                    noShowIndicator: Bool? = nil,
+                    pickup: Pickup,
+                    renterName: String? = nil,
+                    total: Total,
+                    vehicle: Vehicle? = nil
+                ) {
+                    self.affiliate = affiliate
+                    self.bookingNumber = bookingNumber
+                    self.carrierName = carrierName
+                    self.customerServicePhoneNumber = customerServicePhoneNumber
+                    self.daysRented = daysRented
+                    self.distance = distance
+                    self.drivers = drivers
+                    self.dropOff = dropOff
+                    self.insurances = insurances
+                    self.noShowIndicator = noShowIndicator
+                    self.pickup = pickup
+                    self.renterName = renterName
+                    self.total = total
+                    self.vehicle = vehicle
+                }
+
+                /// Affiliate (such as travel agency) details for the rental.
+                public struct Affiliate: Codable, Hashable, Sendable {
+                    /// Affiliate partner code.
+                    public var code: String?
+                    /// Name of affiliate partner.
+                    public var name: String?
+
+                    public init(
+                        code: String? = nil,
+                        name: String? = nil
+                    ) {
+                        self.code = code
+                        self.name = name
+                    }
+                }
+
+                /// Distance details for the rental.
+                public struct Distance: Codable, Hashable, Sendable {
+                    /// Distance traveled.
+                    public var amount: Int
+                    /// Unit of measurement for the distance traveled.
+                    public var unit: Unit
+
+                    public init(
+                        amount: Int,
+                        unit: Unit
+                    ) {
+                        self.amount = amount
+                        self.unit = unit
+                    }
+
+                    public enum Unit: String, Codable, Hashable, Sendable {
+                        case kilometers
+                        case miles
+                    }
+                }
+
+                public struct Drivers: Codable, Hashable, Sendable {
+                    /// Driver's date of birth.
+                    public var dateOfBirth: DateOfBirth?
+                    /// Driver's identification number.
+                    public var driverIdentificationNumber: String?
+                    /// Driver's tax number.
+                    public var driverTaxNumber: String?
+                    /// Driver's full name.
+                    public var name: String
+
+                    public init(
+                        dateOfBirth: DateOfBirth? = nil,
+                        driverIdentificationNumber: String? = nil,
+                        driverTaxNumber: String? = nil,
+                        name: String
+                    ) {
+                        self.dateOfBirth = dateOfBirth
+                        self.driverIdentificationNumber = driverIdentificationNumber
+                        self.driverTaxNumber = driverTaxNumber
+                        self.name = name
+                    }
+
+                    /// Driver's date of birth.
+                    public struct DateOfBirth: Codable, Hashable, Sendable {
+                        /// Day of birth (1-31).
+                        public var day: Int
+                        /// Month of birth (1-12).
+                        public var month: Int
+                        /// Year of birth (must be greater than 1900).
+                        public var year: Int
+
+                        public init(
+                            day: Int,
+                            month: Int,
+                            year: Int
+                        ) {
+                            self.day = day
+                            self.month = month
+                            self.year = year
+                        }
+                    }
+                }
+
+                /// Drop-off location details.
+                public struct DropOff: Codable, Hashable, Sendable {
+                    /// Address of the rental location.
+                    public var address: Address
+                    /// Location name.
+                    public var locationName: String?
+                    /// Timestamp for the location.
+                    public var time: Date
+
+                    public init(
+                        address: Address,
+                        locationName: String? = nil,
+                        time: Date
+                    ) {
+                        self.address = address
+                        self.locationName = locationName
+                        self.time = time
+                    }
+
+                    /// Address of the rental location.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                public struct Insurances: Codable, Hashable, Sendable {
+                    /// Amount of the insurance coverage in cents.
+                    public var amount: Int
+                    /// Currency of the insurance amount.
+                    public var currency: Stripe.Currency?
+                    /// Name of the insurance company.
+                    public var insuranceCompanyName: String?
+                    /// Type of insurance coverage.
+                    public var insuranceType: InsuranceType
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        insuranceCompanyName: String? = nil,
+                        insuranceType: InsuranceType
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.insuranceCompanyName = insuranceCompanyName
+                        self.insuranceType = insuranceType
+                    }
+
+                    public enum InsuranceType: String, Codable, Hashable, Sendable {
+                        case liabilitySupplement = "liability_supplement"
+                        case lossDamageWaiver = "loss_damage_waiver"
+                        case other
+                        case partialDamageWaiver = "partial_damage_waiver"
+                        case personalAccident = "personal_accident"
+                        case personalEffects = "personal_effects"
+                    }
+                }
+
+                /// Pickup location details.
+                public struct Pickup: Codable, Hashable, Sendable {
+                    /// Address of the rental location.
+                    public var address: Address
+                    /// Location name.
+                    public var locationName: String?
+                    /// Timestamp for the location.
+                    public var time: Date
+
+                    public init(
+                        address: Address,
+                        locationName: String? = nil,
+                        time: Date
+                    ) {
+                        self.address = address
+                        self.locationName = locationName
+                        self.time = time
+                    }
+
+                    /// Address of the rental location.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                /// Total cost breakdown for the rental.
+                public struct Total: Codable, Hashable, Sendable {
+                    /// Total amount in cents.
+                    public var amount: Int
+                    /// Currency of the amount.
+                    public var currency: Stripe.Currency?
+                    /// Discount details for the rental.
+                    public var discounts: Discounts?
+                    /// Additional charges for the rental.
+                    public var extraCharges: [ExtraCharges]?
+                    /// Rate per unit for the rental.
+                    public var ratePerUnit: Int?
+                    /// Unit of measurement for the rate.
+                    public var rateUnit: RateUnit?
+                    /// Tax breakdown for the rental.
+                    public var tax: Tax?
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        discounts: Discounts? = nil,
+                        extraCharges: [ExtraCharges]? = nil,
+                        ratePerUnit: Int? = nil,
+                        rateUnit: RateUnit? = nil,
+                        tax: Tax? = nil
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.discounts = discounts
+                        self.extraCharges = extraCharges
+                        self.ratePerUnit = ratePerUnit
+                        self.rateUnit = rateUnit
+                        self.tax = tax
+                    }
+
+                    public enum RateUnit: String, Codable, Hashable, Sendable {
+                        case days
+                        case kilometers
+                        case miles
+                        case months
+                        case weeks
+                    }
+
+                    /// Discount details for the rental.
+                    public struct Discounts: Codable, Hashable, Sendable {
+                        /// Corporate client discount code.
+                        public var corporateClientCode: String?
+                        /// Coupon code applied to the rental.
+                        public var coupon: String?
+                        /// Maximum number of free miles or kilometers included.
+                        public var maximumFreeMilesOrKilometers: Int?
+
+                        public init(
+                            corporateClientCode: String? = nil,
+                            coupon: String? = nil,
+                            maximumFreeMilesOrKilometers: Int? = nil
+                        ) {
+                            self.corporateClientCode = corporateClientCode
+                            self.coupon = coupon
+                            self.maximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+                        }
+                    }
+
+                    public struct ExtraCharges: Codable, Hashable, Sendable {
+                        /// Amount of the extra charge in cents.
+                        public var amount: Int
+                        /// Type of extra charge.
+                        public var `type`: Type
+
+                        public init(
+                            amount: Int,
+                            `type`: Type
+                        ) {
+                            self.amount = amount
+                            self.`type` = `type`
+                        }
+
+                        public enum `Type`: String, Codable, Hashable, Sendable {
+                            case extraMileage = "extra_mileage"
+                            case gas
+                            case gps
+                            case lateCharge = "late_charge"
+                            case oneWayDropOff = "one_way_drop_off"
+                            case other
+                            case parking
+                            case phone
+                            case regularMileage = "regular_mileage"
+                            case towing
+                        }
+                    }
+
+                    /// Tax breakdown for the rental.
+                    public struct Tax: Codable, Hashable, Sendable {
+                        /// Indicates if the transaction is tax exempt.
+                        public var taxExemptIndicator: Bool?
+                        /// Array of tax details.
+                        public var taxItems: [TaxItems]?
+
+                        public init(
+                            taxExemptIndicator: Bool? = nil,
+                            taxItems: [TaxItems]? = nil
+                        ) {
+                            self.taxExemptIndicator = taxExemptIndicator
+                            self.taxItems = taxItems
+                        }
+
+                        public struct TaxItems: Codable, Hashable, Sendable {
+                            /// Tax amount.
+                            public var amount: Int?
+                            /// Tax rate applied.
+                            public var rate: Int?
+                            /// Type of tax applied.
+                            public var `type`: String?
+
+                            public init(
+                                amount: Int? = nil,
+                                rate: Int? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self.amount = amount
+                                self.rate = rate
+                                self.`type` = `type`
+                            }
+                        }
+                    }
+                }
+
+                /// Vehicle details for the rental.
+                public struct Vehicle: Codable, Hashable, Sendable {
+                    /// Make of the rental vehicle.
+                    public var make: String?
+                    /// Model of the rental vehicle.
+                    public var model: String?
+                    /// Odometer reading at the time of rental.
+                    public var odometer: Int?
+                    /// Type of the rental vehicle.
+                    public var `type`: Type?
+                    /// Class of the rental vehicle.
+                    public var vehicleClass: VehicleClass?
+                    /// Vehicle identification number (VIN).
+                    public var vehicleIdentificationNumber: String?
+
+                    public init(
+                        make: String? = nil,
+                        model: String? = nil,
+                        odometer: Int? = nil,
+                        `type`: Type? = nil,
+                        vehicleClass: VehicleClass? = nil,
+                        vehicleIdentificationNumber: String? = nil
+                    ) {
+                        self.make = make
+                        self.model = model
+                        self.odometer = odometer
+                        self.`type` = `type`
+                        self.vehicleClass = vehicleClass
+                        self.vehicleIdentificationNumber = vehicleIdentificationNumber
+                    }
+
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case cargoVan = "cargo_van"
+                        case compact
+                        case economy
+                        case exotic
+                        case exoticSuv = "exotic_suv"
+                        case fifteenPassengerVan = "fifteen_passenger_van"
+                        case fourWheelDrive = "four_wheel_drive"
+                        case fullSize = "full_size"
+                        case intermediate
+                        case largeSuv = "large_suv"
+                        case largeTruck = "large_truck"
+                        case luxury
+                        case mediumSuv = "medium_suv"
+                        case midsize
+                        case mini
+                        case minivan
+                        case miscellaneous
+                        case moped
+                        case movingVan = "moving_van"
+                        case premium
+                        case regular
+                        case smallMediumTruck = "small_medium_truck"
+                        case smallSuv = "small_suv"
+                        case special
+                        case standard
+                        case stretch
+                        case subcompact
+                        case taxi
+                        case twelveFootTruck = "twelve_foot_truck"
+                        case twelvePassengerVan = "twelve_passenger_van"
+                        case twentyFootTruck = "twenty_foot_truck"
+                        case twentyFourFootTruck = "twenty_four_foot_truck"
+                        case twentySixFootTruck = "twenty_six_foot_truck"
+                        case unique
+                    }
+
+                    public enum VehicleClass: String, Codable, Hashable, Sendable {
+                        case business
+                        case economy
+                        case firstClass = "first_class"
+                        case premiumEconomy = "premium_economy"
+                    }
+                }
+            }
+
+            public struct LodgingData: Codable, Hashable, Sendable {
+                /// Accommodation details for the lodging.
+                public var accommodation: Accommodation?
+                /// Affiliate details if applicable.
+                public var affiliate: Affiliate?
+                /// Booking confirmation number for the lodging.
+                public var bookingNumber: String?
+                /// Check-in date.
+                public var checkinAt: Date
+                /// Check-out date.
+                public var checkoutAt: Date
+                /// Customer service phone number for the lodging company.
+                public var customerServicePhoneNumber: String?
+                /// Whether the lodging is compliant with any hotel fire safety regulations.
+                public var fireSafetyActComplianceIndicator: Bool?
+                /// List of guests for the lodging.
+                public var guests: [Guests]?
+                /// Host details for the lodging.
+                public var host: Host?
+                /// List of insurances for the lodging.
+                public var insurances: [Insurances]?
+                /// Whether the renter is a no-show.
+                public var noShowIndicator: Bool?
+                /// Renter ID number for the lodging.
+                public var renterIdNumber: String?
+                /// Renter name for the lodging.
+                public var renterName: String?
+                /// Total details for the lodging.
+                public var total: Total
+
+                public init(
+                    accommodation: Accommodation? = nil,
+                    affiliate: Affiliate? = nil,
+                    bookingNumber: String? = nil,
+                    checkinAt: Date,
+                    checkoutAt: Date,
+                    customerServicePhoneNumber: String? = nil,
+                    fireSafetyActComplianceIndicator: Bool? = nil,
+                    guests: [Guests]? = nil,
+                    host: Host? = nil,
+                    insurances: [Insurances]? = nil,
+                    noShowIndicator: Bool? = nil,
+                    renterIdNumber: String? = nil,
+                    renterName: String? = nil,
+                    total: Total
+                ) {
+                    self.accommodation = accommodation
+                    self.affiliate = affiliate
+                    self.bookingNumber = bookingNumber
+                    self.checkinAt = checkinAt
+                    self.checkoutAt = checkoutAt
+                    self.customerServicePhoneNumber = customerServicePhoneNumber
+                    self.fireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+                    self.guests = guests
+                    self.host = host
+                    self.insurances = insurances
+                    self.noShowIndicator = noShowIndicator
+                    self.renterIdNumber = renterIdNumber
+                    self.renterName = renterName
+                    self.total = total
+                }
+
+                /// Accommodation details for the lodging.
+                public struct Accommodation: Codable, Hashable, Sendable {
+                    /// Type of accommodation.
+                    public var accommodationType: AccommodationType?
+                    /// Bed type.
+                    public var bedType: String?
+                    /// Daily accommodation rate in cents.
+                    public var dailyRateAmount: Int?
+                    /// Number of nights.
+                    public var nights: Int?
+                    /// Number of rooms, cabanas, apartments, and so on.
+                    public var numberOfRooms: Int?
+                    /// Rate type.
+                    public var rateType: String?
+                    /// Whether smoking is allowed.
+                    public var smokingIndicator: Bool?
+
+                    public init(
+                        accommodationType: AccommodationType? = nil,
+                        bedType: String? = nil,
+                        dailyRateAmount: Int? = nil,
+                        nights: Int? = nil,
+                        numberOfRooms: Int? = nil,
+                        rateType: String? = nil,
+                        smokingIndicator: Bool? = nil
+                    ) {
+                        self.accommodationType = accommodationType
+                        self.bedType = bedType
+                        self.dailyRateAmount = dailyRateAmount
+                        self.nights = nights
+                        self.numberOfRooms = numberOfRooms
+                        self.rateType = rateType
+                        self.smokingIndicator = smokingIndicator
+                    }
+
+                    public enum AccommodationType: String, Codable, Hashable, Sendable {
+                        case apartment
+                        case cabana
+                        case house
+                        case penthouse
+                        case room
+                        case standard
+                        case suite
+                        case villa
+                    }
+                }
+
+                /// Affiliate details if applicable.
+                public struct Affiliate: Codable, Hashable, Sendable {
+                    /// Affiliate partner code.
+                    public var code: String?
+                    /// Affiliate partner name.
+                    public var name: String?
+
+                    public init(
+                        code: String? = nil,
+                        name: String? = nil
+                    ) {
+                        self.code = code
+                        self.name = name
+                    }
+                }
+
+                public struct Guests: Codable, Hashable, Sendable {
+                    /// Guest's full name.
+                    public var name: String
+
+                    public init(
+                        name: String
+                    ) {
+                        self.name = name
+                    }
+                }
+
+                /// Host details for the lodging.
+                public struct Host: Codable, Hashable, Sendable {
+                    /// Address of the host.
+                    public var address: Address?
+                    /// Host's country of domicile.
+                    public var countryOfDomicile: String?
+                    /// Reference number for the host.
+                    public var hostReference: String?
+                    /// Type of host.
+                    public var hostType: HostType?
+                    /// Name of the lodging property or host.
+                    public var name: String?
+                    /// Total number of reservations for the host.
+                    public var numberOfReservations: Int?
+                    /// Property phone number.
+                    public var propertyPhoneNumber: String?
+                    /// Host's registration date.
+                    public var registeredAt: Date?
+
+                    public init(
+                        address: Address? = nil,
+                        countryOfDomicile: String? = nil,
+                        hostReference: String? = nil,
+                        hostType: HostType? = nil,
+                        name: String? = nil,
+                        numberOfReservations: Int? = nil,
+                        propertyPhoneNumber: String? = nil,
+                        registeredAt: Date? = nil
+                    ) {
+                        self.address = address
+                        self.countryOfDomicile = countryOfDomicile
+                        self.hostReference = hostReference
+                        self.hostType = hostType
+                        self.name = name
+                        self.numberOfReservations = numberOfReservations
+                        self.propertyPhoneNumber = propertyPhoneNumber
+                        self.registeredAt = registeredAt
+                    }
+
+                    public enum HostType: String, Codable, Hashable, Sendable {
+                        case hostel
+                        case hotel
+                        case owner
+                        case rentalAgency = "rental_agency"
+                    }
+
+                    /// Address of the host.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                public struct Insurances: Codable, Hashable, Sendable {
+                    /// Price of the insurance coverage in cents.
+                    public var amount: Int
+                    /// Currency of the insurance amount.
+                    public var currency: Stripe.Currency?
+                    /// Name of the insurance company.
+                    public var insuranceCompanyName: String?
+                    /// Type of insurance coverage.
+                    public var insuranceType: InsuranceType
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        insuranceCompanyName: String? = nil,
+                        insuranceType: InsuranceType
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.insuranceCompanyName = insuranceCompanyName
+                        self.insuranceType = insuranceType
+                    }
+
+                    public enum InsuranceType: String, Codable, Hashable, Sendable {
+                        case bankruptcy
+                        case cancelation
+                        case emergency
+                        case medical
+                    }
+                }
+
+                /// Total details for the lodging.
+                public struct Total: Codable, Hashable, Sendable {
+                    /// Total price of the lodging reservation in cents.
+                    public var amount: Int
+                    /// Cash advances in cents.
+                    public var cashAdvances: Int?
+                    /// Currency of the total amount.
+                    public var currency: Stripe.Currency?
+                    /// Discount details for the lodging.
+                    public var discounts: Discounts?
+                    /// Additional charges for the lodging.
+                    public var extraCharges: [ExtraCharges]?
+                    /// Prepaid amount in cents.
+                    public var prepaidAmount: Int?
+                    /// Tax breakdown for the lodging reservation.
+                    public var tax: Tax?
+
+                    public init(
+                        amount: Int,
+                        cashAdvances: Int? = nil,
+                        currency: Stripe.Currency? = nil,
+                        discounts: Discounts? = nil,
+                        extraCharges: [ExtraCharges]? = nil,
+                        prepaidAmount: Int? = nil,
+                        tax: Tax? = nil
+                    ) {
+                        self.amount = amount
+                        self.cashAdvances = cashAdvances
+                        self.currency = currency
+                        self.discounts = discounts
+                        self.extraCharges = extraCharges
+                        self.prepaidAmount = prepaidAmount
+                        self.tax = tax
+                    }
+
+                    /// Discount details for the lodging.
+                    public struct Discounts: Codable, Hashable, Sendable {
+                        /// Corporate client discount code.
+                        public var corporateClientCode: String?
+                        /// Coupon code.
+                        public var coupon: String?
+
+                        public init(
+                            corporateClientCode: String? = nil,
+                            coupon: String? = nil
+                        ) {
+                            self.corporateClientCode = corporateClientCode
+                            self.coupon = coupon
+                        }
+                    }
+
+                    public struct ExtraCharges: Codable, Hashable, Sendable {
+                        /// Amount of the extra charge in cents.
+                        public var amount: Int?
+                        /// Type of extra charge.
+                        public var `type`: Type?
+
+                        public init(
+                            amount: Int? = nil,
+                            `type`: Type? = nil
+                        ) {
+                            self.amount = amount
+                            self.`type` = `type`
+                        }
+
+                        public enum `Type`: String, Codable, Hashable, Sendable {
+                            case giftShop = "gift_shop"
+                            case laundry
+                            case miniBar = "mini_bar"
+                            case other
+                            case phone
+                            case restaurant
+                        }
+                    }
+
+                    /// Tax breakdown for the lodging reservation.
+                    public struct Tax: Codable, Hashable, Sendable {
+                        /// Indicates whether the transaction is tax exempt.
+                        public var taxExemptIndicator: Bool?
+                        /// Tax details.
+                        public var taxItems: [TaxItems]?
+
+                        public init(
+                            taxExemptIndicator: Bool? = nil,
+                            taxItems: [TaxItems]? = nil
+                        ) {
+                            self.taxExemptIndicator = taxExemptIndicator
+                            self.taxItems = taxItems
+                        }
+
+                        public struct TaxItems: Codable, Hashable, Sendable {
+                            /// Tax amount in cents.
+                            public var amount: Int?
+                            /// Tax rate.
+                            public var rate: Int?
+                            /// Type of tax applied.
+                            public var `type`: String?
+
+                            public init(
+                                amount: Int? = nil,
+                                rate: Int? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self.amount = amount
+                                self.rate = rate
+                                self.`type` = `type`
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -440,14 +1287,12 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
         public var offSession: OffSession?
         /// Provides industry-specific information about the charge.
         public var paymentDetails: Stripe.Clearable<PaymentDetails>?
-        /// ID of the payment method (a PaymentMethod, Card, or compatible Source object) to attach to this PaymentIntent.
+        /// The ID of a PaymentMethod to attach to this PaymentIntent.
         public var paymentMethod: String?
         /// If provided, this hash will be used to create a PaymentMethod.
         public var paymentMethodData: PaymentMethodData?
         /// Payment method-specific configuration for this PaymentIntent.
         public var paymentMethodOptions: PaymentMethodOptions?
-        /// The list of payment method types (for example, a card) that this PaymentIntent can use.
-        public var paymentMethodTypes: [String]?
         /// Options to configure Radar.
         public var radarOptions: RadarOptions?
         /// Email address that the receipt for the resulting payment will be sent to.
@@ -478,7 +1323,6 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             paymentMethod: String? = nil,
             paymentMethodData: PaymentMethodData? = nil,
             paymentMethodOptions: PaymentMethodOptions? = nil,
-            paymentMethodTypes: [String]? = nil,
             radarOptions: RadarOptions? = nil,
             receiptEmail: String? = nil,
             returnUrl: String? = nil,
@@ -502,7 +1346,6 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             self.paymentMethod = paymentMethod
             self.paymentMethodData = paymentMethodData
             self.paymentMethodOptions = paymentMethodOptions
-            self.paymentMethodTypes = paymentMethodTypes
             self.radarOptions = radarOptions
             self.receiptEmail = receiptEmail
             self.returnUrl = returnUrl
@@ -528,6 +1371,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             case boleto
             case capchasePay = "capchase_pay"
             case card
+            case cardPresent = "card_present"
             case cashapp
             case checkScan = "check_scan"
             case clickToPay = "click_to_pay"
@@ -548,6 +1392,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             case grabpay
             case idBankTransfer = "id_bank_transfer"
             case ideal
+            case interacPresent = "interac_present"
             case kakaoPay = "kakao_pay"
             case klarna
             case knet
@@ -655,6 +1500,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -663,6 +1509,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             case satispay
             case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -1012,17 +1859,864 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
         }
 
         public struct PaymentDetails: Codable, Hashable, Sendable {
+            /// Car rental data for this PaymentIntent.
+            public var carRentalData: Stripe.Clearable<[CarRentalData]>?
             /// A unique value to identify the customer.
             public var customerReference: String?
+            /// Lodging data for this PaymentIntent.
+            public var lodgingData: Stripe.Clearable<[LodgingData]>?
             /// A unique value assigned by the business to identify the transaction.
             public var orderReference: String?
 
             public init(
+                carRentalData: Stripe.Clearable<[CarRentalData]>? = nil,
                 customerReference: String? = nil,
+                lodgingData: Stripe.Clearable<[LodgingData]>? = nil,
                 orderReference: String? = nil
             ) {
+                self.carRentalData = carRentalData
                 self.customerReference = customerReference
+                self.lodgingData = lodgingData
                 self.orderReference = orderReference
+            }
+
+            public struct CarRentalData: Codable, Hashable, Sendable {
+                /// Affiliate (such as travel agency) details for the rental.
+                public var affiliate: Affiliate?
+                /// Booking confirmation number for the car rental.
+                public var bookingNumber: String?
+                /// Name of the car rental company.
+                public var carrierName: String?
+                /// Customer service phone number for the car rental company.
+                public var customerServicePhoneNumber: String?
+                /// Number of days the car is being rented.
+                public var daysRented: Int?
+                /// Distance details for the rental.
+                public var distance: Distance?
+                /// List of drivers for the rental.
+                public var drivers: [Drivers]?
+                /// Drop-off location details.
+                public var dropOff: DropOff
+                /// Insurance details for the rental.
+                public var insurances: [Insurances]?
+                /// Indicates if the customer was a no-show.
+                public var noShowIndicator: Bool?
+                /// Pickup location details.
+                public var pickup: Pickup
+                /// Name of the person renting the vehicle.
+                public var renterName: String?
+                /// Total cost breakdown for the rental.
+                public var total: Total
+                /// Vehicle details for the rental.
+                public var vehicle: Vehicle?
+
+                public init(
+                    affiliate: Affiliate? = nil,
+                    bookingNumber: String? = nil,
+                    carrierName: String? = nil,
+                    customerServicePhoneNumber: String? = nil,
+                    daysRented: Int? = nil,
+                    distance: Distance? = nil,
+                    drivers: [Drivers]? = nil,
+                    dropOff: DropOff,
+                    insurances: [Insurances]? = nil,
+                    noShowIndicator: Bool? = nil,
+                    pickup: Pickup,
+                    renterName: String? = nil,
+                    total: Total,
+                    vehicle: Vehicle? = nil
+                ) {
+                    self.affiliate = affiliate
+                    self.bookingNumber = bookingNumber
+                    self.carrierName = carrierName
+                    self.customerServicePhoneNumber = customerServicePhoneNumber
+                    self.daysRented = daysRented
+                    self.distance = distance
+                    self.drivers = drivers
+                    self.dropOff = dropOff
+                    self.insurances = insurances
+                    self.noShowIndicator = noShowIndicator
+                    self.pickup = pickup
+                    self.renterName = renterName
+                    self.total = total
+                    self.vehicle = vehicle
+                }
+
+                /// Affiliate (such as travel agency) details for the rental.
+                public struct Affiliate: Codable, Hashable, Sendable {
+                    /// Affiliate partner code.
+                    public var code: String?
+                    /// Name of affiliate partner.
+                    public var name: String?
+
+                    public init(
+                        code: String? = nil,
+                        name: String? = nil
+                    ) {
+                        self.code = code
+                        self.name = name
+                    }
+                }
+
+                /// Distance details for the rental.
+                public struct Distance: Codable, Hashable, Sendable {
+                    /// Distance traveled.
+                    public var amount: Int
+                    /// Unit of measurement for the distance traveled.
+                    public var unit: Unit
+
+                    public init(
+                        amount: Int,
+                        unit: Unit
+                    ) {
+                        self.amount = amount
+                        self.unit = unit
+                    }
+
+                    public enum Unit: String, Codable, Hashable, Sendable {
+                        case kilometers
+                        case miles
+                    }
+                }
+
+                public struct Drivers: Codable, Hashable, Sendable {
+                    /// Driver's date of birth.
+                    public var dateOfBirth: DateOfBirth?
+                    /// Driver's identification number.
+                    public var driverIdentificationNumber: String?
+                    /// Driver's tax number.
+                    public var driverTaxNumber: String?
+                    /// Driver's full name.
+                    public var name: String
+
+                    public init(
+                        dateOfBirth: DateOfBirth? = nil,
+                        driverIdentificationNumber: String? = nil,
+                        driverTaxNumber: String? = nil,
+                        name: String
+                    ) {
+                        self.dateOfBirth = dateOfBirth
+                        self.driverIdentificationNumber = driverIdentificationNumber
+                        self.driverTaxNumber = driverTaxNumber
+                        self.name = name
+                    }
+
+                    /// Driver's date of birth.
+                    public struct DateOfBirth: Codable, Hashable, Sendable {
+                        /// Day of birth (1-31).
+                        public var day: Int
+                        /// Month of birth (1-12).
+                        public var month: Int
+                        /// Year of birth (must be greater than 1900).
+                        public var year: Int
+
+                        public init(
+                            day: Int,
+                            month: Int,
+                            year: Int
+                        ) {
+                            self.day = day
+                            self.month = month
+                            self.year = year
+                        }
+                    }
+                }
+
+                /// Drop-off location details.
+                public struct DropOff: Codable, Hashable, Sendable {
+                    /// Address of the rental location.
+                    public var address: Address
+                    /// Location name.
+                    public var locationName: String?
+                    /// Timestamp for the location.
+                    public var time: Date
+
+                    public init(
+                        address: Address,
+                        locationName: String? = nil,
+                        time: Date
+                    ) {
+                        self.address = address
+                        self.locationName = locationName
+                        self.time = time
+                    }
+
+                    /// Address of the rental location.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                public struct Insurances: Codable, Hashable, Sendable {
+                    /// Amount of the insurance coverage in cents.
+                    public var amount: Int
+                    /// Currency of the insurance amount.
+                    public var currency: Stripe.Currency?
+                    /// Name of the insurance company.
+                    public var insuranceCompanyName: String?
+                    /// Type of insurance coverage.
+                    public var insuranceType: InsuranceType
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        insuranceCompanyName: String? = nil,
+                        insuranceType: InsuranceType
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.insuranceCompanyName = insuranceCompanyName
+                        self.insuranceType = insuranceType
+                    }
+
+                    public enum InsuranceType: String, Codable, Hashable, Sendable {
+                        case liabilitySupplement = "liability_supplement"
+                        case lossDamageWaiver = "loss_damage_waiver"
+                        case other
+                        case partialDamageWaiver = "partial_damage_waiver"
+                        case personalAccident = "personal_accident"
+                        case personalEffects = "personal_effects"
+                    }
+                }
+
+                /// Pickup location details.
+                public struct Pickup: Codable, Hashable, Sendable {
+                    /// Address of the rental location.
+                    public var address: Address
+                    /// Location name.
+                    public var locationName: String?
+                    /// Timestamp for the location.
+                    public var time: Date
+
+                    public init(
+                        address: Address,
+                        locationName: String? = nil,
+                        time: Date
+                    ) {
+                        self.address = address
+                        self.locationName = locationName
+                        self.time = time
+                    }
+
+                    /// Address of the rental location.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                /// Total cost breakdown for the rental.
+                public struct Total: Codable, Hashable, Sendable {
+                    /// Total amount in cents.
+                    public var amount: Int
+                    /// Currency of the amount.
+                    public var currency: Stripe.Currency?
+                    /// Discount details for the rental.
+                    public var discounts: Discounts?
+                    /// Additional charges for the rental.
+                    public var extraCharges: [ExtraCharges]?
+                    /// Rate per unit for the rental.
+                    public var ratePerUnit: Int?
+                    /// Unit of measurement for the rate.
+                    public var rateUnit: RateUnit?
+                    /// Tax breakdown for the rental.
+                    public var tax: Tax?
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        discounts: Discounts? = nil,
+                        extraCharges: [ExtraCharges]? = nil,
+                        ratePerUnit: Int? = nil,
+                        rateUnit: RateUnit? = nil,
+                        tax: Tax? = nil
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.discounts = discounts
+                        self.extraCharges = extraCharges
+                        self.ratePerUnit = ratePerUnit
+                        self.rateUnit = rateUnit
+                        self.tax = tax
+                    }
+
+                    public enum RateUnit: String, Codable, Hashable, Sendable {
+                        case days
+                        case kilometers
+                        case miles
+                        case months
+                        case weeks
+                    }
+
+                    /// Discount details for the rental.
+                    public struct Discounts: Codable, Hashable, Sendable {
+                        /// Corporate client discount code.
+                        public var corporateClientCode: String?
+                        /// Coupon code applied to the rental.
+                        public var coupon: String?
+                        /// Maximum number of free miles or kilometers included.
+                        public var maximumFreeMilesOrKilometers: Int?
+
+                        public init(
+                            corporateClientCode: String? = nil,
+                            coupon: String? = nil,
+                            maximumFreeMilesOrKilometers: Int? = nil
+                        ) {
+                            self.corporateClientCode = corporateClientCode
+                            self.coupon = coupon
+                            self.maximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+                        }
+                    }
+
+                    public struct ExtraCharges: Codable, Hashable, Sendable {
+                        /// Amount of the extra charge in cents.
+                        public var amount: Int
+                        /// Type of extra charge.
+                        public var `type`: Type
+
+                        public init(
+                            amount: Int,
+                            `type`: Type
+                        ) {
+                            self.amount = amount
+                            self.`type` = `type`
+                        }
+
+                        public enum `Type`: String, Codable, Hashable, Sendable {
+                            case extraMileage = "extra_mileage"
+                            case gas
+                            case gps
+                            case lateCharge = "late_charge"
+                            case oneWayDropOff = "one_way_drop_off"
+                            case other
+                            case parking
+                            case phone
+                            case regularMileage = "regular_mileage"
+                            case towing
+                        }
+                    }
+
+                    /// Tax breakdown for the rental.
+                    public struct Tax: Codable, Hashable, Sendable {
+                        /// Indicates if the transaction is tax exempt.
+                        public var taxExemptIndicator: Bool?
+                        /// Array of tax details.
+                        public var taxItems: [TaxItems]?
+
+                        public init(
+                            taxExemptIndicator: Bool? = nil,
+                            taxItems: [TaxItems]? = nil
+                        ) {
+                            self.taxExemptIndicator = taxExemptIndicator
+                            self.taxItems = taxItems
+                        }
+
+                        public struct TaxItems: Codable, Hashable, Sendable {
+                            /// Tax amount.
+                            public var amount: Int?
+                            /// Tax rate applied.
+                            public var rate: Int?
+                            /// Type of tax applied.
+                            public var `type`: String?
+
+                            public init(
+                                amount: Int? = nil,
+                                rate: Int? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self.amount = amount
+                                self.rate = rate
+                                self.`type` = `type`
+                            }
+                        }
+                    }
+                }
+
+                /// Vehicle details for the rental.
+                public struct Vehicle: Codable, Hashable, Sendable {
+                    /// Make of the rental vehicle.
+                    public var make: String?
+                    /// Model of the rental vehicle.
+                    public var model: String?
+                    /// Odometer reading at the time of rental.
+                    public var odometer: Int?
+                    /// Type of the rental vehicle.
+                    public var `type`: Type?
+                    /// Class of the rental vehicle.
+                    public var vehicleClass: VehicleClass?
+                    /// Vehicle identification number (VIN).
+                    public var vehicleIdentificationNumber: String?
+
+                    public init(
+                        make: String? = nil,
+                        model: String? = nil,
+                        odometer: Int? = nil,
+                        `type`: Type? = nil,
+                        vehicleClass: VehicleClass? = nil,
+                        vehicleIdentificationNumber: String? = nil
+                    ) {
+                        self.make = make
+                        self.model = model
+                        self.odometer = odometer
+                        self.`type` = `type`
+                        self.vehicleClass = vehicleClass
+                        self.vehicleIdentificationNumber = vehicleIdentificationNumber
+                    }
+
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case cargoVan = "cargo_van"
+                        case compact
+                        case economy
+                        case exotic
+                        case exoticSuv = "exotic_suv"
+                        case fifteenPassengerVan = "fifteen_passenger_van"
+                        case fourWheelDrive = "four_wheel_drive"
+                        case fullSize = "full_size"
+                        case intermediate
+                        case largeSuv = "large_suv"
+                        case largeTruck = "large_truck"
+                        case luxury
+                        case mediumSuv = "medium_suv"
+                        case midsize
+                        case mini
+                        case minivan
+                        case miscellaneous
+                        case moped
+                        case movingVan = "moving_van"
+                        case premium
+                        case regular
+                        case smallMediumTruck = "small_medium_truck"
+                        case smallSuv = "small_suv"
+                        case special
+                        case standard
+                        case stretch
+                        case subcompact
+                        case taxi
+                        case twelveFootTruck = "twelve_foot_truck"
+                        case twelvePassengerVan = "twelve_passenger_van"
+                        case twentyFootTruck = "twenty_foot_truck"
+                        case twentyFourFootTruck = "twenty_four_foot_truck"
+                        case twentySixFootTruck = "twenty_six_foot_truck"
+                        case unique
+                    }
+
+                    public enum VehicleClass: String, Codable, Hashable, Sendable {
+                        case business
+                        case economy
+                        case firstClass = "first_class"
+                        case premiumEconomy = "premium_economy"
+                    }
+                }
+            }
+
+            public struct LodgingData: Codable, Hashable, Sendable {
+                /// Accommodation details for the lodging.
+                public var accommodation: Accommodation?
+                /// Affiliate details if applicable.
+                public var affiliate: Affiliate?
+                /// Booking confirmation number for the lodging.
+                public var bookingNumber: String?
+                /// Check-in date.
+                public var checkinAt: Date
+                /// Check-out date.
+                public var checkoutAt: Date
+                /// Customer service phone number for the lodging company.
+                public var customerServicePhoneNumber: String?
+                /// Whether the lodging is compliant with any hotel fire safety regulations.
+                public var fireSafetyActComplianceIndicator: Bool?
+                /// List of guests for the lodging.
+                public var guests: [Guests]?
+                /// Host details for the lodging.
+                public var host: Host?
+                /// List of insurances for the lodging.
+                public var insurances: [Insurances]?
+                /// Whether the renter is a no-show.
+                public var noShowIndicator: Bool?
+                /// Renter ID number for the lodging.
+                public var renterIdNumber: String?
+                /// Renter name for the lodging.
+                public var renterName: String?
+                /// Total details for the lodging.
+                public var total: Total
+
+                public init(
+                    accommodation: Accommodation? = nil,
+                    affiliate: Affiliate? = nil,
+                    bookingNumber: String? = nil,
+                    checkinAt: Date,
+                    checkoutAt: Date,
+                    customerServicePhoneNumber: String? = nil,
+                    fireSafetyActComplianceIndicator: Bool? = nil,
+                    guests: [Guests]? = nil,
+                    host: Host? = nil,
+                    insurances: [Insurances]? = nil,
+                    noShowIndicator: Bool? = nil,
+                    renterIdNumber: String? = nil,
+                    renterName: String? = nil,
+                    total: Total
+                ) {
+                    self.accommodation = accommodation
+                    self.affiliate = affiliate
+                    self.bookingNumber = bookingNumber
+                    self.checkinAt = checkinAt
+                    self.checkoutAt = checkoutAt
+                    self.customerServicePhoneNumber = customerServicePhoneNumber
+                    self.fireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+                    self.guests = guests
+                    self.host = host
+                    self.insurances = insurances
+                    self.noShowIndicator = noShowIndicator
+                    self.renterIdNumber = renterIdNumber
+                    self.renterName = renterName
+                    self.total = total
+                }
+
+                /// Accommodation details for the lodging.
+                public struct Accommodation: Codable, Hashable, Sendable {
+                    /// Type of accommodation.
+                    public var accommodationType: AccommodationType?
+                    /// Bed type.
+                    public var bedType: String?
+                    /// Daily accommodation rate in cents.
+                    public var dailyRateAmount: Int?
+                    /// Number of nights.
+                    public var nights: Int?
+                    /// Number of rooms, cabanas, apartments, and so on.
+                    public var numberOfRooms: Int?
+                    /// Rate type.
+                    public var rateType: String?
+                    /// Whether smoking is allowed.
+                    public var smokingIndicator: Bool?
+
+                    public init(
+                        accommodationType: AccommodationType? = nil,
+                        bedType: String? = nil,
+                        dailyRateAmount: Int? = nil,
+                        nights: Int? = nil,
+                        numberOfRooms: Int? = nil,
+                        rateType: String? = nil,
+                        smokingIndicator: Bool? = nil
+                    ) {
+                        self.accommodationType = accommodationType
+                        self.bedType = bedType
+                        self.dailyRateAmount = dailyRateAmount
+                        self.nights = nights
+                        self.numberOfRooms = numberOfRooms
+                        self.rateType = rateType
+                        self.smokingIndicator = smokingIndicator
+                    }
+
+                    public enum AccommodationType: String, Codable, Hashable, Sendable {
+                        case apartment
+                        case cabana
+                        case house
+                        case penthouse
+                        case room
+                        case standard
+                        case suite
+                        case villa
+                    }
+                }
+
+                /// Affiliate details if applicable.
+                public struct Affiliate: Codable, Hashable, Sendable {
+                    /// Affiliate partner code.
+                    public var code: String?
+                    /// Affiliate partner name.
+                    public var name: String?
+
+                    public init(
+                        code: String? = nil,
+                        name: String? = nil
+                    ) {
+                        self.code = code
+                        self.name = name
+                    }
+                }
+
+                public struct Guests: Codable, Hashable, Sendable {
+                    /// Guest's full name.
+                    public var name: String
+
+                    public init(
+                        name: String
+                    ) {
+                        self.name = name
+                    }
+                }
+
+                /// Host details for the lodging.
+                public struct Host: Codable, Hashable, Sendable {
+                    /// Address of the host.
+                    public var address: Address?
+                    /// Host's country of domicile.
+                    public var countryOfDomicile: String?
+                    /// Reference number for the host.
+                    public var hostReference: String?
+                    /// Type of host.
+                    public var hostType: HostType?
+                    /// Name of the lodging property or host.
+                    public var name: String?
+                    /// Total number of reservations for the host.
+                    public var numberOfReservations: Int?
+                    /// Property phone number.
+                    public var propertyPhoneNumber: String?
+                    /// Host's registration date.
+                    public var registeredAt: Date?
+
+                    public init(
+                        address: Address? = nil,
+                        countryOfDomicile: String? = nil,
+                        hostReference: String? = nil,
+                        hostType: HostType? = nil,
+                        name: String? = nil,
+                        numberOfReservations: Int? = nil,
+                        propertyPhoneNumber: String? = nil,
+                        registeredAt: Date? = nil
+                    ) {
+                        self.address = address
+                        self.countryOfDomicile = countryOfDomicile
+                        self.hostReference = hostReference
+                        self.hostType = hostType
+                        self.name = name
+                        self.numberOfReservations = numberOfReservations
+                        self.propertyPhoneNumber = propertyPhoneNumber
+                        self.registeredAt = registeredAt
+                    }
+
+                    public enum HostType: String, Codable, Hashable, Sendable {
+                        case hostel
+                        case hotel
+                        case owner
+                        case rentalAgency = "rental_agency"
+                    }
+
+                    /// Address of the host.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                public struct Insurances: Codable, Hashable, Sendable {
+                    /// Price of the insurance coverage in cents.
+                    public var amount: Int
+                    /// Currency of the insurance amount.
+                    public var currency: Stripe.Currency?
+                    /// Name of the insurance company.
+                    public var insuranceCompanyName: String?
+                    /// Type of insurance coverage.
+                    public var insuranceType: InsuranceType
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        insuranceCompanyName: String? = nil,
+                        insuranceType: InsuranceType
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.insuranceCompanyName = insuranceCompanyName
+                        self.insuranceType = insuranceType
+                    }
+
+                    public enum InsuranceType: String, Codable, Hashable, Sendable {
+                        case bankruptcy
+                        case cancelation
+                        case emergency
+                        case medical
+                    }
+                }
+
+                /// Total details for the lodging.
+                public struct Total: Codable, Hashable, Sendable {
+                    /// Total price of the lodging reservation in cents.
+                    public var amount: Int
+                    /// Cash advances in cents.
+                    public var cashAdvances: Int?
+                    /// Currency of the total amount.
+                    public var currency: Stripe.Currency?
+                    /// Discount details for the lodging.
+                    public var discounts: Discounts?
+                    /// Additional charges for the lodging.
+                    public var extraCharges: [ExtraCharges]?
+                    /// Prepaid amount in cents.
+                    public var prepaidAmount: Int?
+                    /// Tax breakdown for the lodging reservation.
+                    public var tax: Tax?
+
+                    public init(
+                        amount: Int,
+                        cashAdvances: Int? = nil,
+                        currency: Stripe.Currency? = nil,
+                        discounts: Discounts? = nil,
+                        extraCharges: [ExtraCharges]? = nil,
+                        prepaidAmount: Int? = nil,
+                        tax: Tax? = nil
+                    ) {
+                        self.amount = amount
+                        self.cashAdvances = cashAdvances
+                        self.currency = currency
+                        self.discounts = discounts
+                        self.extraCharges = extraCharges
+                        self.prepaidAmount = prepaidAmount
+                        self.tax = tax
+                    }
+
+                    /// Discount details for the lodging.
+                    public struct Discounts: Codable, Hashable, Sendable {
+                        /// Corporate client discount code.
+                        public var corporateClientCode: String?
+                        /// Coupon code.
+                        public var coupon: String?
+
+                        public init(
+                            corporateClientCode: String? = nil,
+                            coupon: String? = nil
+                        ) {
+                            self.corporateClientCode = corporateClientCode
+                            self.coupon = coupon
+                        }
+                    }
+
+                    public struct ExtraCharges: Codable, Hashable, Sendable {
+                        /// Amount of the extra charge in cents.
+                        public var amount: Int?
+                        /// Type of extra charge.
+                        public var `type`: Type?
+
+                        public init(
+                            amount: Int? = nil,
+                            `type`: Type? = nil
+                        ) {
+                            self.amount = amount
+                            self.`type` = `type`
+                        }
+
+                        public enum `Type`: String, Codable, Hashable, Sendable {
+                            case giftShop = "gift_shop"
+                            case laundry
+                            case miniBar = "mini_bar"
+                            case other
+                            case phone
+                            case restaurant
+                        }
+                    }
+
+                    /// Tax breakdown for the lodging reservation.
+                    public struct Tax: Codable, Hashable, Sendable {
+                        /// Indicates whether the transaction is tax exempt.
+                        public var taxExemptIndicator: Bool?
+                        /// Tax details.
+                        public var taxItems: [TaxItems]?
+
+                        public init(
+                            taxExemptIndicator: Bool? = nil,
+                            taxItems: [TaxItems]? = nil
+                        ) {
+                            self.taxExemptIndicator = taxExemptIndicator
+                            self.taxItems = taxItems
+                        }
+
+                        public struct TaxItems: Codable, Hashable, Sendable {
+                            /// Tax amount in cents.
+                            public var amount: Int?
+                            /// Tax rate.
+                            public var rate: Int?
+                            /// Type of tax applied.
+                            public var `type`: String?
+
+                            public init(
+                                amount: Int? = nil,
+                                rate: Int? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self.amount = amount
+                                self.rate = rate
+                                self.`type` = `type`
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -1038,9 +2732,9 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             public var alipay: Alipay?
             /// This field indicates whether this payment method can be shown again to its customer in a checkout flow.
             public var allowRedisplay: AllowRedisplay?
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public var alma: Alma?
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public var amazonPay: AmazonPay?
             /// If this is an `au_becs_debit` PaymentMethod, this hash contains details about the bank account.
             public var auBecsDebit: AuBecsDebit?
@@ -1110,6 +2804,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             public var paynow: Paynow?
             /// If this is a `paypal` PaymentMethod, this hash contains details about the PayPal payment method.
             public var paypal: Paypal?
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public var paypay: Paypay?
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public var payto: Payto?
             /// If this is a `pix` PaymentMethod, this hash contains details about the Pix payment method.
@@ -1128,6 +2824,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             public var scalapay: Scalapay?
             /// If this is a `sepa_debit` PaymentMethod, this hash contains details about the SEPA debit bank account.
             public var sepaDebit: SepaDebit?
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public var sequra: Sequra?
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
             public var sofort: Sofort?
             /// If this is a `sunbit` PaymentMethod, this hash contains details about the Sunbit payment method.
@@ -1189,6 +2887,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 payco: Payco? = nil,
                 paynow: Paynow? = nil,
                 paypal: Paypal? = nil,
+                paypay: Paypay? = nil,
                 payto: Payto? = nil,
                 pix: Pix? = nil,
                 promptpay: Promptpay? = nil,
@@ -1198,6 +2897,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -1249,6 +2949,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -1258,6 +2959,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -1313,6 +3015,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 case payco
                 case paynow
                 case paypal
+                case paypay
                 case payto
                 case pix
                 case promptpay
@@ -1321,6 +3024,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 case satispay
                 case scalapay
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case sunbit
                 case swish
@@ -1366,12 +3070,12 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 public init() {}
             }
 
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public struct Alma: Codable, Hashable, Sendable {
                 public init() {}
             }
 
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public struct AmazonPay: Codable, Hashable, Sendable {
                 public init() {}
             }
@@ -1837,6 +3541,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 public init() {}
             }
 
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public struct Payto: Codable, Hashable, Sendable {
                 /// The account number for the bank account.
@@ -1909,6 +3618,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 ) {
                     self.iban = iban
                 }
+            }
+
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public struct Sequra: Codable, Hashable, Sendable {
+                public init() {}
             }
 
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
@@ -2119,6 +3833,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             public var paynow: Stripe.Clearable<Paynow>?
             /// If this is a `paypal` PaymentMethod, this sub-hash contains details about the PayPal payment method options.
             public var paypal: Stripe.Clearable<Paypal>?
+            /// If this is a `paypay` PaymentMethod, this sub-hash contains details about the PayPay payment method options.
+            public var paypay: Stripe.Clearable<Paypay>?
             /// If this is a `payto` PaymentMethod, this sub-hash contains details about the PayTo payment method options.
             public var payto: Stripe.Clearable<Payto>?
             /// If this is a `pix` PaymentMethod, this sub-hash contains details about the Pix payment method options.
@@ -2135,6 +3851,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             public var scalapay: Stripe.Clearable<Scalapay>?
             /// If this is a `sepa_debit` PaymentIntent, this sub-hash contains details about the SEPA Debit payment method options.
             public var sepaDebit: Stripe.Clearable<SepaDebit>?
+            /// If this is a `sequra` PaymentMethod, this sub-hash contains details about the SeQura payment method options.
+            public var sequra: Stripe.Clearable<Sequra>?
             /// If this is a `sofort` PaymentMethod, this sub-hash contains details about the SOFORT payment method options.
             public var sofort: Stripe.Clearable<Sofort>?
             /// If this is a `sunbit` PaymentMethod, this sub-hash contains details about the Sunbit payment method options.
@@ -2193,6 +3911,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 payco: Stripe.Clearable<Payco>? = nil,
                 paynow: Stripe.Clearable<Paynow>? = nil,
                 paypal: Stripe.Clearable<Paypal>? = nil,
+                paypay: Stripe.Clearable<Paypay>? = nil,
                 payto: Stripe.Clearable<Payto>? = nil,
                 pix: Stripe.Clearable<Pix>? = nil,
                 promptpay: Stripe.Clearable<Promptpay>? = nil,
@@ -2201,6 +3920,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 satispay: Stripe.Clearable<Satispay>? = nil,
                 scalapay: Stripe.Clearable<Scalapay>? = nil,
                 sepaDebit: Stripe.Clearable<SepaDebit>? = nil,
+                sequra: Stripe.Clearable<Sequra>? = nil,
                 sofort: Stripe.Clearable<Sofort>? = nil,
                 sunbit: Stripe.Clearable<Sunbit>? = nil,
                 swish: Stripe.Clearable<Swish>? = nil,
@@ -2250,6 +3970,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -2258,6 +3979,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -2537,16 +4259,100 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             public struct Billie: Codable, Hashable, Sendable {
                 /// Controls when the funds are captured from the customer's account.
                 public var captureMethod: CaptureMethod?
+                /// Registration details about the buyer's organization.
+                public var companyDetails: Stripe.Clearable<CompanyDetails>?
+                /// An identifier or reference that this payment corresponds to.
+                public var reference: String?
 
                 public init(
-                    captureMethod: CaptureMethod? = nil
+                    captureMethod: CaptureMethod? = nil,
+                    companyDetails: Stripe.Clearable<CompanyDetails>? = nil,
+                    reference: String? = nil
                 ) {
                     self.captureMethod = captureMethod
+                    self.companyDetails = companyDetails
+                    self.reference = reference
                 }
 
                 public enum CaptureMethod: String, Codable, Hashable, Sendable {
                     case value = ""
                     case manual
+                }
+
+                public struct CompanyDetails: Codable, Hashable, Sendable {
+                    /// The address the company or entity is registered with.
+                    public var registeredAddress: Stripe.Clearable<RegisteredAddress>?
+                    /// Company or entity name.
+                    public var registeredName: String?
+                    /// The official registration number for the given registration type.
+                    public var registrationNumber: String?
+                    /// Type of registration the company or entity holds in their registered country.
+                    public var registrationType: RegistrationType?
+                    /// VAT id number.
+                    public var vat: String?
+
+                    public init(
+                        registeredAddress: Stripe.Clearable<RegisteredAddress>? = nil,
+                        registeredName: String? = nil,
+                        registrationNumber: String? = nil,
+                        registrationType: RegistrationType? = nil,
+                        vat: String? = nil
+                    ) {
+                        self.registeredAddress = registeredAddress
+                        self.registeredName = registeredName
+                        self.registrationNumber = registrationNumber
+                        self.registrationType = registrationType
+                        self.vat = vat
+                    }
+
+                    public enum RegistrationType: String, Codable, Hashable, Sendable {
+                        case value = ""
+                        case chEin = "ch_ein"
+                        case deHrb = "de_hrb"
+                        case dkCvr = "dk_cvr"
+                        case esCif = "es_cif"
+                        case fiTunnus = "fi_tunnus"
+                        case frSiren = "fr_siren"
+                        case frSiret = "fr_siret"
+                        case itRea = "it_rea"
+                        case nlKvk = "nl_kvk"
+                        case noOrgNumber = "no_org_number"
+                        case noPno = "no_pno"
+                        case seOrgNumber = "se_org_number"
+                        case sePno = "se_pno"
+                        case ukCrn = "uk_crn"
+                    }
+
+                    public struct RegisteredAddress: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String?
+                        /// Two-letter country code.
+                        public var country: String?
+                        /// Address line 1 (e.g., street, PO Box, or company name).
+                        public var line1: String?
+                        /// Address line 2 (e.g., apartment, suite, unit, or building).
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String?
+                        /// State, county, province, or region.
+                        public var state: String?
+
+                        public init(
+                            city: String? = nil,
+                            country: String? = nil,
+                            line1: String? = nil,
+                            line2: String? = nil,
+                            postalCode: String? = nil,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
                 }
             }
 
@@ -2557,20 +4363,37 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             public struct Blik: Codable, Hashable, Sendable {
                 /// The 6-digit BLIK code that a customer has generated using their banking application.
                 public var code: String?
+                /// Details of the BLIK mandate.
+                public var mandateOptions: MandateOptions?
                 /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
                 public var setupFutureUsage: SetupFutureUsage?
 
                 public init(
                     code: String? = nil,
+                    mandateOptions: MandateOptions? = nil,
                     setupFutureUsage: SetupFutureUsage? = nil
                 ) {
                     self.code = code
+                    self.mandateOptions = mandateOptions
                     self.setupFutureUsage = setupFutureUsage
                 }
 
                 public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
                     case value = ""
                     case none
+                    case offSession = "off_session"
+                }
+
+                /// Details of the BLIK mandate.
+                public struct MandateOptions: Codable, Hashable, Sendable {
+                    /// Expiry date of the mandate.
+                    public var expiresAt: Date?
+
+                    public init(
+                        expiresAt: Date? = nil
+                    ) {
+                        self.expiresAt = expiresAt
+                    }
                 }
             }
 
@@ -2621,12 +4444,16 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 public var requestThreeDSecure: RequestThreeDSecure?
                 /// When enabled, using a card that is attached to a customer will require the CVC to be provided again (i.e.
                 public var requireCvcRecollection: Bool?
+                /// Set to indicate the future transaction type usage for the card being set up.
+                public var setupCredentialUsage: SetupCredentialUsage?
                 /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
                 public var setupFutureUsage: SetupFutureUsage?
                 /// Provides information about a card payment that customers see on their statements.
                 public var statementDescriptorSuffixKana: String?
                 /// Provides information about a card payment that customers see on their statements.
                 public var statementDescriptorSuffixKanji: String?
+                /// Use this parameter in scenarios where you collect card details and charge them later.
+                public var storedCredentialUsage: StoredCredentialUsage?
                 /// If 3D Secure authentication was performed with a third-party provider, the authentication details to use for this.
                 public var threeDSecure: ThreeDSecure?
 
@@ -2643,9 +4470,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                     requestOvercapture: RequestOvercapture? = nil,
                     requestThreeDSecure: RequestThreeDSecure? = nil,
                     requireCvcRecollection: Bool? = nil,
+                    setupCredentialUsage: SetupCredentialUsage? = nil,
                     setupFutureUsage: SetupFutureUsage? = nil,
                     statementDescriptorSuffixKana: String? = nil,
                     statementDescriptorSuffixKanji: String? = nil,
+                    storedCredentialUsage: StoredCredentialUsage? = nil,
                     threeDSecure: ThreeDSecure? = nil
                 ) {
                     self.captureMethod = captureMethod
@@ -2660,9 +4489,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                     self.requestOvercapture = requestOvercapture
                     self.requestThreeDSecure = requestThreeDSecure
                     self.requireCvcRecollection = requireCvcRecollection
+                    self.setupCredentialUsage = setupCredentialUsage
                     self.setupFutureUsage = setupFutureUsage
                     self.statementDescriptorSuffixKana = statementDescriptorSuffixKana
                     self.statementDescriptorSuffixKanji = statementDescriptorSuffixKanji
+                    self.storedCredentialUsage = storedCredentialUsage
                     self.threeDSecure = threeDSecure
                 }
 
@@ -2713,11 +4544,23 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                     case challenge
                 }
 
+                public enum SetupCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
+                }
+
                 public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
                     case value = ""
                     case none
                     case offSession = "off_session"
                     case onSession = "on_session"
+                }
+
+                public enum StoredCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
                 }
 
                 /// Installment configuration for payments attempted on this PaymentIntent.
@@ -3646,6 +5489,10 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                 }
             }
 
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             public struct Payto: Codable, Hashable, Sendable {
                 /// Additional fields for Mandate creation.
                 public var mandateOptions: MandateOptions?
@@ -3735,9 +5582,9 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
             public struct Pix: Codable, Hashable, Sendable {
                 /// Determines if the amount includes the IOF tax.
                 public var amountIncludesIof: AmountIncludesIof?
-                /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
+                /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
                 public var expiresAfterSeconds: Int?
-                /// The timestamp at which the Pix expires (between 10 and 1209600 seconds in the future).
+                /// The absolute Unix timestamp at which the Pix expires, between 60 and 1209600 seconds from the current time.
                 public var expiresAt: Date?
                 /// Additional fields for mandate creation.
                 public var mandateOptions: MandateOptions?
@@ -3962,6 +5809,26 @@ extension Stripe.PaymentIntents.PaymentIntent.Confirm {
                     ) {
                         self.referencePrefix = referencePrefix
                     }
+                }
+            }
+
+            public struct Sequra: Codable, Hashable, Sendable {
+                /// Controls when the funds are captured from the customer's account.
+                public var captureMethod: CaptureMethod?
+                /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+                public var setupFutureUsage: String?
+
+                public init(
+                    captureMethod: CaptureMethod? = nil,
+                    setupFutureUsage: String? = nil
+                ) {
+                    self.captureMethod = captureMethod
+                    self.setupFutureUsage = setupFutureUsage
+                }
+
+                public enum CaptureMethod: String, Codable, Hashable, Sendable {
+                    case value = ""
+                    case manual
                 }
             }
 
@@ -4407,7 +6274,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
         public var onBehalfOf: String?
         /// Provides industry-specific information about the charge.
         public var paymentDetails: PaymentDetails?
-        /// ID of the payment method (a PaymentMethod, Card, or compatible Source object) to attach to this PaymentIntent.
+        /// The ID of a PaymentMethod to attach to this PaymentIntent.
         public var paymentMethod: String?
         /// The ID of the payment method configuration to use with this PaymentIntent.
         public var paymentMethodConfiguration: String?
@@ -4415,8 +6282,6 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
         public var paymentMethodData: PaymentMethodData?
         /// Payment method-specific configuration for this PaymentIntent.
         public var paymentMethodOptions: PaymentMethodOptions?
-        /// The list of payment method types (for example, a card) that this PaymentIntent can use.
-        public var paymentMethodTypes: [String]?
         /// Options to configure Radar.
         public var radarOptions: RadarOptions?
         /// Email address to send the receipt to.
@@ -4466,7 +6331,6 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             paymentMethodConfiguration: String? = nil,
             paymentMethodData: PaymentMethodData? = nil,
             paymentMethodOptions: PaymentMethodOptions? = nil,
-            paymentMethodTypes: [String]? = nil,
             radarOptions: RadarOptions? = nil,
             receiptEmail: String? = nil,
             returnUrl: String? = nil,
@@ -4505,7 +6369,6 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             self.paymentMethodConfiguration = paymentMethodConfiguration
             self.paymentMethodData = paymentMethodData
             self.paymentMethodOptions = paymentMethodOptions
-            self.paymentMethodTypes = paymentMethodTypes
             self.radarOptions = radarOptions
             self.receiptEmail = receiptEmail
             self.returnUrl = returnUrl
@@ -4535,6 +6398,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             case boleto
             case capchasePay = "capchase_pay"
             case card
+            case cardPresent = "card_present"
             case cashapp
             case checkScan = "check_scan"
             case clickToPay = "click_to_pay"
@@ -4555,6 +6419,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             case grabpay
             case idBankTransfer = "id_bank_transfer"
             case ideal
+            case interacPresent = "interac_present"
             case kakaoPay = "kakao_pay"
             case klarna
             case knet
@@ -4667,6 +6532,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -4675,6 +6541,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             case satispay
             case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -5046,17 +6913,864 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
 
         /// Provides industry-specific information about the charge.
         public struct PaymentDetails: Codable, Hashable, Sendable {
+            /// Car rental data for this PaymentIntent.
+            public var carRentalData: Stripe.Clearable<[CarRentalData]>?
             /// A unique value to identify the customer.
             public var customerReference: String?
+            /// Lodging data for this PaymentIntent.
+            public var lodgingData: Stripe.Clearable<[LodgingData]>?
             /// A unique value assigned by the business to identify the transaction.
             public var orderReference: String?
 
             public init(
+                carRentalData: Stripe.Clearable<[CarRentalData]>? = nil,
                 customerReference: String? = nil,
+                lodgingData: Stripe.Clearable<[LodgingData]>? = nil,
                 orderReference: String? = nil
             ) {
+                self.carRentalData = carRentalData
                 self.customerReference = customerReference
+                self.lodgingData = lodgingData
                 self.orderReference = orderReference
+            }
+
+            public struct CarRentalData: Codable, Hashable, Sendable {
+                /// Affiliate (such as travel agency) details for the rental.
+                public var affiliate: Affiliate?
+                /// Booking confirmation number for the car rental.
+                public var bookingNumber: String?
+                /// Name of the car rental company.
+                public var carrierName: String?
+                /// Customer service phone number for the car rental company.
+                public var customerServicePhoneNumber: String?
+                /// Number of days the car is being rented.
+                public var daysRented: Int?
+                /// Distance details for the rental.
+                public var distance: Distance?
+                /// List of drivers for the rental.
+                public var drivers: [Drivers]?
+                /// Drop-off location details.
+                public var dropOff: DropOff
+                /// Insurance details for the rental.
+                public var insurances: [Insurances]?
+                /// Indicates if the customer was a no-show.
+                public var noShowIndicator: Bool?
+                /// Pickup location details.
+                public var pickup: Pickup
+                /// Name of the person renting the vehicle.
+                public var renterName: String?
+                /// Total cost breakdown for the rental.
+                public var total: Total
+                /// Vehicle details for the rental.
+                public var vehicle: Vehicle?
+
+                public init(
+                    affiliate: Affiliate? = nil,
+                    bookingNumber: String? = nil,
+                    carrierName: String? = nil,
+                    customerServicePhoneNumber: String? = nil,
+                    daysRented: Int? = nil,
+                    distance: Distance? = nil,
+                    drivers: [Drivers]? = nil,
+                    dropOff: DropOff,
+                    insurances: [Insurances]? = nil,
+                    noShowIndicator: Bool? = nil,
+                    pickup: Pickup,
+                    renterName: String? = nil,
+                    total: Total,
+                    vehicle: Vehicle? = nil
+                ) {
+                    self.affiliate = affiliate
+                    self.bookingNumber = bookingNumber
+                    self.carrierName = carrierName
+                    self.customerServicePhoneNumber = customerServicePhoneNumber
+                    self.daysRented = daysRented
+                    self.distance = distance
+                    self.drivers = drivers
+                    self.dropOff = dropOff
+                    self.insurances = insurances
+                    self.noShowIndicator = noShowIndicator
+                    self.pickup = pickup
+                    self.renterName = renterName
+                    self.total = total
+                    self.vehicle = vehicle
+                }
+
+                /// Affiliate (such as travel agency) details for the rental.
+                public struct Affiliate: Codable, Hashable, Sendable {
+                    /// Affiliate partner code.
+                    public var code: String?
+                    /// Name of affiliate partner.
+                    public var name: String?
+
+                    public init(
+                        code: String? = nil,
+                        name: String? = nil
+                    ) {
+                        self.code = code
+                        self.name = name
+                    }
+                }
+
+                /// Distance details for the rental.
+                public struct Distance: Codable, Hashable, Sendable {
+                    /// Distance traveled.
+                    public var amount: Int
+                    /// Unit of measurement for the distance traveled.
+                    public var unit: Unit
+
+                    public init(
+                        amount: Int,
+                        unit: Unit
+                    ) {
+                        self.amount = amount
+                        self.unit = unit
+                    }
+
+                    public enum Unit: String, Codable, Hashable, Sendable {
+                        case kilometers
+                        case miles
+                    }
+                }
+
+                public struct Drivers: Codable, Hashable, Sendable {
+                    /// Driver's date of birth.
+                    public var dateOfBirth: DateOfBirth?
+                    /// Driver's identification number.
+                    public var driverIdentificationNumber: String?
+                    /// Driver's tax number.
+                    public var driverTaxNumber: String?
+                    /// Driver's full name.
+                    public var name: String
+
+                    public init(
+                        dateOfBirth: DateOfBirth? = nil,
+                        driverIdentificationNumber: String? = nil,
+                        driverTaxNumber: String? = nil,
+                        name: String
+                    ) {
+                        self.dateOfBirth = dateOfBirth
+                        self.driverIdentificationNumber = driverIdentificationNumber
+                        self.driverTaxNumber = driverTaxNumber
+                        self.name = name
+                    }
+
+                    /// Driver's date of birth.
+                    public struct DateOfBirth: Codable, Hashable, Sendable {
+                        /// Day of birth (1-31).
+                        public var day: Int
+                        /// Month of birth (1-12).
+                        public var month: Int
+                        /// Year of birth (must be greater than 1900).
+                        public var year: Int
+
+                        public init(
+                            day: Int,
+                            month: Int,
+                            year: Int
+                        ) {
+                            self.day = day
+                            self.month = month
+                            self.year = year
+                        }
+                    }
+                }
+
+                /// Drop-off location details.
+                public struct DropOff: Codable, Hashable, Sendable {
+                    /// Address of the rental location.
+                    public var address: Address
+                    /// Location name.
+                    public var locationName: String?
+                    /// Timestamp for the location.
+                    public var time: Date
+
+                    public init(
+                        address: Address,
+                        locationName: String? = nil,
+                        time: Date
+                    ) {
+                        self.address = address
+                        self.locationName = locationName
+                        self.time = time
+                    }
+
+                    /// Address of the rental location.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                public struct Insurances: Codable, Hashable, Sendable {
+                    /// Amount of the insurance coverage in cents.
+                    public var amount: Int
+                    /// Currency of the insurance amount.
+                    public var currency: Stripe.Currency?
+                    /// Name of the insurance company.
+                    public var insuranceCompanyName: String?
+                    /// Type of insurance coverage.
+                    public var insuranceType: InsuranceType
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        insuranceCompanyName: String? = nil,
+                        insuranceType: InsuranceType
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.insuranceCompanyName = insuranceCompanyName
+                        self.insuranceType = insuranceType
+                    }
+
+                    public enum InsuranceType: String, Codable, Hashable, Sendable {
+                        case liabilitySupplement = "liability_supplement"
+                        case lossDamageWaiver = "loss_damage_waiver"
+                        case other
+                        case partialDamageWaiver = "partial_damage_waiver"
+                        case personalAccident = "personal_accident"
+                        case personalEffects = "personal_effects"
+                    }
+                }
+
+                /// Pickup location details.
+                public struct Pickup: Codable, Hashable, Sendable {
+                    /// Address of the rental location.
+                    public var address: Address
+                    /// Location name.
+                    public var locationName: String?
+                    /// Timestamp for the location.
+                    public var time: Date
+
+                    public init(
+                        address: Address,
+                        locationName: String? = nil,
+                        time: Date
+                    ) {
+                        self.address = address
+                        self.locationName = locationName
+                        self.time = time
+                    }
+
+                    /// Address of the rental location.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                /// Total cost breakdown for the rental.
+                public struct Total: Codable, Hashable, Sendable {
+                    /// Total amount in cents.
+                    public var amount: Int
+                    /// Currency of the amount.
+                    public var currency: Stripe.Currency?
+                    /// Discount details for the rental.
+                    public var discounts: Discounts?
+                    /// Additional charges for the rental.
+                    public var extraCharges: [ExtraCharges]?
+                    /// Rate per unit for the rental.
+                    public var ratePerUnit: Int?
+                    /// Unit of measurement for the rate.
+                    public var rateUnit: RateUnit?
+                    /// Tax breakdown for the rental.
+                    public var tax: Tax?
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        discounts: Discounts? = nil,
+                        extraCharges: [ExtraCharges]? = nil,
+                        ratePerUnit: Int? = nil,
+                        rateUnit: RateUnit? = nil,
+                        tax: Tax? = nil
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.discounts = discounts
+                        self.extraCharges = extraCharges
+                        self.ratePerUnit = ratePerUnit
+                        self.rateUnit = rateUnit
+                        self.tax = tax
+                    }
+
+                    public enum RateUnit: String, Codable, Hashable, Sendable {
+                        case days
+                        case kilometers
+                        case miles
+                        case months
+                        case weeks
+                    }
+
+                    /// Discount details for the rental.
+                    public struct Discounts: Codable, Hashable, Sendable {
+                        /// Corporate client discount code.
+                        public var corporateClientCode: String?
+                        /// Coupon code applied to the rental.
+                        public var coupon: String?
+                        /// Maximum number of free miles or kilometers included.
+                        public var maximumFreeMilesOrKilometers: Int?
+
+                        public init(
+                            corporateClientCode: String? = nil,
+                            coupon: String? = nil,
+                            maximumFreeMilesOrKilometers: Int? = nil
+                        ) {
+                            self.corporateClientCode = corporateClientCode
+                            self.coupon = coupon
+                            self.maximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+                        }
+                    }
+
+                    public struct ExtraCharges: Codable, Hashable, Sendable {
+                        /// Amount of the extra charge in cents.
+                        public var amount: Int
+                        /// Type of extra charge.
+                        public var `type`: Type
+
+                        public init(
+                            amount: Int,
+                            `type`: Type
+                        ) {
+                            self.amount = amount
+                            self.`type` = `type`
+                        }
+
+                        public enum `Type`: String, Codable, Hashable, Sendable {
+                            case extraMileage = "extra_mileage"
+                            case gas
+                            case gps
+                            case lateCharge = "late_charge"
+                            case oneWayDropOff = "one_way_drop_off"
+                            case other
+                            case parking
+                            case phone
+                            case regularMileage = "regular_mileage"
+                            case towing
+                        }
+                    }
+
+                    /// Tax breakdown for the rental.
+                    public struct Tax: Codable, Hashable, Sendable {
+                        /// Indicates if the transaction is tax exempt.
+                        public var taxExemptIndicator: Bool?
+                        /// Array of tax details.
+                        public var taxItems: [TaxItems]?
+
+                        public init(
+                            taxExemptIndicator: Bool? = nil,
+                            taxItems: [TaxItems]? = nil
+                        ) {
+                            self.taxExemptIndicator = taxExemptIndicator
+                            self.taxItems = taxItems
+                        }
+
+                        public struct TaxItems: Codable, Hashable, Sendable {
+                            /// Tax amount.
+                            public var amount: Int?
+                            /// Tax rate applied.
+                            public var rate: Int?
+                            /// Type of tax applied.
+                            public var `type`: String?
+
+                            public init(
+                                amount: Int? = nil,
+                                rate: Int? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self.amount = amount
+                                self.rate = rate
+                                self.`type` = `type`
+                            }
+                        }
+                    }
+                }
+
+                /// Vehicle details for the rental.
+                public struct Vehicle: Codable, Hashable, Sendable {
+                    /// Make of the rental vehicle.
+                    public var make: String?
+                    /// Model of the rental vehicle.
+                    public var model: String?
+                    /// Odometer reading at the time of rental.
+                    public var odometer: Int?
+                    /// Type of the rental vehicle.
+                    public var `type`: Type?
+                    /// Class of the rental vehicle.
+                    public var vehicleClass: VehicleClass?
+                    /// Vehicle identification number (VIN).
+                    public var vehicleIdentificationNumber: String?
+
+                    public init(
+                        make: String? = nil,
+                        model: String? = nil,
+                        odometer: Int? = nil,
+                        `type`: Type? = nil,
+                        vehicleClass: VehicleClass? = nil,
+                        vehicleIdentificationNumber: String? = nil
+                    ) {
+                        self.make = make
+                        self.model = model
+                        self.odometer = odometer
+                        self.`type` = `type`
+                        self.vehicleClass = vehicleClass
+                        self.vehicleIdentificationNumber = vehicleIdentificationNumber
+                    }
+
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case cargoVan = "cargo_van"
+                        case compact
+                        case economy
+                        case exotic
+                        case exoticSuv = "exotic_suv"
+                        case fifteenPassengerVan = "fifteen_passenger_van"
+                        case fourWheelDrive = "four_wheel_drive"
+                        case fullSize = "full_size"
+                        case intermediate
+                        case largeSuv = "large_suv"
+                        case largeTruck = "large_truck"
+                        case luxury
+                        case mediumSuv = "medium_suv"
+                        case midsize
+                        case mini
+                        case minivan
+                        case miscellaneous
+                        case moped
+                        case movingVan = "moving_van"
+                        case premium
+                        case regular
+                        case smallMediumTruck = "small_medium_truck"
+                        case smallSuv = "small_suv"
+                        case special
+                        case standard
+                        case stretch
+                        case subcompact
+                        case taxi
+                        case twelveFootTruck = "twelve_foot_truck"
+                        case twelvePassengerVan = "twelve_passenger_van"
+                        case twentyFootTruck = "twenty_foot_truck"
+                        case twentyFourFootTruck = "twenty_four_foot_truck"
+                        case twentySixFootTruck = "twenty_six_foot_truck"
+                        case unique
+                    }
+
+                    public enum VehicleClass: String, Codable, Hashable, Sendable {
+                        case business
+                        case economy
+                        case firstClass = "first_class"
+                        case premiumEconomy = "premium_economy"
+                    }
+                }
+            }
+
+            public struct LodgingData: Codable, Hashable, Sendable {
+                /// Accommodation details for the lodging.
+                public var accommodation: Accommodation?
+                /// Affiliate details if applicable.
+                public var affiliate: Affiliate?
+                /// Booking confirmation number for the lodging.
+                public var bookingNumber: String?
+                /// Check-in date.
+                public var checkinAt: Date
+                /// Check-out date.
+                public var checkoutAt: Date
+                /// Customer service phone number for the lodging company.
+                public var customerServicePhoneNumber: String?
+                /// Whether the lodging is compliant with any hotel fire safety regulations.
+                public var fireSafetyActComplianceIndicator: Bool?
+                /// List of guests for the lodging.
+                public var guests: [Guests]?
+                /// Host details for the lodging.
+                public var host: Host?
+                /// List of insurances for the lodging.
+                public var insurances: [Insurances]?
+                /// Whether the renter is a no-show.
+                public var noShowIndicator: Bool?
+                /// Renter ID number for the lodging.
+                public var renterIdNumber: String?
+                /// Renter name for the lodging.
+                public var renterName: String?
+                /// Total details for the lodging.
+                public var total: Total
+
+                public init(
+                    accommodation: Accommodation? = nil,
+                    affiliate: Affiliate? = nil,
+                    bookingNumber: String? = nil,
+                    checkinAt: Date,
+                    checkoutAt: Date,
+                    customerServicePhoneNumber: String? = nil,
+                    fireSafetyActComplianceIndicator: Bool? = nil,
+                    guests: [Guests]? = nil,
+                    host: Host? = nil,
+                    insurances: [Insurances]? = nil,
+                    noShowIndicator: Bool? = nil,
+                    renterIdNumber: String? = nil,
+                    renterName: String? = nil,
+                    total: Total
+                ) {
+                    self.accommodation = accommodation
+                    self.affiliate = affiliate
+                    self.bookingNumber = bookingNumber
+                    self.checkinAt = checkinAt
+                    self.checkoutAt = checkoutAt
+                    self.customerServicePhoneNumber = customerServicePhoneNumber
+                    self.fireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+                    self.guests = guests
+                    self.host = host
+                    self.insurances = insurances
+                    self.noShowIndicator = noShowIndicator
+                    self.renterIdNumber = renterIdNumber
+                    self.renterName = renterName
+                    self.total = total
+                }
+
+                /// Accommodation details for the lodging.
+                public struct Accommodation: Codable, Hashable, Sendable {
+                    /// Type of accommodation.
+                    public var accommodationType: AccommodationType?
+                    /// Bed type.
+                    public var bedType: String?
+                    /// Daily accommodation rate in cents.
+                    public var dailyRateAmount: Int?
+                    /// Number of nights.
+                    public var nights: Int?
+                    /// Number of rooms, cabanas, apartments, and so on.
+                    public var numberOfRooms: Int?
+                    /// Rate type.
+                    public var rateType: String?
+                    /// Whether smoking is allowed.
+                    public var smokingIndicator: Bool?
+
+                    public init(
+                        accommodationType: AccommodationType? = nil,
+                        bedType: String? = nil,
+                        dailyRateAmount: Int? = nil,
+                        nights: Int? = nil,
+                        numberOfRooms: Int? = nil,
+                        rateType: String? = nil,
+                        smokingIndicator: Bool? = nil
+                    ) {
+                        self.accommodationType = accommodationType
+                        self.bedType = bedType
+                        self.dailyRateAmount = dailyRateAmount
+                        self.nights = nights
+                        self.numberOfRooms = numberOfRooms
+                        self.rateType = rateType
+                        self.smokingIndicator = smokingIndicator
+                    }
+
+                    public enum AccommodationType: String, Codable, Hashable, Sendable {
+                        case apartment
+                        case cabana
+                        case house
+                        case penthouse
+                        case room
+                        case standard
+                        case suite
+                        case villa
+                    }
+                }
+
+                /// Affiliate details if applicable.
+                public struct Affiliate: Codable, Hashable, Sendable {
+                    /// Affiliate partner code.
+                    public var code: String?
+                    /// Affiliate partner name.
+                    public var name: String?
+
+                    public init(
+                        code: String? = nil,
+                        name: String? = nil
+                    ) {
+                        self.code = code
+                        self.name = name
+                    }
+                }
+
+                public struct Guests: Codable, Hashable, Sendable {
+                    /// Guest's full name.
+                    public var name: String
+
+                    public init(
+                        name: String
+                    ) {
+                        self.name = name
+                    }
+                }
+
+                /// Host details for the lodging.
+                public struct Host: Codable, Hashable, Sendable {
+                    /// Address of the host.
+                    public var address: Address?
+                    /// Host's country of domicile.
+                    public var countryOfDomicile: String?
+                    /// Reference number for the host.
+                    public var hostReference: String?
+                    /// Type of host.
+                    public var hostType: HostType?
+                    /// Name of the lodging property or host.
+                    public var name: String?
+                    /// Total number of reservations for the host.
+                    public var numberOfReservations: Int?
+                    /// Property phone number.
+                    public var propertyPhoneNumber: String?
+                    /// Host's registration date.
+                    public var registeredAt: Date?
+
+                    public init(
+                        address: Address? = nil,
+                        countryOfDomicile: String? = nil,
+                        hostReference: String? = nil,
+                        hostType: HostType? = nil,
+                        name: String? = nil,
+                        numberOfReservations: Int? = nil,
+                        propertyPhoneNumber: String? = nil,
+                        registeredAt: Date? = nil
+                    ) {
+                        self.address = address
+                        self.countryOfDomicile = countryOfDomicile
+                        self.hostReference = hostReference
+                        self.hostType = hostType
+                        self.name = name
+                        self.numberOfReservations = numberOfReservations
+                        self.propertyPhoneNumber = propertyPhoneNumber
+                        self.registeredAt = registeredAt
+                    }
+
+                    public enum HostType: String, Codable, Hashable, Sendable {
+                        case hostel
+                        case hotel
+                        case owner
+                        case rentalAgency = "rental_agency"
+                    }
+
+                    /// Address of the host.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                public struct Insurances: Codable, Hashable, Sendable {
+                    /// Price of the insurance coverage in cents.
+                    public var amount: Int
+                    /// Currency of the insurance amount.
+                    public var currency: Stripe.Currency?
+                    /// Name of the insurance company.
+                    public var insuranceCompanyName: String?
+                    /// Type of insurance coverage.
+                    public var insuranceType: InsuranceType
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        insuranceCompanyName: String? = nil,
+                        insuranceType: InsuranceType
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.insuranceCompanyName = insuranceCompanyName
+                        self.insuranceType = insuranceType
+                    }
+
+                    public enum InsuranceType: String, Codable, Hashable, Sendable {
+                        case bankruptcy
+                        case cancelation
+                        case emergency
+                        case medical
+                    }
+                }
+
+                /// Total details for the lodging.
+                public struct Total: Codable, Hashable, Sendable {
+                    /// Total price of the lodging reservation in cents.
+                    public var amount: Int
+                    /// Cash advances in cents.
+                    public var cashAdvances: Int?
+                    /// Currency of the total amount.
+                    public var currency: Stripe.Currency?
+                    /// Discount details for the lodging.
+                    public var discounts: Discounts?
+                    /// Additional charges for the lodging.
+                    public var extraCharges: [ExtraCharges]?
+                    /// Prepaid amount in cents.
+                    public var prepaidAmount: Int?
+                    /// Tax breakdown for the lodging reservation.
+                    public var tax: Tax?
+
+                    public init(
+                        amount: Int,
+                        cashAdvances: Int? = nil,
+                        currency: Stripe.Currency? = nil,
+                        discounts: Discounts? = nil,
+                        extraCharges: [ExtraCharges]? = nil,
+                        prepaidAmount: Int? = nil,
+                        tax: Tax? = nil
+                    ) {
+                        self.amount = amount
+                        self.cashAdvances = cashAdvances
+                        self.currency = currency
+                        self.discounts = discounts
+                        self.extraCharges = extraCharges
+                        self.prepaidAmount = prepaidAmount
+                        self.tax = tax
+                    }
+
+                    /// Discount details for the lodging.
+                    public struct Discounts: Codable, Hashable, Sendable {
+                        /// Corporate client discount code.
+                        public var corporateClientCode: String?
+                        /// Coupon code.
+                        public var coupon: String?
+
+                        public init(
+                            corporateClientCode: String? = nil,
+                            coupon: String? = nil
+                        ) {
+                            self.corporateClientCode = corporateClientCode
+                            self.coupon = coupon
+                        }
+                    }
+
+                    public struct ExtraCharges: Codable, Hashable, Sendable {
+                        /// Amount of the extra charge in cents.
+                        public var amount: Int?
+                        /// Type of extra charge.
+                        public var `type`: Type?
+
+                        public init(
+                            amount: Int? = nil,
+                            `type`: Type? = nil
+                        ) {
+                            self.amount = amount
+                            self.`type` = `type`
+                        }
+
+                        public enum `Type`: String, Codable, Hashable, Sendable {
+                            case giftShop = "gift_shop"
+                            case laundry
+                            case miniBar = "mini_bar"
+                            case other
+                            case phone
+                            case restaurant
+                        }
+                    }
+
+                    /// Tax breakdown for the lodging reservation.
+                    public struct Tax: Codable, Hashable, Sendable {
+                        /// Indicates whether the transaction is tax exempt.
+                        public var taxExemptIndicator: Bool?
+                        /// Tax details.
+                        public var taxItems: [TaxItems]?
+
+                        public init(
+                            taxExemptIndicator: Bool? = nil,
+                            taxItems: [TaxItems]? = nil
+                        ) {
+                            self.taxExemptIndicator = taxExemptIndicator
+                            self.taxItems = taxItems
+                        }
+
+                        public struct TaxItems: Codable, Hashable, Sendable {
+                            /// Tax amount in cents.
+                            public var amount: Int?
+                            /// Tax rate.
+                            public var rate: Int?
+                            /// Type of tax applied.
+                            public var `type`: String?
+
+                            public init(
+                                amount: Int? = nil,
+                                rate: Int? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self.amount = amount
+                                self.rate = rate
+                                self.`type` = `type`
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -5072,9 +7786,9 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             public var alipay: Alipay?
             /// This field indicates whether this payment method can be shown again to its customer in a checkout flow.
             public var allowRedisplay: AllowRedisplay?
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public var alma: Alma?
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public var amazonPay: AmazonPay?
             /// If this is an `au_becs_debit` PaymentMethod, this hash contains details about the bank account.
             public var auBecsDebit: AuBecsDebit?
@@ -5144,6 +7858,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             public var paynow: Paynow?
             /// If this is a `paypal` PaymentMethod, this hash contains details about the PayPal payment method.
             public var paypal: Paypal?
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public var paypay: Paypay?
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public var payto: Payto?
             /// If this is a `pix` PaymentMethod, this hash contains details about the Pix payment method.
@@ -5162,6 +7878,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             public var scalapay: Scalapay?
             /// If this is a `sepa_debit` PaymentMethod, this hash contains details about the SEPA debit bank account.
             public var sepaDebit: SepaDebit?
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public var sequra: Sequra?
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
             public var sofort: Sofort?
             /// If this is a `sunbit` PaymentMethod, this hash contains details about the Sunbit payment method.
@@ -5223,6 +7941,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 payco: Payco? = nil,
                 paynow: Paynow? = nil,
                 paypal: Paypal? = nil,
+                paypay: Paypay? = nil,
                 payto: Payto? = nil,
                 pix: Pix? = nil,
                 promptpay: Promptpay? = nil,
@@ -5232,6 +7951,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -5283,6 +8003,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -5292,6 +8013,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -5347,6 +8069,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 case payco
                 case paynow
                 case paypal
+                case paypay
                 case payto
                 case pix
                 case promptpay
@@ -5355,6 +8078,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 case satispay
                 case scalapay
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case sunbit
                 case swish
@@ -5400,12 +8124,12 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 public init() {}
             }
 
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public struct Alma: Codable, Hashable, Sendable {
                 public init() {}
             }
 
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public struct AmazonPay: Codable, Hashable, Sendable {
                 public init() {}
             }
@@ -5871,6 +8595,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 public init() {}
             }
 
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public struct Payto: Codable, Hashable, Sendable {
                 /// The account number for the bank account.
@@ -5943,6 +8672,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 ) {
                     self.iban = iban
                 }
+            }
+
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public struct Sequra: Codable, Hashable, Sendable {
+                public init() {}
             }
 
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
@@ -6153,6 +8887,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             public var paynow: Stripe.Clearable<Paynow>?
             /// If this is a `paypal` PaymentMethod, this sub-hash contains details about the PayPal payment method options.
             public var paypal: Stripe.Clearable<Paypal>?
+            /// If this is a `paypay` PaymentMethod, this sub-hash contains details about the PayPay payment method options.
+            public var paypay: Stripe.Clearable<Paypay>?
             /// If this is a `payto` PaymentMethod, this sub-hash contains details about the PayTo payment method options.
             public var payto: Stripe.Clearable<Payto>?
             /// If this is a `pix` PaymentMethod, this sub-hash contains details about the Pix payment method options.
@@ -6169,6 +8905,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             public var scalapay: Stripe.Clearable<Scalapay>?
             /// If this is a `sepa_debit` PaymentIntent, this sub-hash contains details about the SEPA Debit payment method options.
             public var sepaDebit: Stripe.Clearable<SepaDebit>?
+            /// If this is a `sequra` PaymentMethod, this sub-hash contains details about the SeQura payment method options.
+            public var sequra: Stripe.Clearable<Sequra>?
             /// If this is a `sofort` PaymentMethod, this sub-hash contains details about the SOFORT payment method options.
             public var sofort: Stripe.Clearable<Sofort>?
             /// If this is a `sunbit` PaymentMethod, this sub-hash contains details about the Sunbit payment method options.
@@ -6227,6 +8965,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 payco: Stripe.Clearable<Payco>? = nil,
                 paynow: Stripe.Clearable<Paynow>? = nil,
                 paypal: Stripe.Clearable<Paypal>? = nil,
+                paypay: Stripe.Clearable<Paypay>? = nil,
                 payto: Stripe.Clearable<Payto>? = nil,
                 pix: Stripe.Clearable<Pix>? = nil,
                 promptpay: Stripe.Clearable<Promptpay>? = nil,
@@ -6235,6 +8974,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 satispay: Stripe.Clearable<Satispay>? = nil,
                 scalapay: Stripe.Clearable<Scalapay>? = nil,
                 sepaDebit: Stripe.Clearable<SepaDebit>? = nil,
+                sequra: Stripe.Clearable<Sequra>? = nil,
                 sofort: Stripe.Clearable<Sofort>? = nil,
                 sunbit: Stripe.Clearable<Sunbit>? = nil,
                 swish: Stripe.Clearable<Swish>? = nil,
@@ -6284,6 +9024,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -6292,6 +9033,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -6571,16 +9313,100 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             public struct Billie: Codable, Hashable, Sendable {
                 /// Controls when the funds are captured from the customer's account.
                 public var captureMethod: CaptureMethod?
+                /// Registration details about the buyer's organization.
+                public var companyDetails: Stripe.Clearable<CompanyDetails>?
+                /// An identifier or reference that this payment corresponds to.
+                public var reference: String?
 
                 public init(
-                    captureMethod: CaptureMethod? = nil
+                    captureMethod: CaptureMethod? = nil,
+                    companyDetails: Stripe.Clearable<CompanyDetails>? = nil,
+                    reference: String? = nil
                 ) {
                     self.captureMethod = captureMethod
+                    self.companyDetails = companyDetails
+                    self.reference = reference
                 }
 
                 public enum CaptureMethod: String, Codable, Hashable, Sendable {
                     case value = ""
                     case manual
+                }
+
+                public struct CompanyDetails: Codable, Hashable, Sendable {
+                    /// The address the company or entity is registered with.
+                    public var registeredAddress: Stripe.Clearable<RegisteredAddress>?
+                    /// Company or entity name.
+                    public var registeredName: String?
+                    /// The official registration number for the given registration type.
+                    public var registrationNumber: String?
+                    /// Type of registration the company or entity holds in their registered country.
+                    public var registrationType: RegistrationType?
+                    /// VAT id number.
+                    public var vat: String?
+
+                    public init(
+                        registeredAddress: Stripe.Clearable<RegisteredAddress>? = nil,
+                        registeredName: String? = nil,
+                        registrationNumber: String? = nil,
+                        registrationType: RegistrationType? = nil,
+                        vat: String? = nil
+                    ) {
+                        self.registeredAddress = registeredAddress
+                        self.registeredName = registeredName
+                        self.registrationNumber = registrationNumber
+                        self.registrationType = registrationType
+                        self.vat = vat
+                    }
+
+                    public enum RegistrationType: String, Codable, Hashable, Sendable {
+                        case value = ""
+                        case chEin = "ch_ein"
+                        case deHrb = "de_hrb"
+                        case dkCvr = "dk_cvr"
+                        case esCif = "es_cif"
+                        case fiTunnus = "fi_tunnus"
+                        case frSiren = "fr_siren"
+                        case frSiret = "fr_siret"
+                        case itRea = "it_rea"
+                        case nlKvk = "nl_kvk"
+                        case noOrgNumber = "no_org_number"
+                        case noPno = "no_pno"
+                        case seOrgNumber = "se_org_number"
+                        case sePno = "se_pno"
+                        case ukCrn = "uk_crn"
+                    }
+
+                    public struct RegisteredAddress: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String?
+                        /// Two-letter country code.
+                        public var country: String?
+                        /// Address line 1 (e.g., street, PO Box, or company name).
+                        public var line1: String?
+                        /// Address line 2 (e.g., apartment, suite, unit, or building).
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String?
+                        /// State, county, province, or region.
+                        public var state: String?
+
+                        public init(
+                            city: String? = nil,
+                            country: String? = nil,
+                            line1: String? = nil,
+                            line2: String? = nil,
+                            postalCode: String? = nil,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
                 }
             }
 
@@ -6591,20 +9417,37 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             public struct Blik: Codable, Hashable, Sendable {
                 /// The 6-digit BLIK code that a customer has generated using their banking application.
                 public var code: String?
+                /// Details of the BLIK mandate.
+                public var mandateOptions: MandateOptions?
                 /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
                 public var setupFutureUsage: SetupFutureUsage?
 
                 public init(
                     code: String? = nil,
+                    mandateOptions: MandateOptions? = nil,
                     setupFutureUsage: SetupFutureUsage? = nil
                 ) {
                     self.code = code
+                    self.mandateOptions = mandateOptions
                     self.setupFutureUsage = setupFutureUsage
                 }
 
                 public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
                     case value = ""
                     case none
+                    case offSession = "off_session"
+                }
+
+                /// Details of the BLIK mandate.
+                public struct MandateOptions: Codable, Hashable, Sendable {
+                    /// Expiry date of the mandate.
+                    public var expiresAt: Date?
+
+                    public init(
+                        expiresAt: Date? = nil
+                    ) {
+                        self.expiresAt = expiresAt
+                    }
                 }
             }
 
@@ -6655,12 +9498,16 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 public var requestThreeDSecure: RequestThreeDSecure?
                 /// When enabled, using a card that is attached to a customer will require the CVC to be provided again (i.e.
                 public var requireCvcRecollection: Bool?
+                /// Set to indicate the future transaction type usage for the card being set up.
+                public var setupCredentialUsage: SetupCredentialUsage?
                 /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
                 public var setupFutureUsage: SetupFutureUsage?
                 /// Provides information about a card payment that customers see on their statements.
                 public var statementDescriptorSuffixKana: String?
                 /// Provides information about a card payment that customers see on their statements.
                 public var statementDescriptorSuffixKanji: String?
+                /// Use this parameter in scenarios where you collect card details and charge them later.
+                public var storedCredentialUsage: StoredCredentialUsage?
                 /// If 3D Secure authentication was performed with a third-party provider, the authentication details to use for this.
                 public var threeDSecure: ThreeDSecure?
 
@@ -6677,9 +9524,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                     requestOvercapture: RequestOvercapture? = nil,
                     requestThreeDSecure: RequestThreeDSecure? = nil,
                     requireCvcRecollection: Bool? = nil,
+                    setupCredentialUsage: SetupCredentialUsage? = nil,
                     setupFutureUsage: SetupFutureUsage? = nil,
                     statementDescriptorSuffixKana: String? = nil,
                     statementDescriptorSuffixKanji: String? = nil,
+                    storedCredentialUsage: StoredCredentialUsage? = nil,
                     threeDSecure: ThreeDSecure? = nil
                 ) {
                     self.captureMethod = captureMethod
@@ -6694,9 +9543,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                     self.requestOvercapture = requestOvercapture
                     self.requestThreeDSecure = requestThreeDSecure
                     self.requireCvcRecollection = requireCvcRecollection
+                    self.setupCredentialUsage = setupCredentialUsage
                     self.setupFutureUsage = setupFutureUsage
                     self.statementDescriptorSuffixKana = statementDescriptorSuffixKana
                     self.statementDescriptorSuffixKanji = statementDescriptorSuffixKanji
+                    self.storedCredentialUsage = storedCredentialUsage
                     self.threeDSecure = threeDSecure
                 }
 
@@ -6747,11 +9598,23 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                     case challenge
                 }
 
+                public enum SetupCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
+                }
+
                 public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
                     case value = ""
                     case none
                     case offSession = "off_session"
                     case onSession = "on_session"
+                }
+
+                public enum StoredCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
                 }
 
                 /// Installment configuration for payments attempted on this PaymentIntent.
@@ -7680,6 +10543,10 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                 }
             }
 
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             public struct Payto: Codable, Hashable, Sendable {
                 /// Additional fields for Mandate creation.
                 public var mandateOptions: MandateOptions?
@@ -7769,9 +10636,9 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
             public struct Pix: Codable, Hashable, Sendable {
                 /// Determines if the amount includes the IOF tax.
                 public var amountIncludesIof: AmountIncludesIof?
-                /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
+                /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
                 public var expiresAfterSeconds: Int?
-                /// The timestamp at which the Pix expires (between 10 and 1209600 seconds in the future).
+                /// The absolute Unix timestamp at which the Pix expires, between 60 and 1209600 seconds from the current time.
                 public var expiresAt: Date?
                 /// Additional fields for mandate creation.
                 public var mandateOptions: MandateOptions?
@@ -7996,6 +10863,26 @@ extension Stripe.PaymentIntents.PaymentIntent.Create {
                     ) {
                         self.referencePrefix = referencePrefix
                     }
+                }
+            }
+
+            public struct Sequra: Codable, Hashable, Sendable {
+                /// Controls when the funds are captured from the customer's account.
+                public var captureMethod: CaptureMethod?
+                /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+                public var setupFutureUsage: String?
+
+                public init(
+                    captureMethod: CaptureMethod? = nil,
+                    setupFutureUsage: String? = nil
+                ) {
+                    self.captureMethod = captureMethod
+                    self.setupFutureUsage = setupFutureUsage
+                }
+
+                public enum CaptureMethod: String, Codable, Hashable, Sendable {
+                    case value = ""
+                    case manual
                 }
             }
 
@@ -8879,7 +11766,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
         public var metadata: Stripe.Clearable<[String: String]>?
         /// Provides industry-specific information about the charge.
         public var paymentDetails: Stripe.Clearable<PaymentDetails>?
-        /// ID of the payment method (a PaymentMethod, Card, or compatible Source object) to attach to this PaymentIntent.
+        /// The ID of a PaymentMethod to attach to this PaymentIntent.
         public var paymentMethod: String?
         /// The ID of the payment method configuration to use with this PaymentIntent.
         public var paymentMethodConfiguration: String?
@@ -8887,8 +11774,6 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
         public var paymentMethodData: PaymentMethodData?
         /// Payment-method-specific configuration for this PaymentIntent.
         public var paymentMethodOptions: PaymentMethodOptions?
-        /// The list of payment method types (for example, card) that this PaymentIntent can use.
-        public var paymentMethodTypes: [String]?
         /// Email address that the receipt for the resulting payment will be sent to.
         public var receiptEmail: String?
         /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
@@ -8923,7 +11808,6 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             paymentMethodConfiguration: String? = nil,
             paymentMethodData: PaymentMethodData? = nil,
             paymentMethodOptions: PaymentMethodOptions? = nil,
-            paymentMethodTypes: [String]? = nil,
             receiptEmail: String? = nil,
             setupFutureUsage: SetupFutureUsage? = nil,
             shipping: Stripe.Clearable<Shipping>? = nil,
@@ -8950,7 +11834,6 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             self.paymentMethodConfiguration = paymentMethodConfiguration
             self.paymentMethodData = paymentMethodData
             self.paymentMethodOptions = paymentMethodOptions
-            self.paymentMethodTypes = paymentMethodTypes
             self.receiptEmail = receiptEmail
             self.setupFutureUsage = setupFutureUsage
             self.shipping = shipping
@@ -8977,6 +11860,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             case boleto
             case capchasePay = "capchase_pay"
             case card
+            case cardPresent = "card_present"
             case cashapp
             case checkScan = "check_scan"
             case clickToPay = "click_to_pay"
@@ -8997,6 +11881,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             case grabpay
             case idBankTransfer = "id_bank_transfer"
             case ideal
+            case interacPresent = "interac_present"
             case kakaoPay = "kakao_pay"
             case klarna
             case knet
@@ -9104,6 +11989,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             case payco
             case paynow
             case paypal
+            case paypay
             case payto
             case pix
             case promptpay
@@ -9112,6 +11998,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             case satispay
             case scalapay
             case sepaDebit = "sepa_debit"
+            case sequra
             case sofort
             case sunbit
             case swish
@@ -9371,17 +12258,864 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
         }
 
         public struct PaymentDetails: Codable, Hashable, Sendable {
+            /// Car rental data for this PaymentIntent.
+            public var carRentalData: Stripe.Clearable<[CarRentalData]>?
             /// A unique value to identify the customer.
             public var customerReference: String?
+            /// Lodging data for this PaymentIntent.
+            public var lodgingData: Stripe.Clearable<[LodgingData]>?
             /// A unique value assigned by the business to identify the transaction.
             public var orderReference: String?
 
             public init(
+                carRentalData: Stripe.Clearable<[CarRentalData]>? = nil,
                 customerReference: String? = nil,
+                lodgingData: Stripe.Clearable<[LodgingData]>? = nil,
                 orderReference: String? = nil
             ) {
+                self.carRentalData = carRentalData
                 self.customerReference = customerReference
+                self.lodgingData = lodgingData
                 self.orderReference = orderReference
+            }
+
+            public struct CarRentalData: Codable, Hashable, Sendable {
+                /// Affiliate (such as travel agency) details for the rental.
+                public var affiliate: Affiliate?
+                /// Booking confirmation number for the car rental.
+                public var bookingNumber: String?
+                /// Name of the car rental company.
+                public var carrierName: String?
+                /// Customer service phone number for the car rental company.
+                public var customerServicePhoneNumber: String?
+                /// Number of days the car is being rented.
+                public var daysRented: Int?
+                /// Distance details for the rental.
+                public var distance: Distance?
+                /// List of drivers for the rental.
+                public var drivers: [Drivers]?
+                /// Drop-off location details.
+                public var dropOff: DropOff
+                /// Insurance details for the rental.
+                public var insurances: [Insurances]?
+                /// Indicates if the customer was a no-show.
+                public var noShowIndicator: Bool?
+                /// Pickup location details.
+                public var pickup: Pickup
+                /// Name of the person renting the vehicle.
+                public var renterName: String?
+                /// Total cost breakdown for the rental.
+                public var total: Total
+                /// Vehicle details for the rental.
+                public var vehicle: Vehicle?
+
+                public init(
+                    affiliate: Affiliate? = nil,
+                    bookingNumber: String? = nil,
+                    carrierName: String? = nil,
+                    customerServicePhoneNumber: String? = nil,
+                    daysRented: Int? = nil,
+                    distance: Distance? = nil,
+                    drivers: [Drivers]? = nil,
+                    dropOff: DropOff,
+                    insurances: [Insurances]? = nil,
+                    noShowIndicator: Bool? = nil,
+                    pickup: Pickup,
+                    renterName: String? = nil,
+                    total: Total,
+                    vehicle: Vehicle? = nil
+                ) {
+                    self.affiliate = affiliate
+                    self.bookingNumber = bookingNumber
+                    self.carrierName = carrierName
+                    self.customerServicePhoneNumber = customerServicePhoneNumber
+                    self.daysRented = daysRented
+                    self.distance = distance
+                    self.drivers = drivers
+                    self.dropOff = dropOff
+                    self.insurances = insurances
+                    self.noShowIndicator = noShowIndicator
+                    self.pickup = pickup
+                    self.renterName = renterName
+                    self.total = total
+                    self.vehicle = vehicle
+                }
+
+                /// Affiliate (such as travel agency) details for the rental.
+                public struct Affiliate: Codable, Hashable, Sendable {
+                    /// Affiliate partner code.
+                    public var code: String?
+                    /// Name of affiliate partner.
+                    public var name: String?
+
+                    public init(
+                        code: String? = nil,
+                        name: String? = nil
+                    ) {
+                        self.code = code
+                        self.name = name
+                    }
+                }
+
+                /// Distance details for the rental.
+                public struct Distance: Codable, Hashable, Sendable {
+                    /// Distance traveled.
+                    public var amount: Int
+                    /// Unit of measurement for the distance traveled.
+                    public var unit: Unit
+
+                    public init(
+                        amount: Int,
+                        unit: Unit
+                    ) {
+                        self.amount = amount
+                        self.unit = unit
+                    }
+
+                    public enum Unit: String, Codable, Hashable, Sendable {
+                        case kilometers
+                        case miles
+                    }
+                }
+
+                public struct Drivers: Codable, Hashable, Sendable {
+                    /// Driver's date of birth.
+                    public var dateOfBirth: DateOfBirth?
+                    /// Driver's identification number.
+                    public var driverIdentificationNumber: String?
+                    /// Driver's tax number.
+                    public var driverTaxNumber: String?
+                    /// Driver's full name.
+                    public var name: String
+
+                    public init(
+                        dateOfBirth: DateOfBirth? = nil,
+                        driverIdentificationNumber: String? = nil,
+                        driverTaxNumber: String? = nil,
+                        name: String
+                    ) {
+                        self.dateOfBirth = dateOfBirth
+                        self.driverIdentificationNumber = driverIdentificationNumber
+                        self.driverTaxNumber = driverTaxNumber
+                        self.name = name
+                    }
+
+                    /// Driver's date of birth.
+                    public struct DateOfBirth: Codable, Hashable, Sendable {
+                        /// Day of birth (1-31).
+                        public var day: Int
+                        /// Month of birth (1-12).
+                        public var month: Int
+                        /// Year of birth (must be greater than 1900).
+                        public var year: Int
+
+                        public init(
+                            day: Int,
+                            month: Int,
+                            year: Int
+                        ) {
+                            self.day = day
+                            self.month = month
+                            self.year = year
+                        }
+                    }
+                }
+
+                /// Drop-off location details.
+                public struct DropOff: Codable, Hashable, Sendable {
+                    /// Address of the rental location.
+                    public var address: Address
+                    /// Location name.
+                    public var locationName: String?
+                    /// Timestamp for the location.
+                    public var time: Date
+
+                    public init(
+                        address: Address,
+                        locationName: String? = nil,
+                        time: Date
+                    ) {
+                        self.address = address
+                        self.locationName = locationName
+                        self.time = time
+                    }
+
+                    /// Address of the rental location.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                public struct Insurances: Codable, Hashable, Sendable {
+                    /// Amount of the insurance coverage in cents.
+                    public var amount: Int
+                    /// Currency of the insurance amount.
+                    public var currency: Stripe.Currency?
+                    /// Name of the insurance company.
+                    public var insuranceCompanyName: String?
+                    /// Type of insurance coverage.
+                    public var insuranceType: InsuranceType
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        insuranceCompanyName: String? = nil,
+                        insuranceType: InsuranceType
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.insuranceCompanyName = insuranceCompanyName
+                        self.insuranceType = insuranceType
+                    }
+
+                    public enum InsuranceType: String, Codable, Hashable, Sendable {
+                        case liabilitySupplement = "liability_supplement"
+                        case lossDamageWaiver = "loss_damage_waiver"
+                        case other
+                        case partialDamageWaiver = "partial_damage_waiver"
+                        case personalAccident = "personal_accident"
+                        case personalEffects = "personal_effects"
+                    }
+                }
+
+                /// Pickup location details.
+                public struct Pickup: Codable, Hashable, Sendable {
+                    /// Address of the rental location.
+                    public var address: Address
+                    /// Location name.
+                    public var locationName: String?
+                    /// Timestamp for the location.
+                    public var time: Date
+
+                    public init(
+                        address: Address,
+                        locationName: String? = nil,
+                        time: Date
+                    ) {
+                        self.address = address
+                        self.locationName = locationName
+                        self.time = time
+                    }
+
+                    /// Address of the rental location.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                /// Total cost breakdown for the rental.
+                public struct Total: Codable, Hashable, Sendable {
+                    /// Total amount in cents.
+                    public var amount: Int
+                    /// Currency of the amount.
+                    public var currency: Stripe.Currency?
+                    /// Discount details for the rental.
+                    public var discounts: Discounts?
+                    /// Additional charges for the rental.
+                    public var extraCharges: [ExtraCharges]?
+                    /// Rate per unit for the rental.
+                    public var ratePerUnit: Int?
+                    /// Unit of measurement for the rate.
+                    public var rateUnit: RateUnit?
+                    /// Tax breakdown for the rental.
+                    public var tax: Tax?
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        discounts: Discounts? = nil,
+                        extraCharges: [ExtraCharges]? = nil,
+                        ratePerUnit: Int? = nil,
+                        rateUnit: RateUnit? = nil,
+                        tax: Tax? = nil
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.discounts = discounts
+                        self.extraCharges = extraCharges
+                        self.ratePerUnit = ratePerUnit
+                        self.rateUnit = rateUnit
+                        self.tax = tax
+                    }
+
+                    public enum RateUnit: String, Codable, Hashable, Sendable {
+                        case days
+                        case kilometers
+                        case miles
+                        case months
+                        case weeks
+                    }
+
+                    /// Discount details for the rental.
+                    public struct Discounts: Codable, Hashable, Sendable {
+                        /// Corporate client discount code.
+                        public var corporateClientCode: String?
+                        /// Coupon code applied to the rental.
+                        public var coupon: String?
+                        /// Maximum number of free miles or kilometers included.
+                        public var maximumFreeMilesOrKilometers: Int?
+
+                        public init(
+                            corporateClientCode: String? = nil,
+                            coupon: String? = nil,
+                            maximumFreeMilesOrKilometers: Int? = nil
+                        ) {
+                            self.corporateClientCode = corporateClientCode
+                            self.coupon = coupon
+                            self.maximumFreeMilesOrKilometers = maximumFreeMilesOrKilometers
+                        }
+                    }
+
+                    public struct ExtraCharges: Codable, Hashable, Sendable {
+                        /// Amount of the extra charge in cents.
+                        public var amount: Int
+                        /// Type of extra charge.
+                        public var `type`: Type
+
+                        public init(
+                            amount: Int,
+                            `type`: Type
+                        ) {
+                            self.amount = amount
+                            self.`type` = `type`
+                        }
+
+                        public enum `Type`: String, Codable, Hashable, Sendable {
+                            case extraMileage = "extra_mileage"
+                            case gas
+                            case gps
+                            case lateCharge = "late_charge"
+                            case oneWayDropOff = "one_way_drop_off"
+                            case other
+                            case parking
+                            case phone
+                            case regularMileage = "regular_mileage"
+                            case towing
+                        }
+                    }
+
+                    /// Tax breakdown for the rental.
+                    public struct Tax: Codable, Hashable, Sendable {
+                        /// Indicates if the transaction is tax exempt.
+                        public var taxExemptIndicator: Bool?
+                        /// Array of tax details.
+                        public var taxItems: [TaxItems]?
+
+                        public init(
+                            taxExemptIndicator: Bool? = nil,
+                            taxItems: [TaxItems]? = nil
+                        ) {
+                            self.taxExemptIndicator = taxExemptIndicator
+                            self.taxItems = taxItems
+                        }
+
+                        public struct TaxItems: Codable, Hashable, Sendable {
+                            /// Tax amount.
+                            public var amount: Int?
+                            /// Tax rate applied.
+                            public var rate: Int?
+                            /// Type of tax applied.
+                            public var `type`: String?
+
+                            public init(
+                                amount: Int? = nil,
+                                rate: Int? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self.amount = amount
+                                self.rate = rate
+                                self.`type` = `type`
+                            }
+                        }
+                    }
+                }
+
+                /// Vehicle details for the rental.
+                public struct Vehicle: Codable, Hashable, Sendable {
+                    /// Make of the rental vehicle.
+                    public var make: String?
+                    /// Model of the rental vehicle.
+                    public var model: String?
+                    /// Odometer reading at the time of rental.
+                    public var odometer: Int?
+                    /// Type of the rental vehicle.
+                    public var `type`: Type?
+                    /// Class of the rental vehicle.
+                    public var vehicleClass: VehicleClass?
+                    /// Vehicle identification number (VIN).
+                    public var vehicleIdentificationNumber: String?
+
+                    public init(
+                        make: String? = nil,
+                        model: String? = nil,
+                        odometer: Int? = nil,
+                        `type`: Type? = nil,
+                        vehicleClass: VehicleClass? = nil,
+                        vehicleIdentificationNumber: String? = nil
+                    ) {
+                        self.make = make
+                        self.model = model
+                        self.odometer = odometer
+                        self.`type` = `type`
+                        self.vehicleClass = vehicleClass
+                        self.vehicleIdentificationNumber = vehicleIdentificationNumber
+                    }
+
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case cargoVan = "cargo_van"
+                        case compact
+                        case economy
+                        case exotic
+                        case exoticSuv = "exotic_suv"
+                        case fifteenPassengerVan = "fifteen_passenger_van"
+                        case fourWheelDrive = "four_wheel_drive"
+                        case fullSize = "full_size"
+                        case intermediate
+                        case largeSuv = "large_suv"
+                        case largeTruck = "large_truck"
+                        case luxury
+                        case mediumSuv = "medium_suv"
+                        case midsize
+                        case mini
+                        case minivan
+                        case miscellaneous
+                        case moped
+                        case movingVan = "moving_van"
+                        case premium
+                        case regular
+                        case smallMediumTruck = "small_medium_truck"
+                        case smallSuv = "small_suv"
+                        case special
+                        case standard
+                        case stretch
+                        case subcompact
+                        case taxi
+                        case twelveFootTruck = "twelve_foot_truck"
+                        case twelvePassengerVan = "twelve_passenger_van"
+                        case twentyFootTruck = "twenty_foot_truck"
+                        case twentyFourFootTruck = "twenty_four_foot_truck"
+                        case twentySixFootTruck = "twenty_six_foot_truck"
+                        case unique
+                    }
+
+                    public enum VehicleClass: String, Codable, Hashable, Sendable {
+                        case business
+                        case economy
+                        case firstClass = "first_class"
+                        case premiumEconomy = "premium_economy"
+                    }
+                }
+            }
+
+            public struct LodgingData: Codable, Hashable, Sendable {
+                /// Accommodation details for the lodging.
+                public var accommodation: Accommodation?
+                /// Affiliate details if applicable.
+                public var affiliate: Affiliate?
+                /// Booking confirmation number for the lodging.
+                public var bookingNumber: String?
+                /// Check-in date.
+                public var checkinAt: Date
+                /// Check-out date.
+                public var checkoutAt: Date
+                /// Customer service phone number for the lodging company.
+                public var customerServicePhoneNumber: String?
+                /// Whether the lodging is compliant with any hotel fire safety regulations.
+                public var fireSafetyActComplianceIndicator: Bool?
+                /// List of guests for the lodging.
+                public var guests: [Guests]?
+                /// Host details for the lodging.
+                public var host: Host?
+                /// List of insurances for the lodging.
+                public var insurances: [Insurances]?
+                /// Whether the renter is a no-show.
+                public var noShowIndicator: Bool?
+                /// Renter ID number for the lodging.
+                public var renterIdNumber: String?
+                /// Renter name for the lodging.
+                public var renterName: String?
+                /// Total details for the lodging.
+                public var total: Total
+
+                public init(
+                    accommodation: Accommodation? = nil,
+                    affiliate: Affiliate? = nil,
+                    bookingNumber: String? = nil,
+                    checkinAt: Date,
+                    checkoutAt: Date,
+                    customerServicePhoneNumber: String? = nil,
+                    fireSafetyActComplianceIndicator: Bool? = nil,
+                    guests: [Guests]? = nil,
+                    host: Host? = nil,
+                    insurances: [Insurances]? = nil,
+                    noShowIndicator: Bool? = nil,
+                    renterIdNumber: String? = nil,
+                    renterName: String? = nil,
+                    total: Total
+                ) {
+                    self.accommodation = accommodation
+                    self.affiliate = affiliate
+                    self.bookingNumber = bookingNumber
+                    self.checkinAt = checkinAt
+                    self.checkoutAt = checkoutAt
+                    self.customerServicePhoneNumber = customerServicePhoneNumber
+                    self.fireSafetyActComplianceIndicator = fireSafetyActComplianceIndicator
+                    self.guests = guests
+                    self.host = host
+                    self.insurances = insurances
+                    self.noShowIndicator = noShowIndicator
+                    self.renterIdNumber = renterIdNumber
+                    self.renterName = renterName
+                    self.total = total
+                }
+
+                /// Accommodation details for the lodging.
+                public struct Accommodation: Codable, Hashable, Sendable {
+                    /// Type of accommodation.
+                    public var accommodationType: AccommodationType?
+                    /// Bed type.
+                    public var bedType: String?
+                    /// Daily accommodation rate in cents.
+                    public var dailyRateAmount: Int?
+                    /// Number of nights.
+                    public var nights: Int?
+                    /// Number of rooms, cabanas, apartments, and so on.
+                    public var numberOfRooms: Int?
+                    /// Rate type.
+                    public var rateType: String?
+                    /// Whether smoking is allowed.
+                    public var smokingIndicator: Bool?
+
+                    public init(
+                        accommodationType: AccommodationType? = nil,
+                        bedType: String? = nil,
+                        dailyRateAmount: Int? = nil,
+                        nights: Int? = nil,
+                        numberOfRooms: Int? = nil,
+                        rateType: String? = nil,
+                        smokingIndicator: Bool? = nil
+                    ) {
+                        self.accommodationType = accommodationType
+                        self.bedType = bedType
+                        self.dailyRateAmount = dailyRateAmount
+                        self.nights = nights
+                        self.numberOfRooms = numberOfRooms
+                        self.rateType = rateType
+                        self.smokingIndicator = smokingIndicator
+                    }
+
+                    public enum AccommodationType: String, Codable, Hashable, Sendable {
+                        case apartment
+                        case cabana
+                        case house
+                        case penthouse
+                        case room
+                        case standard
+                        case suite
+                        case villa
+                    }
+                }
+
+                /// Affiliate details if applicable.
+                public struct Affiliate: Codable, Hashable, Sendable {
+                    /// Affiliate partner code.
+                    public var code: String?
+                    /// Affiliate partner name.
+                    public var name: String?
+
+                    public init(
+                        code: String? = nil,
+                        name: String? = nil
+                    ) {
+                        self.code = code
+                        self.name = name
+                    }
+                }
+
+                public struct Guests: Codable, Hashable, Sendable {
+                    /// Guest's full name.
+                    public var name: String
+
+                    public init(
+                        name: String
+                    ) {
+                        self.name = name
+                    }
+                }
+
+                /// Host details for the lodging.
+                public struct Host: Codable, Hashable, Sendable {
+                    /// Address of the host.
+                    public var address: Address?
+                    /// Host's country of domicile.
+                    public var countryOfDomicile: String?
+                    /// Reference number for the host.
+                    public var hostReference: String?
+                    /// Type of host.
+                    public var hostType: HostType?
+                    /// Name of the lodging property or host.
+                    public var name: String?
+                    /// Total number of reservations for the host.
+                    public var numberOfReservations: Int?
+                    /// Property phone number.
+                    public var propertyPhoneNumber: String?
+                    /// Host's registration date.
+                    public var registeredAt: Date?
+
+                    public init(
+                        address: Address? = nil,
+                        countryOfDomicile: String? = nil,
+                        hostReference: String? = nil,
+                        hostType: HostType? = nil,
+                        name: String? = nil,
+                        numberOfReservations: Int? = nil,
+                        propertyPhoneNumber: String? = nil,
+                        registeredAt: Date? = nil
+                    ) {
+                        self.address = address
+                        self.countryOfDomicile = countryOfDomicile
+                        self.hostReference = hostReference
+                        self.hostType = hostType
+                        self.name = name
+                        self.numberOfReservations = numberOfReservations
+                        self.propertyPhoneNumber = propertyPhoneNumber
+                        self.registeredAt = registeredAt
+                    }
+
+                    public enum HostType: String, Codable, Hashable, Sendable {
+                        case hostel
+                        case hotel
+                        case owner
+                        case rentalAgency = "rental_agency"
+                    }
+
+                    /// Address of the host.
+                    public struct Address: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String
+                        /// Two-letter country code (ISO 3166-1 alpha-2).
+                        public var country: String
+                        /// Address line 1, such as the street, PO Box, or company name.
+                        public var line1: String
+                        /// Address line 2, such as the apartment, suite, unit, or building.
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String
+                        /// State, county, province, or region (ISO 3166-2).
+                        public var state: String?
+
+                        public init(
+                            city: String,
+                            country: String,
+                            line1: String,
+                            line2: String? = nil,
+                            postalCode: String,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
+                }
+
+                public struct Insurances: Codable, Hashable, Sendable {
+                    /// Price of the insurance coverage in cents.
+                    public var amount: Int
+                    /// Currency of the insurance amount.
+                    public var currency: Stripe.Currency?
+                    /// Name of the insurance company.
+                    public var insuranceCompanyName: String?
+                    /// Type of insurance coverage.
+                    public var insuranceType: InsuranceType
+
+                    public init(
+                        amount: Int,
+                        currency: Stripe.Currency? = nil,
+                        insuranceCompanyName: String? = nil,
+                        insuranceType: InsuranceType
+                    ) {
+                        self.amount = amount
+                        self.currency = currency
+                        self.insuranceCompanyName = insuranceCompanyName
+                        self.insuranceType = insuranceType
+                    }
+
+                    public enum InsuranceType: String, Codable, Hashable, Sendable {
+                        case bankruptcy
+                        case cancelation
+                        case emergency
+                        case medical
+                    }
+                }
+
+                /// Total details for the lodging.
+                public struct Total: Codable, Hashable, Sendable {
+                    /// Total price of the lodging reservation in cents.
+                    public var amount: Int
+                    /// Cash advances in cents.
+                    public var cashAdvances: Int?
+                    /// Currency of the total amount.
+                    public var currency: Stripe.Currency?
+                    /// Discount details for the lodging.
+                    public var discounts: Discounts?
+                    /// Additional charges for the lodging.
+                    public var extraCharges: [ExtraCharges]?
+                    /// Prepaid amount in cents.
+                    public var prepaidAmount: Int?
+                    /// Tax breakdown for the lodging reservation.
+                    public var tax: Tax?
+
+                    public init(
+                        amount: Int,
+                        cashAdvances: Int? = nil,
+                        currency: Stripe.Currency? = nil,
+                        discounts: Discounts? = nil,
+                        extraCharges: [ExtraCharges]? = nil,
+                        prepaidAmount: Int? = nil,
+                        tax: Tax? = nil
+                    ) {
+                        self.amount = amount
+                        self.cashAdvances = cashAdvances
+                        self.currency = currency
+                        self.discounts = discounts
+                        self.extraCharges = extraCharges
+                        self.prepaidAmount = prepaidAmount
+                        self.tax = tax
+                    }
+
+                    /// Discount details for the lodging.
+                    public struct Discounts: Codable, Hashable, Sendable {
+                        /// Corporate client discount code.
+                        public var corporateClientCode: String?
+                        /// Coupon code.
+                        public var coupon: String?
+
+                        public init(
+                            corporateClientCode: String? = nil,
+                            coupon: String? = nil
+                        ) {
+                            self.corporateClientCode = corporateClientCode
+                            self.coupon = coupon
+                        }
+                    }
+
+                    public struct ExtraCharges: Codable, Hashable, Sendable {
+                        /// Amount of the extra charge in cents.
+                        public var amount: Int?
+                        /// Type of extra charge.
+                        public var `type`: Type?
+
+                        public init(
+                            amount: Int? = nil,
+                            `type`: Type? = nil
+                        ) {
+                            self.amount = amount
+                            self.`type` = `type`
+                        }
+
+                        public enum `Type`: String, Codable, Hashable, Sendable {
+                            case giftShop = "gift_shop"
+                            case laundry
+                            case miniBar = "mini_bar"
+                            case other
+                            case phone
+                            case restaurant
+                        }
+                    }
+
+                    /// Tax breakdown for the lodging reservation.
+                    public struct Tax: Codable, Hashable, Sendable {
+                        /// Indicates whether the transaction is tax exempt.
+                        public var taxExemptIndicator: Bool?
+                        /// Tax details.
+                        public var taxItems: [TaxItems]?
+
+                        public init(
+                            taxExemptIndicator: Bool? = nil,
+                            taxItems: [TaxItems]? = nil
+                        ) {
+                            self.taxExemptIndicator = taxExemptIndicator
+                            self.taxItems = taxItems
+                        }
+
+                        public struct TaxItems: Codable, Hashable, Sendable {
+                            /// Tax amount in cents.
+                            public var amount: Int?
+                            /// Tax rate.
+                            public var rate: Int?
+                            /// Type of tax applied.
+                            public var `type`: String?
+
+                            public init(
+                                amount: Int? = nil,
+                                rate: Int? = nil,
+                                `type`: String? = nil
+                            ) {
+                                self.amount = amount
+                                self.rate = rate
+                                self.`type` = `type`
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -9397,9 +13131,9 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             public var alipay: Alipay?
             /// This field indicates whether this payment method can be shown again to its customer in a checkout flow.
             public var allowRedisplay: AllowRedisplay?
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public var alma: Alma?
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public var amazonPay: AmazonPay?
             /// If this is an `au_becs_debit` PaymentMethod, this hash contains details about the bank account.
             public var auBecsDebit: AuBecsDebit?
@@ -9469,6 +13203,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             public var paynow: Paynow?
             /// If this is a `paypal` PaymentMethod, this hash contains details about the PayPal payment method.
             public var paypal: Paypal?
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public var paypay: Paypay?
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public var payto: Payto?
             /// If this is a `pix` PaymentMethod, this hash contains details about the Pix payment method.
@@ -9487,6 +13223,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             public var scalapay: Scalapay?
             /// If this is a `sepa_debit` PaymentMethod, this hash contains details about the SEPA debit bank account.
             public var sepaDebit: SepaDebit?
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public var sequra: Sequra?
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
             public var sofort: Sofort?
             /// If this is a `sunbit` PaymentMethod, this hash contains details about the Sunbit payment method.
@@ -9548,6 +13286,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 payco: Payco? = nil,
                 paynow: Paynow? = nil,
                 paypal: Paypal? = nil,
+                paypay: Paypay? = nil,
                 payto: Payto? = nil,
                 pix: Pix? = nil,
                 promptpay: Promptpay? = nil,
@@ -9557,6 +13296,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 satispay: Satispay? = nil,
                 scalapay: Scalapay? = nil,
                 sepaDebit: SepaDebit? = nil,
+                sequra: Sequra? = nil,
                 sofort: Sofort? = nil,
                 sunbit: Sunbit? = nil,
                 swish: Swish? = nil,
@@ -9608,6 +13348,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -9617,6 +13358,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -9672,6 +13414,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 case payco
                 case paynow
                 case paypal
+                case paypay
                 case payto
                 case pix
                 case promptpay
@@ -9680,6 +13423,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 case satispay
                 case scalapay
                 case sepaDebit = "sepa_debit"
+                case sequra
                 case sofort
                 case sunbit
                 case swish
@@ -9725,12 +13469,12 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 public init() {}
             }
 
-            /// If this is a Alma PaymentMethod, this hash contains details about the Alma payment method.
+            /// If this is an Alma PaymentMethod, this hash contains details about the Alma payment method.
             public struct Alma: Codable, Hashable, Sendable {
                 public init() {}
             }
 
-            /// If this is a AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
+            /// If this is an AmazonPay PaymentMethod, this hash contains details about the AmazonPay payment method.
             public struct AmazonPay: Codable, Hashable, Sendable {
                 public init() {}
             }
@@ -10196,6 +13940,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 public init() {}
             }
 
+            /// If this is a `paypay` PaymentMethod, this hash contains details about the PayPay payment method.
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             /// If this is a `payto` PaymentMethod, this hash contains details about the PayTo payment method.
             public struct Payto: Codable, Hashable, Sendable {
                 /// The account number for the bank account.
@@ -10268,6 +14017,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 ) {
                     self.iban = iban
                 }
+            }
+
+            /// If this is a SeQura PaymentMethod, this hash contains details about the SeQura payment method.
+            public struct Sequra: Codable, Hashable, Sendable {
+                public init() {}
             }
 
             /// If this is a `sofort` PaymentMethod, this hash contains details about the SOFORT payment method.
@@ -10478,6 +14232,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             public var paynow: Stripe.Clearable<Paynow>?
             /// If this is a `paypal` PaymentMethod, this sub-hash contains details about the PayPal payment method options.
             public var paypal: Stripe.Clearable<Paypal>?
+            /// If this is a `paypay` PaymentMethod, this sub-hash contains details about the PayPay payment method options.
+            public var paypay: Stripe.Clearable<Paypay>?
             /// If this is a `payto` PaymentMethod, this sub-hash contains details about the PayTo payment method options.
             public var payto: Stripe.Clearable<Payto>?
             /// If this is a `pix` PaymentMethod, this sub-hash contains details about the Pix payment method options.
@@ -10494,6 +14250,8 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             public var scalapay: Stripe.Clearable<Scalapay>?
             /// If this is a `sepa_debit` PaymentIntent, this sub-hash contains details about the SEPA Debit payment method options.
             public var sepaDebit: Stripe.Clearable<SepaDebit>?
+            /// If this is a `sequra` PaymentMethod, this sub-hash contains details about the SeQura payment method options.
+            public var sequra: Stripe.Clearable<Sequra>?
             /// If this is a `sofort` PaymentMethod, this sub-hash contains details about the SOFORT payment method options.
             public var sofort: Stripe.Clearable<Sofort>?
             /// If this is a `sunbit` PaymentMethod, this sub-hash contains details about the Sunbit payment method options.
@@ -10552,6 +14310,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 payco: Stripe.Clearable<Payco>? = nil,
                 paynow: Stripe.Clearable<Paynow>? = nil,
                 paypal: Stripe.Clearable<Paypal>? = nil,
+                paypay: Stripe.Clearable<Paypay>? = nil,
                 payto: Stripe.Clearable<Payto>? = nil,
                 pix: Stripe.Clearable<Pix>? = nil,
                 promptpay: Stripe.Clearable<Promptpay>? = nil,
@@ -10560,6 +14319,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 satispay: Stripe.Clearable<Satispay>? = nil,
                 scalapay: Stripe.Clearable<Scalapay>? = nil,
                 sepaDebit: Stripe.Clearable<SepaDebit>? = nil,
+                sequra: Stripe.Clearable<Sequra>? = nil,
                 sofort: Stripe.Clearable<Sofort>? = nil,
                 sunbit: Stripe.Clearable<Sunbit>? = nil,
                 swish: Stripe.Clearable<Swish>? = nil,
@@ -10609,6 +14369,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 self.payco = payco
                 self.paynow = paynow
                 self.paypal = paypal
+                self.paypay = paypay
                 self.payto = payto
                 self.pix = pix
                 self.promptpay = promptpay
@@ -10617,6 +14378,7 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 self.satispay = satispay
                 self.scalapay = scalapay
                 self.sepaDebit = sepaDebit
+                self.sequra = sequra
                 self.sofort = sofort
                 self.sunbit = sunbit
                 self.swish = swish
@@ -10896,16 +14658,100 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             public struct Billie: Codable, Hashable, Sendable {
                 /// Controls when the funds are captured from the customer's account.
                 public var captureMethod: CaptureMethod?
+                /// Registration details about the buyer's organization.
+                public var companyDetails: Stripe.Clearable<CompanyDetails>?
+                /// An identifier or reference that this payment corresponds to.
+                public var reference: String?
 
                 public init(
-                    captureMethod: CaptureMethod? = nil
+                    captureMethod: CaptureMethod? = nil,
+                    companyDetails: Stripe.Clearable<CompanyDetails>? = nil,
+                    reference: String? = nil
                 ) {
                     self.captureMethod = captureMethod
+                    self.companyDetails = companyDetails
+                    self.reference = reference
                 }
 
                 public enum CaptureMethod: String, Codable, Hashable, Sendable {
                     case value = ""
                     case manual
+                }
+
+                public struct CompanyDetails: Codable, Hashable, Sendable {
+                    /// The address the company or entity is registered with.
+                    public var registeredAddress: Stripe.Clearable<RegisteredAddress>?
+                    /// Company or entity name.
+                    public var registeredName: String?
+                    /// The official registration number for the given registration type.
+                    public var registrationNumber: String?
+                    /// Type of registration the company or entity holds in their registered country.
+                    public var registrationType: RegistrationType?
+                    /// VAT id number.
+                    public var vat: String?
+
+                    public init(
+                        registeredAddress: Stripe.Clearable<RegisteredAddress>? = nil,
+                        registeredName: String? = nil,
+                        registrationNumber: String? = nil,
+                        registrationType: RegistrationType? = nil,
+                        vat: String? = nil
+                    ) {
+                        self.registeredAddress = registeredAddress
+                        self.registeredName = registeredName
+                        self.registrationNumber = registrationNumber
+                        self.registrationType = registrationType
+                        self.vat = vat
+                    }
+
+                    public enum RegistrationType: String, Codable, Hashable, Sendable {
+                        case value = ""
+                        case chEin = "ch_ein"
+                        case deHrb = "de_hrb"
+                        case dkCvr = "dk_cvr"
+                        case esCif = "es_cif"
+                        case fiTunnus = "fi_tunnus"
+                        case frSiren = "fr_siren"
+                        case frSiret = "fr_siret"
+                        case itRea = "it_rea"
+                        case nlKvk = "nl_kvk"
+                        case noOrgNumber = "no_org_number"
+                        case noPno = "no_pno"
+                        case seOrgNumber = "se_org_number"
+                        case sePno = "se_pno"
+                        case ukCrn = "uk_crn"
+                    }
+
+                    public struct RegisteredAddress: Codable, Hashable, Sendable {
+                        /// City, district, suburb, town, or village.
+                        public var city: String?
+                        /// Two-letter country code.
+                        public var country: String?
+                        /// Address line 1 (e.g., street, PO Box, or company name).
+                        public var line1: String?
+                        /// Address line 2 (e.g., apartment, suite, unit, or building).
+                        public var line2: String?
+                        /// ZIP or postal code.
+                        public var postalCode: String?
+                        /// State, county, province, or region.
+                        public var state: String?
+
+                        public init(
+                            city: String? = nil,
+                            country: String? = nil,
+                            line1: String? = nil,
+                            line2: String? = nil,
+                            postalCode: String? = nil,
+                            state: String? = nil
+                        ) {
+                            self.city = city
+                            self.country = country
+                            self.line1 = line1
+                            self.line2 = line2
+                            self.postalCode = postalCode
+                            self.state = state
+                        }
+                    }
                 }
             }
 
@@ -10916,20 +14762,37 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             public struct Blik: Codable, Hashable, Sendable {
                 /// The 6-digit BLIK code that a customer has generated using their banking application.
                 public var code: String?
+                /// Details of the BLIK mandate.
+                public var mandateOptions: MandateOptions?
                 /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
                 public var setupFutureUsage: SetupFutureUsage?
 
                 public init(
                     code: String? = nil,
+                    mandateOptions: MandateOptions? = nil,
                     setupFutureUsage: SetupFutureUsage? = nil
                 ) {
                     self.code = code
+                    self.mandateOptions = mandateOptions
                     self.setupFutureUsage = setupFutureUsage
                 }
 
                 public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
                     case value = ""
                     case none
+                    case offSession = "off_session"
+                }
+
+                /// Details of the BLIK mandate.
+                public struct MandateOptions: Codable, Hashable, Sendable {
+                    /// Expiry date of the mandate.
+                    public var expiresAt: Date?
+
+                    public init(
+                        expiresAt: Date? = nil
+                    ) {
+                        self.expiresAt = expiresAt
+                    }
                 }
             }
 
@@ -10980,12 +14843,16 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 public var requestThreeDSecure: RequestThreeDSecure?
                 /// When enabled, using a card that is attached to a customer will require the CVC to be provided again (i.e.
                 public var requireCvcRecollection: Bool?
+                /// Set to indicate the future transaction type usage for the card being set up.
+                public var setupCredentialUsage: SetupCredentialUsage?
                 /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
                 public var setupFutureUsage: SetupFutureUsage?
                 /// Provides information about a card payment that customers see on their statements.
                 public var statementDescriptorSuffixKana: String?
                 /// Provides information about a card payment that customers see on their statements.
                 public var statementDescriptorSuffixKanji: String?
+                /// Use this parameter in scenarios where you collect card details and charge them later.
+                public var storedCredentialUsage: StoredCredentialUsage?
                 /// If 3D Secure authentication was performed with a third-party provider, the authentication details to use for this.
                 public var threeDSecure: ThreeDSecure?
 
@@ -11002,9 +14869,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                     requestOvercapture: RequestOvercapture? = nil,
                     requestThreeDSecure: RequestThreeDSecure? = nil,
                     requireCvcRecollection: Bool? = nil,
+                    setupCredentialUsage: SetupCredentialUsage? = nil,
                     setupFutureUsage: SetupFutureUsage? = nil,
                     statementDescriptorSuffixKana: String? = nil,
                     statementDescriptorSuffixKanji: String? = nil,
+                    storedCredentialUsage: StoredCredentialUsage? = nil,
                     threeDSecure: ThreeDSecure? = nil
                 ) {
                     self.captureMethod = captureMethod
@@ -11019,9 +14888,11 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                     self.requestOvercapture = requestOvercapture
                     self.requestThreeDSecure = requestThreeDSecure
                     self.requireCvcRecollection = requireCvcRecollection
+                    self.setupCredentialUsage = setupCredentialUsage
                     self.setupFutureUsage = setupFutureUsage
                     self.statementDescriptorSuffixKana = statementDescriptorSuffixKana
                     self.statementDescriptorSuffixKanji = statementDescriptorSuffixKanji
+                    self.storedCredentialUsage = storedCredentialUsage
                     self.threeDSecure = threeDSecure
                 }
 
@@ -11072,11 +14943,23 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                     case challenge
                 }
 
+                public enum SetupCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
+                }
+
                 public enum SetupFutureUsage: String, Codable, Hashable, Sendable {
                     case value = ""
                     case none
                     case offSession = "off_session"
                     case onSession = "on_session"
+                }
+
+                public enum StoredCredentialUsage: String, Codable, Hashable, Sendable {
+                    case installment
+                    case recurring
+                    case unscheduled
                 }
 
                 /// Installment configuration for payments attempted on this PaymentIntent.
@@ -12005,6 +15888,10 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                 }
             }
 
+            public struct Paypay: Codable, Hashable, Sendable {
+                public init() {}
+            }
+
             public struct Payto: Codable, Hashable, Sendable {
                 /// Additional fields for Mandate creation.
                 public var mandateOptions: MandateOptions?
@@ -12094,9 +15981,9 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
             public struct Pix: Codable, Hashable, Sendable {
                 /// Determines if the amount includes the IOF tax.
                 public var amountIncludesIof: AmountIncludesIof?
-                /// The number of seconds (between 10 and 1209600) after which Pix payment will expire.
+                /// The number of seconds after PaymentIntent confirmation when the Pix expires (between 60 and 1209600, inclusive).
                 public var expiresAfterSeconds: Int?
-                /// The timestamp at which the Pix expires (between 10 and 1209600 seconds in the future).
+                /// The absolute Unix timestamp at which the Pix expires, between 60 and 1209600 seconds from the current time.
                 public var expiresAt: Date?
                 /// Additional fields for mandate creation.
                 public var mandateOptions: MandateOptions?
@@ -12321,6 +16208,26 @@ extension Stripe.PaymentIntents.PaymentIntent.Update {
                     ) {
                         self.referencePrefix = referencePrefix
                     }
+                }
+            }
+
+            public struct Sequra: Codable, Hashable, Sendable {
+                /// Controls when the funds are captured from the customer's account.
+                public var captureMethod: CaptureMethod?
+                /// Indicates that you intend to make future payments with this PaymentIntent's payment method.
+                public var setupFutureUsage: String?
+
+                public init(
+                    captureMethod: CaptureMethod? = nil,
+                    setupFutureUsage: String? = nil
+                ) {
+                    self.captureMethod = captureMethod
+                    self.setupFutureUsage = setupFutureUsage
+                }
+
+                public enum CaptureMethod: String, Codable, Hashable, Sendable {
+                    case value = ""
+                    case manual
                 }
             }
 

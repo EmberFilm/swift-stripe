@@ -112,11 +112,15 @@ extension Stripe.Treasury.InboundTransfer.Fail {
         public struct FailureDetails: Codable, Hashable, Sendable {
             /// Reason for the failure.
             public var code: Code?
+            /// Network specific details for the failure.
+            public var networkDetails: NetworkDetails?
 
             public init(
-                code: Code? = nil
+                code: Code? = nil,
+                networkDetails: NetworkDetails? = nil
             ) {
                 self.code = code
+                self.networkDetails = networkDetails
             }
 
             public enum Code: String, Codable, Hashable, Sendable {
@@ -133,6 +137,34 @@ extension Stripe.Treasury.InboundTransfer.Fail {
                 case invalidCurrency = "invalid_currency"
                 case noAccount = "no_account"
                 case other
+            }
+
+            /// Network specific details for the failure.
+            public struct NetworkDetails: Codable, Hashable, Sendable {
+                /// ACH network failure details.
+                public var ach: Ach?
+                /// The network used to transfer funds.
+                public var `type`: String
+
+                public init(
+                    ach: Ach? = nil,
+                    `type`: String
+                ) {
+                    self.ach = ach
+                    self.`type` = `type`
+                }
+
+                /// ACH network failure details.
+                public struct Ach: Codable, Hashable, Sendable {
+                    /// NACHA ACH return code.
+                    public var returnCode: String
+
+                    public init(
+                        returnCode: String
+                    ) {
+                        self.returnCode = returnCode
+                    }
+                }
             }
         }
     }
@@ -204,11 +236,75 @@ extension Stripe.Treasury.InboundTransfer.ReturnInboundTransfer {
     public struct Request: Codable, Hashable, Sendable {
         /// Specifies which fields in the response should be expanded.
         public var expand: [String]?
+        /// Details about a returned InboundTransfer.
+        public var failureDetails: FailureDetails?
 
         public init(
-            expand: [String]? = nil
+            expand: [String]? = nil,
+            failureDetails: FailureDetails? = nil
         ) {
             self.expand = expand
+            self.failureDetails = failureDetails
+        }
+
+        /// Details about a returned InboundTransfer.
+        public struct FailureDetails: Codable, Hashable, Sendable {
+            /// Reason for the failure.
+            public var code: Code?
+            /// Network specific details for the failure.
+            public var networkDetails: NetworkDetails?
+
+            public init(
+                code: Code? = nil,
+                networkDetails: NetworkDetails? = nil
+            ) {
+                self.code = code
+                self.networkDetails = networkDetails
+            }
+
+            public enum Code: String, Codable, Hashable, Sendable {
+                case accountClosed = "account_closed"
+                case accountFrozen = "account_frozen"
+                case bankAccountRestricted = "bank_account_restricted"
+                case bankOwnershipChanged = "bank_ownership_changed"
+                case debitNotAuthorized = "debit_not_authorized"
+                case incorrectAccountHolderAddress = "incorrect_account_holder_address"
+                case incorrectAccountHolderName = "incorrect_account_holder_name"
+                case incorrectAccountHolderTaxId = "incorrect_account_holder_tax_id"
+                case insufficientFunds = "insufficient_funds"
+                case invalidAccountNumber = "invalid_account_number"
+                case invalidCurrency = "invalid_currency"
+                case noAccount = "no_account"
+                case other
+            }
+
+            /// Network specific details for the failure.
+            public struct NetworkDetails: Codable, Hashable, Sendable {
+                /// ACH network failure details.
+                public var ach: Ach?
+                /// The network used to transfer funds.
+                public var `type`: String
+
+                public init(
+                    ach: Ach? = nil,
+                    `type`: String
+                ) {
+                    self.ach = ach
+                    self.`type` = `type`
+                }
+
+                /// ACH network failure details.
+                public struct Ach: Codable, Hashable, Sendable {
+                    /// NACHA ACH return code.
+                    public var returnCode: String
+
+                    public init(
+                        returnCode: String
+                    ) {
+                        self.returnCode = returnCode
+                    }
+                }
+            }
         }
     }
 

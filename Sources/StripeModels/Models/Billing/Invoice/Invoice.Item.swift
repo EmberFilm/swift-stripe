@@ -45,6 +45,8 @@ extension Stripe.Billing.Invoice {
         public var frozenFields: [FrozenFields]?
         /// The ID of the invoice this invoice item belongs to.
         @Expandable<Stripe.Billing.Invoice, String> public var invoice: String?
+        /// The rules that control when this invoice item is eligible for invoicing.
+        public var invoicingRules: [InvoicingRules]?
         /// If the object exists in live mode, the value is `true`.
         public var livemode: Bool?
         /// Set of key-value pairs that you can attach to an object.
@@ -81,6 +83,7 @@ extension Stripe.Billing.Invoice {
             discounts: [String]? = nil,
             frozenFields: [FrozenFields]? = nil,
             invoice: String? = nil,
+            invoicingRules: [InvoicingRules]? = nil,
             livemode: Bool? = nil,
             metadata: [String: String]? = nil,
             netAmount: Int? = nil,
@@ -106,6 +109,7 @@ extension Stripe.Billing.Invoice {
             self._discounts = ExpandableCollection(ids: discounts)
             self.frozenFields = frozenFields
             self._invoice = Expandable(id: invoice)
+            self.invoicingRules = invoicingRules
             self.livemode = livemode
             self.metadata = metadata
             self.netAmount = netAmount
@@ -124,6 +128,17 @@ extension Stripe.Billing.Invoice {
             case discounts
             case pricing
             case quantity
+        }
+
+        public struct InvoicingRules: Codable, Hashable, Sendable {
+            /// The type of invoicing rule.
+            public var `type`: String?
+
+            public init(
+                `type`: String? = nil
+            ) {
+                self.`type` = `type`
+            }
         }
 
         public struct Parent: Codable, Hashable, Sendable {
@@ -157,7 +172,7 @@ extension Stripe.Billing.Invoice {
         }
 
         public struct ProrationDetails: Codable, Hashable, Sendable {
-            /// For a credit proration, links to the debit invoice line items or invoice item that the credit applies to.
+            /// For a credit proration, links to the debit that the credit applies to.
             public var creditedItems: CreditedItems?
             /// Discount amounts applied when the proration was created.
             public var discountAmounts: [Stripe.Shared.DiscountsResourceDiscountAmount]?

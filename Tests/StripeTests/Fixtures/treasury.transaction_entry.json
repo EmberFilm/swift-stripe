@@ -60,7 +60,8 @@
    "currency": "usd",
    "description": "description_1",
    "failure_details": {
-    "code": "account_closed"
+    "code": "account_closed",
+    "network_details": {}
    },
    "financial_account": "financial_account_1",
    "hosted_regulatory_receipt_url": "hosted_regulatory_receipt_url_1",
@@ -184,11 +185,13 @@
     "shipping": {
      "business_name": "business_name_1",
      "carrier": "correos",
+     "delivered_at": 1700000000,
      "eta": 1700000000,
      "name": "name_1",
      "phone_number": "phone_number_1",
      "require_signature": true,
      "service": "express",
+     "shipped_at": 1700000000,
      "status": "canceled",
      "tracking_number": "tracking_number_1",
      "tracking_url": "tracking_url_1",
@@ -435,6 +438,7 @@
    "object": "treasury.outbound_payment",
    "returned_details": {
     "code": "account_closed",
+    "network_details": {},
     "transaction": "treasury.transaction_1"
    },
    "statement_descriptor": "EMBERFILM",
@@ -497,6 +501,7 @@
    "object": "treasury.outbound_transfer",
    "returned_details": {
     "code": "account_closed",
+    "network_details": {},
     "transaction": "treasury.transaction_1"
    },
    "statement_descriptor": "EMBERFILM",

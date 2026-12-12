@@ -25,6 +25,8 @@ extension Stripe.Billing.Customer.Portal {
         public let id: ID
         /// String representing the object's type.
         public let object: String
+        /// Behavior after the portal session expires.
+        public var afterExpiration: AfterExpiration?
         /// The configuration used by this session, describing the features available.
         @Expandable<Stripe.Billing.Customer.Portal.Configuration, String> public var configuration: String?
         /// Time at which the object was created.
@@ -49,6 +51,7 @@ extension Stripe.Billing.Customer.Portal {
         public init(
             id: ID,
             object: String,
+            afterExpiration: AfterExpiration? = nil,
             configuration: String? = nil,
             created: Date? = nil,
             customer: String? = nil,
@@ -62,6 +65,7 @@ extension Stripe.Billing.Customer.Portal {
         ) {
             self.id = id
             self.object = object
+            self.afterExpiration = afterExpiration
             self._configuration = Expandable(id: configuration)
             self.created = created
             self.customer = customer
@@ -125,6 +129,32 @@ extension Stripe.Billing.Customer.Portal {
             case zhTW = "zh-TW"
         }
 
+        public struct AfterExpiration: Codable, Hashable, Sendable {
+            /// Configuration for authenticating the customer after the session expires.
+            public var customerLogin: CustomerLogin?
+            /// The behavior to apply when the session expires.
+            public var `type`: String?
+
+            public init(
+                customerLogin: CustomerLogin? = nil,
+                `type`: String? = nil
+            ) {
+                self.customerLogin = customerLogin
+                self.`type` = `type`
+            }
+
+            public struct CustomerLogin: Codable, Hashable, Sendable {
+                /// The time after which the customer can no longer recover this session.
+                public var expiresAt: Date?
+
+                public init(
+                    expiresAt: Date? = nil
+                ) {
+                    self.expiresAt = expiresAt
+                }
+            }
+        }
+
         public struct Flow: Codable, Hashable, Sendable {
             public var afterCompletion: AfterCompletion?
             /// Type of flow that the customer will go through.
@@ -137,6 +167,7 @@ extension Stripe.Billing.Customer.Portal {
                 case `type`
                 case customerUpdate
                 case subscriptionCancel
+                case subscriptionPause
                 case subscriptionUpdate
                 case subscriptionUpdateConfirm
             }
@@ -170,6 +201,7 @@ extension Stripe.Billing.Customer.Portal {
                 case customerUpdate = "customer_update"
                 case paymentMethodUpdate = "payment_method_update"
                 case subscriptionCancel = "subscription_cancel"
+                case subscriptionPause = "subscription_pause"
                 case subscriptionUpdate = "subscription_update"
                 case subscriptionUpdateConfirm = "subscription_update_confirm"
             }
@@ -267,6 +299,17 @@ extension Stripe.Billing.Customer.Portal {
                 }
             }
 
+            public struct SubscriptionPause: Codable, Hashable, Sendable {
+                /// The ID of the subscription to be paused.
+                public var subscription: String?
+
+                public init(
+                    subscription: String? = nil
+                ) {
+                    self.subscription = subscription
+                }
+            }
+
             public struct SubscriptionUpdate: Codable, Hashable, Sendable {
                 /// The ID of the subscription to be updated.
                 public var subscription: String?
@@ -335,6 +378,7 @@ extension Stripe.Billing.Customer.Portal {
             public indirect enum Details: Hashable, Sendable {
                 case customerUpdate(CustomerUpdate)
                 case subscriptionCancel(SubscriptionCancel)
+                case subscriptionPause(SubscriptionPause)
                 case subscriptionUpdate(SubscriptionUpdate)
                 case subscriptionUpdateConfirm(SubscriptionUpdateConfirm)
                 case paymentMethodUpdate
@@ -346,6 +390,10 @@ extension Stripe.Billing.Customer.Portal {
                 }
                 public var subscriptionCancel: SubscriptionCancel? {
                     if case .subscriptionCancel(let value) = self { return value }
+                    return nil
+                }
+                public var subscriptionPause: SubscriptionPause? {
+                    if case .subscriptionPause(let value) = self { return value }
                     return nil
                 }
                 public var subscriptionUpdate: SubscriptionUpdate? {
@@ -371,6 +419,12 @@ extension Stripe.Billing.Customer.Portal {
                         } else {
                             self = .unknown(type: type)
                         }
+                    case "subscription_pause":
+                        if let value = try container.decodeIfPresent(SubscriptionPause.self, forKey: .subscriptionPause) {
+                            self = .subscriptionPause(value)
+                        } else {
+                            self = .unknown(type: type)
+                        }
                     case "subscription_update":
                         if let value = try container.decodeIfPresent(SubscriptionUpdate.self, forKey: .subscriptionUpdate) {
                             self = .subscriptionUpdate(value)
@@ -392,6 +446,7 @@ extension Stripe.Billing.Customer.Portal {
                     switch self {
                     case .customerUpdate(let value): try container.encode(value, forKey: .customerUpdate)
                     case .subscriptionCancel(let value): try container.encode(value, forKey: .subscriptionCancel)
+                    case .subscriptionPause(let value): try container.encode(value, forKey: .subscriptionPause)
                     case .subscriptionUpdate(let value): try container.encode(value, forKey: .subscriptionUpdate)
                     case .subscriptionUpdateConfirm(let value): try container.encode(value, forKey: .subscriptionUpdateConfirm)
                     default: break

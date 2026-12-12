@@ -277,6 +277,8 @@ extension Stripe.Products.Price.Create {
             public var statementDescriptor: String?
             /// A tax code ID.
             public var taxCode: String?
+            /// Tax details for this product, including the tax code and an optional performance location.
+            public var taxDetails: TaxDetails?
             /// A label that represents units of this product.
             public var unitLabel: String?
 
@@ -287,6 +289,7 @@ extension Stripe.Products.Price.Create {
                 name: String,
                 statementDescriptor: String? = nil,
                 taxCode: String? = nil,
+                taxDetails: TaxDetails? = nil,
                 unitLabel: String? = nil
             ) {
                 self.active = active
@@ -295,7 +298,24 @@ extension Stripe.Products.Price.Create {
                 self.name = name
                 self.statementDescriptor = statementDescriptor
                 self.taxCode = taxCode
+                self.taxDetails = taxDetails
                 self.unitLabel = unitLabel
+            }
+
+            /// Tax details for this product, including the tax code and an optional performance location.
+            public struct TaxDetails: Codable, Hashable, Sendable {
+                /// A tax location ID.
+                public var performanceLocation: String?
+                /// A tax code ID.
+                public var taxCode: String?
+
+                public init(
+                    performanceLocation: String? = nil,
+                    taxCode: String? = nil
+                ) {
+                    self.performanceLocation = performanceLocation
+                    self.taxCode = taxCode
+                }
             }
         }
 

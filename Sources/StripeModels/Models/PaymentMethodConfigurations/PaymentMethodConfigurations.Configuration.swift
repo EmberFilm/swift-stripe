@@ -79,6 +79,7 @@ extension Stripe.PaymentMethodConfigurations {
         public var payco: Payco?
         public var paynow: Paynow?
         public var paypal: Paypal?
+        public var paypay: Paypay?
         public var payto: Payto?
         public var pix: Pix?
         public var promptpay: Promptpay?
@@ -87,6 +88,7 @@ extension Stripe.PaymentMethodConfigurations {
         public var satispay: Satispay?
         public var scalapay: Scalapay?
         public var sepaDebit: SepaDebit?
+        public var sequra: Sequra?
         public var sofort: Sofort?
         public var sunbit: Sunbit?
         public var swish: Swish?
@@ -147,6 +149,7 @@ extension Stripe.PaymentMethodConfigurations {
             payco: Payco? = nil,
             paynow: Paynow? = nil,
             paypal: Paypal? = nil,
+            paypay: Paypay? = nil,
             payto: Payto? = nil,
             pix: Pix? = nil,
             promptpay: Promptpay? = nil,
@@ -155,6 +158,7 @@ extension Stripe.PaymentMethodConfigurations {
             satispay: Satispay? = nil,
             scalapay: Scalapay? = nil,
             sepaDebit: SepaDebit? = nil,
+            sequra: Sequra? = nil,
             sofort: Sofort? = nil,
             sunbit: Sunbit? = nil,
             swish: Swish? = nil,
@@ -214,6 +218,7 @@ extension Stripe.PaymentMethodConfigurations {
             self.payco = payco
             self.paynow = paynow
             self.paypal = paypal
+            self.paypay = paypay
             self.payto = payto
             self.pix = pix
             self.promptpay = promptpay
@@ -222,6 +227,7 @@ extension Stripe.PaymentMethodConfigurations {
             self.satispay = satispay
             self.scalapay = scalapay
             self.sepaDebit = sepaDebit
+            self.sequra = sequra
             self.sofort = sofort
             self.sunbit = sunbit
             self.swish = swish
@@ -2164,6 +2170,52 @@ extension Stripe.PaymentMethodConfigurations {
             }
         }
 
+        public struct Paypay: Codable, Hashable, Sendable {
+            /// Whether this payment method may be offered at checkout.
+            public var available: Bool?
+            public var displayPreference: DisplayPreference?
+
+            public init(
+                available: Bool? = nil,
+                displayPreference: DisplayPreference? = nil
+            ) {
+                self.available = available
+                self.displayPreference = displayPreference
+            }
+
+            public struct DisplayPreference: Codable, Hashable, Sendable {
+                /// For child configs, whether or not the account's preference will be observed.
+                public var overridable: Bool?
+                /// The account's display preference.
+                public var preference: Preference?
+                /// The effective display preference value.
+                public var value: Value?
+
+                public init(
+                    overridable: Bool? = nil,
+                    preference: Preference? = nil,
+                    value: Value? = nil
+                ) {
+                    self.overridable = overridable
+                    self.preference = preference
+                    self.value = value
+                }
+
+                /// The account's display preference.
+                public enum Preference: String, Codable, Hashable, Sendable {
+                    case none
+                    case off
+                    case on
+                }
+
+                /// The effective display preference value.
+                public enum Value: String, Codable, Hashable, Sendable {
+                    case off
+                    case on
+                }
+            }
+        }
+
         public struct Payto: Codable, Hashable, Sendable {
             /// Whether this payment method may be offered at checkout.
             public var available: Bool?
@@ -2487,6 +2539,52 @@ extension Stripe.PaymentMethodConfigurations {
         }
 
         public struct SepaDebit: Codable, Hashable, Sendable {
+            /// Whether this payment method may be offered at checkout.
+            public var available: Bool?
+            public var displayPreference: DisplayPreference?
+
+            public init(
+                available: Bool? = nil,
+                displayPreference: DisplayPreference? = nil
+            ) {
+                self.available = available
+                self.displayPreference = displayPreference
+            }
+
+            public struct DisplayPreference: Codable, Hashable, Sendable {
+                /// For child configs, whether or not the account's preference will be observed.
+                public var overridable: Bool?
+                /// The account's display preference.
+                public var preference: Preference?
+                /// The effective display preference value.
+                public var value: Value?
+
+                public init(
+                    overridable: Bool? = nil,
+                    preference: Preference? = nil,
+                    value: Value? = nil
+                ) {
+                    self.overridable = overridable
+                    self.preference = preference
+                    self.value = value
+                }
+
+                /// The account's display preference.
+                public enum Preference: String, Codable, Hashable, Sendable {
+                    case none
+                    case off
+                    case on
+                }
+
+                /// The effective display preference value.
+                public enum Value: String, Codable, Hashable, Sendable {
+                    case off
+                    case on
+                }
+            }
+        }
+
+        public struct Sequra: Codable, Hashable, Sendable {
             /// Whether this payment method may be offered at checkout.
             public var available: Bool?
             public var displayPreference: DisplayPreference?

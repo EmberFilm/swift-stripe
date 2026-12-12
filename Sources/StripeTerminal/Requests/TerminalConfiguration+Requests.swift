@@ -44,12 +44,16 @@ extension TerminalConfiguration.Create {
         public var name: String?
         /// Configurations for collecting transactions offline.
         public var offline: Stripe.Clearable<Offline>?
+        /// Configurations for reader security settings.
+        public var readerSecurity: Stripe.Clearable<ReaderSecurity>?
         /// Reboot time settings for readers.
         public var rebootWindow: RebootWindow?
         /// An object containing device type specific settings for Stripe S700 readers.
         public var stripeS700: StripeS700?
         /// An object containing device type specific settings for Stripe S710 readers.
         public var stripeS710: StripeS710?
+        /// An object containing device type specific settings for Stripe T600 readers.
+        public var stripeT600: StripeT600?
         /// Tipping configurations for readers that support on-reader tips.
         public var tipping: Stripe.Clearable<Tipping>?
         /// An object containing device type specific settings for Verifone M425 readers.
@@ -72,9 +76,11 @@ extension TerminalConfiguration.Create {
             expand: [String]? = nil,
             name: String? = nil,
             offline: Stripe.Clearable<Offline>? = nil,
+            readerSecurity: Stripe.Clearable<ReaderSecurity>? = nil,
             rebootWindow: RebootWindow? = nil,
             stripeS700: StripeS700? = nil,
             stripeS710: StripeS710? = nil,
+            stripeT600: StripeT600? = nil,
             tipping: Stripe.Clearable<Tipping>? = nil,
             verifoneM425: VerifoneM425? = nil,
             verifoneP400: VerifoneP400? = nil,
@@ -89,9 +95,11 @@ extension TerminalConfiguration.Create {
             self.expand = expand
             self.name = name
             self.offline = offline
+            self.readerSecurity = readerSecurity
             self.rebootWindow = rebootWindow
             self.stripeS700 = stripeS700
             self.stripeS710 = stripeS710
+            self.stripeT600 = stripeT600
             self.tipping = tipping
             self.verifoneM425 = verifoneM425
             self.verifoneP400 = verifoneP400
@@ -147,6 +155,17 @@ extension TerminalConfiguration.Create {
             }
         }
 
+        public struct ReaderSecurity: Codable, Hashable, Sendable {
+            /// Passcode used to access a reader's admin menu.
+            public var adminMenuPasscode: String?
+
+            public init(
+                adminMenuPasscode: String? = nil
+            ) {
+                self.adminMenuPasscode = adminMenuPasscode
+            }
+        }
+
         /// Reboot time settings for readers.
         public struct RebootWindow: Codable, Hashable, Sendable {
             /// Integer between 0 to 23 that represents the end hour of the reboot time window.
@@ -177,6 +196,18 @@ extension TerminalConfiguration.Create {
 
         /// An object containing device type specific settings for Stripe S710 readers.
         public struct StripeS710: Codable, Hashable, Sendable {
+            /// A File ID representing an image you want to display on the reader.
+            public var splashscreen: String?
+
+            public init(
+                splashscreen: String? = nil
+            ) {
+                self.splashscreen = splashscreen
+            }
+        }
+
+        /// An object containing device type specific settings for Stripe T600 readers.
+        public struct StripeT600: Codable, Hashable, Sendable {
             /// A File ID representing an image you want to display on the reader.
             public var splashscreen: String?
 
@@ -927,12 +958,16 @@ extension TerminalConfiguration.Update {
         public var name: String?
         /// Configurations for collecting transactions offline.
         public var offline: Stripe.Clearable<Offline>?
+        /// Configurations for reader security settings.
+        public var readerSecurity: Stripe.Clearable<ReaderSecurity>?
         /// Reboot time settings for readers.
         public var rebootWindow: Stripe.Clearable<RebootWindow>?
         /// An object containing device type specific settings for Stripe S700 readers.
         public var stripeS700: Stripe.Clearable<StripeS700>?
         /// An object containing device type specific settings for Stripe S710 readers.
         public var stripeS710: Stripe.Clearable<StripeS710>?
+        /// An object containing device type specific settings for Stripe T600 readers.
+        public var stripeT600: Stripe.Clearable<StripeT600>?
         /// Tipping configurations for readers that support on-reader tips.
         public var tipping: Stripe.Clearable<Tipping>?
         /// An object containing device type specific settings for Verifone M425 readers.
@@ -955,9 +990,11 @@ extension TerminalConfiguration.Update {
             expand: [String]? = nil,
             name: String? = nil,
             offline: Stripe.Clearable<Offline>? = nil,
+            readerSecurity: Stripe.Clearable<ReaderSecurity>? = nil,
             rebootWindow: Stripe.Clearable<RebootWindow>? = nil,
             stripeS700: Stripe.Clearable<StripeS700>? = nil,
             stripeS710: Stripe.Clearable<StripeS710>? = nil,
+            stripeT600: Stripe.Clearable<StripeT600>? = nil,
             tipping: Stripe.Clearable<Tipping>? = nil,
             verifoneM425: Stripe.Clearable<VerifoneM425>? = nil,
             verifoneP400: Stripe.Clearable<VerifoneP400>? = nil,
@@ -972,9 +1009,11 @@ extension TerminalConfiguration.Update {
             self.expand = expand
             self.name = name
             self.offline = offline
+            self.readerSecurity = readerSecurity
             self.rebootWindow = rebootWindow
             self.stripeS700 = stripeS700
             self.stripeS710 = stripeS710
+            self.stripeT600 = stripeT600
             self.tipping = tipping
             self.verifoneM425 = verifoneM425
             self.verifoneP400 = verifoneP400
@@ -1028,6 +1067,17 @@ extension TerminalConfiguration.Update {
             }
         }
 
+        public struct ReaderSecurity: Codable, Hashable, Sendable {
+            /// Passcode used to access a reader's admin menu.
+            public var adminMenuPasscode: String?
+
+            public init(
+                adminMenuPasscode: String? = nil
+            ) {
+                self.adminMenuPasscode = adminMenuPasscode
+            }
+        }
+
         public struct RebootWindow: Codable, Hashable, Sendable {
             /// Integer between 0 to 23 that represents the end hour of the reboot time window.
             public var endHour: Int
@@ -1055,6 +1105,17 @@ extension TerminalConfiguration.Update {
         }
 
         public struct StripeS710: Codable, Hashable, Sendable {
+            /// A File ID representing an image you want to display on the reader.
+            public var splashscreen: String?
+
+            public init(
+                splashscreen: String? = nil
+            ) {
+                self.splashscreen = splashscreen
+            }
+        }
+
+        public struct StripeT600: Codable, Hashable, Sendable {
             /// A File ID representing an image you want to display on the reader.
             public var splashscreen: String?
 

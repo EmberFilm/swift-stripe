@@ -45,7 +45,7 @@ extension Stripe.Connect.Account.Create {
         public var capabilities: Capabilities?
         /// Information about the company or business.
         public var company: Company?
-        /// A hash of configuration describing the account controller's attributes.
+        /// Configures the account's Dashboard access, loss liability, requirements collection, and Stripe fee responsibility.
         public var controller: Controller?
         /// The country in which the account holder resides, or in which the business is legally established.
         public var country: String?
@@ -141,6 +141,8 @@ extension Stripe.Connect.Account.Create {
             public var name: String?
             /// Internal-only description of the product sold by, or service provided by, the business.
             public var productDescription: String?
+            /// A link to the business's publicly available terms related to the Specified Commercial Transaction Act.
+            public var specifiedCommercialTransactionsActUrl: String?
             /// A publicly available mailing address for sending support issues to.
             public var supportAddress: SupportAddress?
             /// A publicly available email address for sending support issues to.
@@ -160,6 +162,7 @@ extension Stripe.Connect.Account.Create {
                 monthlyEstimatedRevenue: MonthlyEstimatedRevenue? = nil,
                 name: String? = nil,
                 productDescription: String? = nil,
+                specifiedCommercialTransactionsActUrl: String? = nil,
                 supportAddress: SupportAddress? = nil,
                 supportEmail: String? = nil,
                 supportPhone: String? = nil,
@@ -173,6 +176,7 @@ extension Stripe.Connect.Account.Create {
                 self.monthlyEstimatedRevenue = monthlyEstimatedRevenue
                 self.name = name
                 self.productDescription = productDescription
+                self.specifiedCommercialTransactionsActUrl = specifiedCommercialTransactionsActUrl
                 self.supportAddress = supportAddress
                 self.supportEmail = supportEmail
                 self.supportPhone = supportPhone
@@ -285,6 +289,8 @@ extension Stripe.Connect.Account.Create {
             public var bizumPayments: BizumPayments?
             /// The blik_payments capability.
             public var blikPayments: BlikPayments?
+            /// The blik_recurring_payments capability.
+            public var blikRecurringPayments: BlikRecurringPayments?
             /// The boleto_payments capability.
             public var boletoPayments: BoletoPayments?
             /// The card_issuing capability.
@@ -349,6 +355,8 @@ extension Stripe.Connect.Account.Create {
             public var paycoPayments: PaycoPayments?
             /// The paynow_payments capability.
             public var paynowPayments: PaynowPayments?
+            /// The paypay_payments capability.
+            public var paypayPayments: PaypayPayments?
             /// The payto_payments capability.
             public var paytoPayments: PaytoPayments?
             /// The pix_payments capability.
@@ -367,6 +375,8 @@ extension Stripe.Connect.Account.Create {
             public var sepaBankTransferPayments: SepaBankTransferPayments?
             /// The sepa_debit_payments capability.
             public var sepaDebitPayments: SepaDebitPayments?
+            /// The sequra_payments capability.
+            public var sequraPayments: SequraPayments?
             /// The sofort_payments capability.
             public var sofortPayments: SofortPayments?
             /// The sunbit_payments capability.
@@ -389,6 +399,8 @@ extension Stripe.Connect.Account.Create {
             public var usBankAccountAchPayments: UsBankAccountAchPayments?
             /// The us_bank_transfer_payments capability.
             public var usBankTransferPayments: UsBankTransferPayments?
+            /// The wero_payments capability.
+            public var weroPayments: WeroPayments?
             /// The zip_payments capability.
             public var zipPayments: ZipPayments?
 
@@ -406,6 +418,7 @@ extension Stripe.Connect.Account.Create {
                 billiePayments: BilliePayments? = nil,
                 bizumPayments: BizumPayments? = nil,
                 blikPayments: BlikPayments? = nil,
+                blikRecurringPayments: BlikRecurringPayments? = nil,
                 boletoPayments: BoletoPayments? = nil,
                 cardIssuing: CardIssuing? = nil,
                 cardPayments: CardPayments? = nil,
@@ -438,6 +451,7 @@ extension Stripe.Connect.Account.Create {
                 payByBankPayments: PayByBankPayments? = nil,
                 paycoPayments: PaycoPayments? = nil,
                 paynowPayments: PaynowPayments? = nil,
+                paypayPayments: PaypayPayments? = nil,
                 paytoPayments: PaytoPayments? = nil,
                 pixPayments: PixPayments? = nil,
                 promptpayPayments: PromptpayPayments? = nil,
@@ -447,6 +461,7 @@ extension Stripe.Connect.Account.Create {
                 scalapayPayments: ScalapayPayments? = nil,
                 sepaBankTransferPayments: SepaBankTransferPayments? = nil,
                 sepaDebitPayments: SepaDebitPayments? = nil,
+                sequraPayments: SequraPayments? = nil,
                 sofortPayments: SofortPayments? = nil,
                 sunbitPayments: SunbitPayments? = nil,
                 swishPayments: SwishPayments? = nil,
@@ -458,6 +473,7 @@ extension Stripe.Connect.Account.Create {
                 upiPayments: UpiPayments? = nil,
                 usBankAccountAchPayments: UsBankAccountAchPayments? = nil,
                 usBankTransferPayments: UsBankTransferPayments? = nil,
+                weroPayments: WeroPayments? = nil,
                 zipPayments: ZipPayments? = nil
             ) {
                 self.acssDebitPayments = acssDebitPayments
@@ -473,6 +489,7 @@ extension Stripe.Connect.Account.Create {
                 self.billiePayments = billiePayments
                 self.bizumPayments = bizumPayments
                 self.blikPayments = blikPayments
+                self.blikRecurringPayments = blikRecurringPayments
                 self.boletoPayments = boletoPayments
                 self.cardIssuing = cardIssuing
                 self.cardPayments = cardPayments
@@ -505,6 +522,7 @@ extension Stripe.Connect.Account.Create {
                 self.payByBankPayments = payByBankPayments
                 self.paycoPayments = paycoPayments
                 self.paynowPayments = paynowPayments
+                self.paypayPayments = paypayPayments
                 self.paytoPayments = paytoPayments
                 self.pixPayments = pixPayments
                 self.promptpayPayments = promptpayPayments
@@ -514,6 +532,7 @@ extension Stripe.Connect.Account.Create {
                 self.scalapayPayments = scalapayPayments
                 self.sepaBankTransferPayments = sepaBankTransferPayments
                 self.sepaDebitPayments = sepaDebitPayments
+                self.sequraPayments = sequraPayments
                 self.sofortPayments = sofortPayments
                 self.sunbitPayments = sunbitPayments
                 self.swishPayments = swishPayments
@@ -525,6 +544,7 @@ extension Stripe.Connect.Account.Create {
                 self.upiPayments = upiPayments
                 self.usBankAccountAchPayments = usBankAccountAchPayments
                 self.usBankTransferPayments = usBankTransferPayments
+                self.weroPayments = weroPayments
                 self.zipPayments = zipPayments
             }
 
@@ -674,6 +694,18 @@ extension Stripe.Connect.Account.Create {
 
             /// The blik_payments capability.
             public struct BlikPayments: Codable, Hashable, Sendable {
+                /// Passing true requests the capability for the account, if it is not already requested.
+                public var requested: Bool?
+
+                public init(
+                    requested: Bool? = nil
+                ) {
+                    self.requested = requested
+                }
+            }
+
+            /// The blik_recurring_payments capability.
+            public struct BlikRecurringPayments: Codable, Hashable, Sendable {
                 /// Passing true requests the capability for the account, if it is not already requested.
                 public var requested: Bool?
 
@@ -1068,6 +1100,18 @@ extension Stripe.Connect.Account.Create {
                 }
             }
 
+            /// The paypay_payments capability.
+            public struct PaypayPayments: Codable, Hashable, Sendable {
+                /// Passing true requests the capability for the account, if it is not already requested.
+                public var requested: Bool?
+
+                public init(
+                    requested: Bool? = nil
+                ) {
+                    self.requested = requested
+                }
+            }
+
             /// The payto_payments capability.
             public struct PaytoPayments: Codable, Hashable, Sendable {
                 /// Passing true requests the capability for the account, if it is not already requested.
@@ -1166,6 +1210,18 @@ extension Stripe.Connect.Account.Create {
 
             /// The sepa_debit_payments capability.
             public struct SepaDebitPayments: Codable, Hashable, Sendable {
+                /// Passing true requests the capability for the account, if it is not already requested.
+                public var requested: Bool?
+
+                public init(
+                    requested: Bool? = nil
+                ) {
+                    self.requested = requested
+                }
+            }
+
+            /// The sequra_payments capability.
+            public struct SequraPayments: Codable, Hashable, Sendable {
                 /// Passing true requests the capability for the account, if it is not already requested.
                 public var requested: Bool?
 
@@ -1308,6 +1364,18 @@ extension Stripe.Connect.Account.Create {
                 }
             }
 
+            /// The wero_payments capability.
+            public struct WeroPayments: Codable, Hashable, Sendable {
+                /// Passing true requests the capability for the account, if it is not already requested.
+                public var requested: Bool?
+
+                public init(
+                    requested: Bool? = nil
+                ) {
+                    self.requested = requested
+                }
+            }
+
             /// The zip_payments capability.
             public struct ZipPayments: Codable, Hashable, Sendable {
                 /// Passing true requests the capability for the account, if it is not already requested.
@@ -1355,6 +1423,8 @@ extension Stripe.Connect.Account.Create {
             public var ownershipExemptionReason: OwnershipExemptionReason?
             /// The company's phone number (used for verification).
             public var phone: String?
+            /// A location where the business has a meaningful physical operating presence.
+            public var physicalAddress: PhysicalAddress?
             /// The primary location where the business conducts operations.
             public var principalPlaceOfBusiness: PrincipalPlaceOfBusiness?
             /// When the business was incorporated or registered.
@@ -1391,6 +1461,7 @@ extension Stripe.Connect.Account.Create {
                 ownershipDeclaration: OwnershipDeclaration? = nil,
                 ownershipExemptionReason: OwnershipExemptionReason? = nil,
                 phone: String? = nil,
+                physicalAddress: PhysicalAddress? = nil,
                 principalPlaceOfBusiness: PrincipalPlaceOfBusiness? = nil,
                 registrationDate: Stripe.Clearable<RegistrationDate>? = nil,
                 registrationNumber: String? = nil,
@@ -1417,6 +1488,7 @@ extension Stripe.Connect.Account.Create {
                 self.ownershipDeclaration = ownershipDeclaration
                 self.ownershipExemptionReason = ownershipExemptionReason
                 self.phone = phone
+                self.physicalAddress = physicalAddress
                 self.principalPlaceOfBusiness = principalPlaceOfBusiness
                 self.registrationDate = registrationDate
                 self.registrationNumber = registrationNumber
@@ -1637,6 +1709,38 @@ extension Stripe.Connect.Account.Create {
                 }
             }
 
+            /// A location where the business has a meaningful physical operating presence.
+            public struct PhysicalAddress: Codable, Hashable, Sendable {
+                /// City, district, suburb, town, or village.
+                public var city: String?
+                /// Two-letter country code (ISO 3166-1 alpha-2).
+                public var country: String?
+                /// Address line 1, such as the street, PO Box, or company name.
+                public var line1: String?
+                /// Address line 2, such as the apartment, suite, unit, or building.
+                public var line2: String?
+                /// ZIP or postal code.
+                public var postalCode: String?
+                /// State, county, province, or region (ISO 3166-2).
+                public var state: String?
+
+                public init(
+                    city: String? = nil,
+                    country: String? = nil,
+                    line1: String? = nil,
+                    line2: String? = nil,
+                    postalCode: String? = nil,
+                    state: String? = nil
+                ) {
+                    self.city = city
+                    self.country = country
+                    self.line1 = line1
+                    self.line2 = line2
+                    self.postalCode = postalCode
+                    self.state = state
+                }
+            }
+
             /// The primary location where the business conducts operations.
             public struct PrincipalPlaceOfBusiness: Codable, Hashable, Sendable {
                 /// City, district, suburb, town, or village.
@@ -1737,7 +1841,7 @@ extension Stripe.Connect.Account.Create {
             }
         }
 
-        /// A hash of configuration describing the account controller's attributes.
+        /// Configures the account's Dashboard access, loss liability, requirements collection, and Stripe fee responsibility.
         public struct Controller: Codable, Hashable, Sendable {
             /// A hash of configuration for who pays Stripe fees for product usage on this account.
             public var fees: Fees?
@@ -1767,7 +1871,7 @@ extension Stripe.Connect.Account.Create {
 
             /// A hash of configuration for who pays Stripe fees for product usage on this account.
             public struct Fees: Codable, Hashable, Sendable {
-                /// A value indicating the responsible payer of Stripe fees on this account.
+                /// Controls who pays Stripe fees for direct charges and other pricing-control-eligible Stripe products.
                 public var payer: Payer?
 
                 public init(
@@ -1784,7 +1888,7 @@ extension Stripe.Connect.Account.Create {
 
             /// A hash of configuration for products that have negative balance liability, and whether Stripe or a Connect.
             public struct Losses: Codable, Hashable, Sendable {
-                /// A value indicating who is liable when this account can't pay back negative balances resulting from payments.
+                /// Controls who is responsible for payment-related negative balances on this account.
                 public var payments: Payments?
 
                 public init(
@@ -1834,6 +1938,8 @@ extension Stripe.Connect.Account.Create {
             public var companyTaxIdVerification: CompanyTaxIdVerification?
             /// One or more documents that demonstrate proof of address.
             public var proofOfAddress: ProofOfAddress?
+            /// One or more documents that demonstrate proof of business presence.
+            public var proofOfBusinessPresence: ProofOfBusinessPresence?
             /// One or more documents that demonstrate proof of ultimate beneficial ownership.
             public var proofOfUltimateBeneficialOwnership: ProofOfUltimateBeneficialOwnership?
 
@@ -1845,6 +1951,7 @@ extension Stripe.Connect.Account.Create {
                 companyRegistrationVerification: CompanyRegistrationVerification? = nil,
                 companyTaxIdVerification: CompanyTaxIdVerification? = nil,
                 proofOfAddress: ProofOfAddress? = nil,
+                proofOfBusinessPresence: ProofOfBusinessPresence? = nil,
                 proofOfUltimateBeneficialOwnership: ProofOfUltimateBeneficialOwnership? = nil
             ) {
                 self.bankAccountOwnershipVerification = bankAccountOwnershipVerification
@@ -1854,6 +1961,7 @@ extension Stripe.Connect.Account.Create {
                 self.companyRegistrationVerification = companyRegistrationVerification
                 self.companyTaxIdVerification = companyTaxIdVerification
                 self.proofOfAddress = proofOfAddress
+                self.proofOfBusinessPresence = proofOfBusinessPresence
                 self.proofOfUltimateBeneficialOwnership = proofOfUltimateBeneficialOwnership
             }
 
@@ -1931,6 +2039,18 @@ extension Stripe.Connect.Account.Create {
 
             /// One or more documents that demonstrate proof of address.
             public struct ProofOfAddress: Codable, Hashable, Sendable {
+                /// One or more document ids returned by a file upload with a `purpose` value of `account_requirement`.
+                public var files: [String]?
+
+                public init(
+                    files: [String]? = nil
+                ) {
+                    self.files = files
+                }
+            }
+
+            /// One or more documents that demonstrate proof of business presence.
+            public struct ProofOfBusinessPresence: Codable, Hashable, Sendable {
                 /// One or more document ids returned by a file upload with a `purpose` value of `account_requirement`.
                 public var files: [String]?
 
@@ -2334,6 +2454,10 @@ extension Stripe.Connect.Account.Create {
             public var payments: Payments?
             /// Settings specific to the account's payouts.
             public var payouts: Payouts?
+            /// Settings specific to the PayPay payments method.
+            public var paypayPayments: PaypayPayments?
+            /// Settings specific to SEPA Direct Debit payments.
+            public var sepaDebitPayments: SepaDebitPayments?
             /// Settings specific to the account's Treasury FinancialAccounts.
             public var treasury: Treasury?
 
@@ -2345,6 +2469,8 @@ extension Stripe.Connect.Account.Create {
                 invoices: Invoices? = nil,
                 payments: Payments? = nil,
                 payouts: Payouts? = nil,
+                paypayPayments: PaypayPayments? = nil,
+                sepaDebitPayments: SepaDebitPayments? = nil,
                 treasury: Treasury? = nil
             ) {
                 self.bacsDebitPayments = bacsDebitPayments
@@ -2354,6 +2480,8 @@ extension Stripe.Connect.Account.Create {
                 self.invoices = invoices
                 self.payments = payments
                 self.payouts = payouts
+                self.paypayPayments = paypayPayments
+                self.sepaDebitPayments = sepaDebitPayments
                 self.treasury = treasury
             }
 
@@ -2606,6 +2734,106 @@ extension Stripe.Connect.Account.Create {
                 }
             }
 
+            /// Settings specific to the PayPay payments method.
+            public struct PaypayPayments: Codable, Hashable, Sendable {
+                /// Additional files that are required to support the onboarding process of your business.
+                public var additionalFiles: [String]?
+                /// The type of goods your business sells.
+                public var goodsType: GoodsType?
+                /// Details regarding your business's website.
+                public var site: Site?
+
+                public init(
+                    additionalFiles: [String]? = nil,
+                    goodsType: GoodsType? = nil,
+                    site: Site? = nil
+                ) {
+                    self.additionalFiles = additionalFiles
+                    self.goodsType = goodsType
+                    self.site = site
+                }
+
+                public enum GoodsType: String, Codable, Hashable, Sendable {
+                    case digitalContent = "digital_content"
+                    case other
+                }
+
+                /// Details regarding your business's website.
+                public struct Site: Codable, Hashable, Sendable {
+                    /// Additional information about your business's website.
+                    public var accessible: Accessible?
+                    /// Additional information about your business's website.
+                    public var inDevelopment: InDevelopment?
+                    /// Additional information about your business's website.
+                    public var restricted: Restricted?
+                    /// The status of your business's website.
+                    public var `type`: Type?
+
+                    public init(
+                        accessible: Accessible? = nil,
+                        inDevelopment: InDevelopment? = nil,
+                        restricted: Restricted? = nil,
+                        `type`: Type? = nil
+                    ) {
+                        self.accessible = accessible
+                        self.inDevelopment = inDevelopment
+                        self.restricted = restricted
+                        self.`type` = `type`
+                    }
+
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case accessible
+                        case inDevelopment = "in_development"
+                        case restricted
+                    }
+
+                    /// Additional information about your business's website.
+                    public struct Accessible: Codable, Hashable, Sendable {
+                        public init() {}
+                    }
+
+                    /// Additional information about your business's website.
+                    public struct InDevelopment: Codable, Hashable, Sendable {
+                        /// The password needed to access your business's website.
+                        public var password: String
+                        /// The username needed to access your business's website.
+                        public var username: String?
+
+                        public init(
+                            password: String,
+                            username: String? = nil
+                        ) {
+                            self.password = password
+                            self.username = username
+                        }
+                    }
+
+                    /// Additional information about your business's website.
+                    public struct Restricted: Codable, Hashable, Sendable {
+                        /// The file explaining the payment flow for your business.
+                        public var paymentFlowFile: String?
+
+                        public init(
+                            paymentFlowFile: String? = nil
+                        ) {
+                            self.paymentFlowFile = paymentFlowFile
+                        }
+                    }
+                }
+            }
+
+            /// Settings specific to SEPA Direct Debit payments.
+            public struct SepaDebitPayments: Codable, Hashable, Sendable {
+                /// The business creditor id for european payments.
+                public var creditorId: String?
+
+                public init(
+                    creditorId: String? = nil
+                ) {
+                    self.creditorId = creditorId
+                }
+            }
+
             /// Settings specific to the account's Treasury FinancialAccounts.
             public struct Treasury: Codable, Hashable, Sendable {
                 /// Details on the account's acceptance of the Stripe Treasury Services Agreement.
@@ -2712,12 +2940,12 @@ extension Stripe.Connect.Account.Reject {
         /// Whether to pause payouts on the account as part of the rejection.
         public var payoutsAction: PayoutsAction?
         /// The reason for rejecting the account.
-        public var reason: String
+        public var reason: Reason
 
         public init(
             expand: [String]? = nil,
             payoutsAction: PayoutsAction? = nil,
-            reason: String
+            reason: Reason
         ) {
             self.expand = expand
             self.payoutsAction = payoutsAction
@@ -2727,6 +2955,16 @@ extension Stripe.Connect.Account.Reject {
         public enum PayoutsAction: String, Codable, Hashable, Sendable {
             case none
             case pause
+        }
+
+        public enum Reason: String, Codable, Hashable, Sendable {
+            case credit
+            case fraudNoIntentToFulfill = "fraud_no_intent_to_fulfill"
+            case fraudOther = "fraud_other"
+            case fraudPaymentMethodCasher = "fraud_payment_method_casher"
+            case fraudPaymentMethodTester = "fraud_payment_method_tester"
+            case other
+            case termsOfService = "terms_of_service"
         }
     }
 
@@ -2872,6 +3110,8 @@ extension Stripe.Connect.Account.Update {
             public var name: String?
             /// Internal-only description of the product sold by, or service provided by, the business.
             public var productDescription: String?
+            /// A link to the business's publicly available terms related to the Specified Commercial Transaction Act.
+            public var specifiedCommercialTransactionsActUrl: String?
             /// A publicly available mailing address for sending support issues to.
             public var supportAddress: SupportAddress?
             /// A publicly available email address for sending support issues to.
@@ -2891,6 +3131,7 @@ extension Stripe.Connect.Account.Update {
                 monthlyEstimatedRevenue: MonthlyEstimatedRevenue? = nil,
                 name: String? = nil,
                 productDescription: String? = nil,
+                specifiedCommercialTransactionsActUrl: String? = nil,
                 supportAddress: SupportAddress? = nil,
                 supportEmail: String? = nil,
                 supportPhone: String? = nil,
@@ -2904,6 +3145,7 @@ extension Stripe.Connect.Account.Update {
                 self.monthlyEstimatedRevenue = monthlyEstimatedRevenue
                 self.name = name
                 self.productDescription = productDescription
+                self.specifiedCommercialTransactionsActUrl = specifiedCommercialTransactionsActUrl
                 self.supportAddress = supportAddress
                 self.supportEmail = supportEmail
                 self.supportPhone = supportPhone
@@ -3016,6 +3258,8 @@ extension Stripe.Connect.Account.Update {
             public var bizumPayments: BizumPayments?
             /// The blik_payments capability.
             public var blikPayments: BlikPayments?
+            /// The blik_recurring_payments capability.
+            public var blikRecurringPayments: BlikRecurringPayments?
             /// The boleto_payments capability.
             public var boletoPayments: BoletoPayments?
             /// The card_issuing capability.
@@ -3080,6 +3324,8 @@ extension Stripe.Connect.Account.Update {
             public var paycoPayments: PaycoPayments?
             /// The paynow_payments capability.
             public var paynowPayments: PaynowPayments?
+            /// The paypay_payments capability.
+            public var paypayPayments: PaypayPayments?
             /// The payto_payments capability.
             public var paytoPayments: PaytoPayments?
             /// The pix_payments capability.
@@ -3098,6 +3344,8 @@ extension Stripe.Connect.Account.Update {
             public var sepaBankTransferPayments: SepaBankTransferPayments?
             /// The sepa_debit_payments capability.
             public var sepaDebitPayments: SepaDebitPayments?
+            /// The sequra_payments capability.
+            public var sequraPayments: SequraPayments?
             /// The sofort_payments capability.
             public var sofortPayments: SofortPayments?
             /// The sunbit_payments capability.
@@ -3120,6 +3368,8 @@ extension Stripe.Connect.Account.Update {
             public var usBankAccountAchPayments: UsBankAccountAchPayments?
             /// The us_bank_transfer_payments capability.
             public var usBankTransferPayments: UsBankTransferPayments?
+            /// The wero_payments capability.
+            public var weroPayments: WeroPayments?
             /// The zip_payments capability.
             public var zipPayments: ZipPayments?
 
@@ -3137,6 +3387,7 @@ extension Stripe.Connect.Account.Update {
                 billiePayments: BilliePayments? = nil,
                 bizumPayments: BizumPayments? = nil,
                 blikPayments: BlikPayments? = nil,
+                blikRecurringPayments: BlikRecurringPayments? = nil,
                 boletoPayments: BoletoPayments? = nil,
                 cardIssuing: CardIssuing? = nil,
                 cardPayments: CardPayments? = nil,
@@ -3169,6 +3420,7 @@ extension Stripe.Connect.Account.Update {
                 payByBankPayments: PayByBankPayments? = nil,
                 paycoPayments: PaycoPayments? = nil,
                 paynowPayments: PaynowPayments? = nil,
+                paypayPayments: PaypayPayments? = nil,
                 paytoPayments: PaytoPayments? = nil,
                 pixPayments: PixPayments? = nil,
                 promptpayPayments: PromptpayPayments? = nil,
@@ -3178,6 +3430,7 @@ extension Stripe.Connect.Account.Update {
                 scalapayPayments: ScalapayPayments? = nil,
                 sepaBankTransferPayments: SepaBankTransferPayments? = nil,
                 sepaDebitPayments: SepaDebitPayments? = nil,
+                sequraPayments: SequraPayments? = nil,
                 sofortPayments: SofortPayments? = nil,
                 sunbitPayments: SunbitPayments? = nil,
                 swishPayments: SwishPayments? = nil,
@@ -3189,6 +3442,7 @@ extension Stripe.Connect.Account.Update {
                 upiPayments: UpiPayments? = nil,
                 usBankAccountAchPayments: UsBankAccountAchPayments? = nil,
                 usBankTransferPayments: UsBankTransferPayments? = nil,
+                weroPayments: WeroPayments? = nil,
                 zipPayments: ZipPayments? = nil
             ) {
                 self.acssDebitPayments = acssDebitPayments
@@ -3204,6 +3458,7 @@ extension Stripe.Connect.Account.Update {
                 self.billiePayments = billiePayments
                 self.bizumPayments = bizumPayments
                 self.blikPayments = blikPayments
+                self.blikRecurringPayments = blikRecurringPayments
                 self.boletoPayments = boletoPayments
                 self.cardIssuing = cardIssuing
                 self.cardPayments = cardPayments
@@ -3236,6 +3491,7 @@ extension Stripe.Connect.Account.Update {
                 self.payByBankPayments = payByBankPayments
                 self.paycoPayments = paycoPayments
                 self.paynowPayments = paynowPayments
+                self.paypayPayments = paypayPayments
                 self.paytoPayments = paytoPayments
                 self.pixPayments = pixPayments
                 self.promptpayPayments = promptpayPayments
@@ -3245,6 +3501,7 @@ extension Stripe.Connect.Account.Update {
                 self.scalapayPayments = scalapayPayments
                 self.sepaBankTransferPayments = sepaBankTransferPayments
                 self.sepaDebitPayments = sepaDebitPayments
+                self.sequraPayments = sequraPayments
                 self.sofortPayments = sofortPayments
                 self.sunbitPayments = sunbitPayments
                 self.swishPayments = swishPayments
@@ -3256,6 +3513,7 @@ extension Stripe.Connect.Account.Update {
                 self.upiPayments = upiPayments
                 self.usBankAccountAchPayments = usBankAccountAchPayments
                 self.usBankTransferPayments = usBankTransferPayments
+                self.weroPayments = weroPayments
                 self.zipPayments = zipPayments
             }
 
@@ -3405,6 +3663,18 @@ extension Stripe.Connect.Account.Update {
 
             /// The blik_payments capability.
             public struct BlikPayments: Codable, Hashable, Sendable {
+                /// Passing true requests the capability for the account, if it is not already requested.
+                public var requested: Bool?
+
+                public init(
+                    requested: Bool? = nil
+                ) {
+                    self.requested = requested
+                }
+            }
+
+            /// The blik_recurring_payments capability.
+            public struct BlikRecurringPayments: Codable, Hashable, Sendable {
                 /// Passing true requests the capability for the account, if it is not already requested.
                 public var requested: Bool?
 
@@ -3799,6 +4069,18 @@ extension Stripe.Connect.Account.Update {
                 }
             }
 
+            /// The paypay_payments capability.
+            public struct PaypayPayments: Codable, Hashable, Sendable {
+                /// Passing true requests the capability for the account, if it is not already requested.
+                public var requested: Bool?
+
+                public init(
+                    requested: Bool? = nil
+                ) {
+                    self.requested = requested
+                }
+            }
+
             /// The payto_payments capability.
             public struct PaytoPayments: Codable, Hashable, Sendable {
                 /// Passing true requests the capability for the account, if it is not already requested.
@@ -3897,6 +4179,18 @@ extension Stripe.Connect.Account.Update {
 
             /// The sepa_debit_payments capability.
             public struct SepaDebitPayments: Codable, Hashable, Sendable {
+                /// Passing true requests the capability for the account, if it is not already requested.
+                public var requested: Bool?
+
+                public init(
+                    requested: Bool? = nil
+                ) {
+                    self.requested = requested
+                }
+            }
+
+            /// The sequra_payments capability.
+            public struct SequraPayments: Codable, Hashable, Sendable {
                 /// Passing true requests the capability for the account, if it is not already requested.
                 public var requested: Bool?
 
@@ -4039,6 +4333,18 @@ extension Stripe.Connect.Account.Update {
                 }
             }
 
+            /// The wero_payments capability.
+            public struct WeroPayments: Codable, Hashable, Sendable {
+                /// Passing true requests the capability for the account, if it is not already requested.
+                public var requested: Bool?
+
+                public init(
+                    requested: Bool? = nil
+                ) {
+                    self.requested = requested
+                }
+            }
+
             /// The zip_payments capability.
             public struct ZipPayments: Codable, Hashable, Sendable {
                 /// Passing true requests the capability for the account, if it is not already requested.
@@ -4086,6 +4392,8 @@ extension Stripe.Connect.Account.Update {
             public var ownershipExemptionReason: OwnershipExemptionReason?
             /// The company's phone number (used for verification).
             public var phone: String?
+            /// A location where the business has a meaningful physical operating presence.
+            public var physicalAddress: PhysicalAddress?
             /// The primary location where the business conducts operations.
             public var principalPlaceOfBusiness: PrincipalPlaceOfBusiness?
             public var registrationDate: Stripe.Clearable<RegistrationDate>?
@@ -4121,6 +4429,7 @@ extension Stripe.Connect.Account.Update {
                 ownershipDeclaration: OwnershipDeclaration? = nil,
                 ownershipExemptionReason: OwnershipExemptionReason? = nil,
                 phone: String? = nil,
+                physicalAddress: PhysicalAddress? = nil,
                 principalPlaceOfBusiness: PrincipalPlaceOfBusiness? = nil,
                 registrationDate: Stripe.Clearable<RegistrationDate>? = nil,
                 registrationNumber: String? = nil,
@@ -4147,6 +4456,7 @@ extension Stripe.Connect.Account.Update {
                 self.ownershipDeclaration = ownershipDeclaration
                 self.ownershipExemptionReason = ownershipExemptionReason
                 self.phone = phone
+                self.physicalAddress = physicalAddress
                 self.principalPlaceOfBusiness = principalPlaceOfBusiness
                 self.registrationDate = registrationDate
                 self.registrationNumber = registrationNumber
@@ -4367,6 +4677,38 @@ extension Stripe.Connect.Account.Update {
                 }
             }
 
+            /// A location where the business has a meaningful physical operating presence.
+            public struct PhysicalAddress: Codable, Hashable, Sendable {
+                /// City, district, suburb, town, or village.
+                public var city: String?
+                /// Two-letter country code (ISO 3166-1 alpha-2).
+                public var country: String?
+                /// Address line 1, such as the street, PO Box, or company name.
+                public var line1: String?
+                /// Address line 2, such as the apartment, suite, unit, or building.
+                public var line2: String?
+                /// ZIP or postal code.
+                public var postalCode: String?
+                /// State, county, province, or region (ISO 3166-2).
+                public var state: String?
+
+                public init(
+                    city: String? = nil,
+                    country: String? = nil,
+                    line1: String? = nil,
+                    line2: String? = nil,
+                    postalCode: String? = nil,
+                    state: String? = nil
+                ) {
+                    self.city = city
+                    self.country = country
+                    self.line1 = line1
+                    self.line2 = line2
+                    self.postalCode = postalCode
+                    self.state = state
+                }
+            }
+
             /// The primary location where the business conducts operations.
             public struct PrincipalPlaceOfBusiness: Codable, Hashable, Sendable {
                 /// City, district, suburb, town, or village.
@@ -4483,6 +4825,8 @@ extension Stripe.Connect.Account.Update {
             public var companyTaxIdVerification: CompanyTaxIdVerification?
             /// One or more documents that demonstrate proof of address.
             public var proofOfAddress: ProofOfAddress?
+            /// One or more documents that demonstrate proof of business presence.
+            public var proofOfBusinessPresence: ProofOfBusinessPresence?
             /// One or more documents showing the company’s proof of registration with the national business registry.
             public var proofOfRegistration: ProofOfRegistration?
             /// One or more documents that demonstrate proof of ultimate beneficial ownership.
@@ -4496,6 +4840,7 @@ extension Stripe.Connect.Account.Update {
                 companyRegistrationVerification: CompanyRegistrationVerification? = nil,
                 companyTaxIdVerification: CompanyTaxIdVerification? = nil,
                 proofOfAddress: ProofOfAddress? = nil,
+                proofOfBusinessPresence: ProofOfBusinessPresence? = nil,
                 proofOfRegistration: ProofOfRegistration? = nil,
                 proofOfUltimateBeneficialOwnership: ProofOfUltimateBeneficialOwnership? = nil
             ) {
@@ -4506,6 +4851,7 @@ extension Stripe.Connect.Account.Update {
                 self.companyRegistrationVerification = companyRegistrationVerification
                 self.companyTaxIdVerification = companyTaxIdVerification
                 self.proofOfAddress = proofOfAddress
+                self.proofOfBusinessPresence = proofOfBusinessPresence
                 self.proofOfRegistration = proofOfRegistration
                 self.proofOfUltimateBeneficialOwnership = proofOfUltimateBeneficialOwnership
             }
@@ -4584,6 +4930,18 @@ extension Stripe.Connect.Account.Update {
 
             /// One or more documents that demonstrate proof of address.
             public struct ProofOfAddress: Codable, Hashable, Sendable {
+                /// One or more document ids returned by a file upload with a `purpose` value of `account_requirement`.
+                public var files: [String]?
+
+                public init(
+                    files: [String]? = nil
+                ) {
+                    self.files = files
+                }
+            }
+
+            /// One or more documents that demonstrate proof of business presence.
+            public struct ProofOfBusinessPresence: Codable, Hashable, Sendable {
                 /// One or more document ids returned by a file upload with a `purpose` value of `account_requirement`.
                 public var files: [String]?
 
@@ -5015,6 +5373,8 @@ extension Stripe.Connect.Account.Update {
             public var payments: Payments?
             /// Settings specific to the account's payouts.
             public var payouts: Payouts?
+            /// Settings specific to the PayPay payments method.
+            public var paypayPayments: PaypayPayments?
             /// Settings specific to SEPA Direct Debit payments.
             public var sepaDebitPayments: SepaDebitPayments?
             /// Settings specific to the account's Treasury FinancialAccounts.
@@ -5028,6 +5388,7 @@ extension Stripe.Connect.Account.Update {
                 invoices: Invoices? = nil,
                 payments: Payments? = nil,
                 payouts: Payouts? = nil,
+                paypayPayments: PaypayPayments? = nil,
                 sepaDebitPayments: SepaDebitPayments? = nil,
                 treasury: Treasury? = nil
             ) {
@@ -5038,6 +5399,7 @@ extension Stripe.Connect.Account.Update {
                 self.invoices = invoices
                 self.payments = payments
                 self.payouts = payouts
+                self.paypayPayments = paypayPayments
                 self.sepaDebitPayments = sepaDebitPayments
                 self.treasury = treasury
             }
@@ -5290,6 +5652,94 @@ extension Stripe.Connect.Account.Update {
                             case .value(let value): try container.encode(value)
                             case .minimum: try container.encode("minimum")
                             }
+                        }
+                    }
+                }
+            }
+
+            /// Settings specific to the PayPay payments method.
+            public struct PaypayPayments: Codable, Hashable, Sendable {
+                /// Additional files that are required to support the onboarding process of your business.
+                public var additionalFiles: [String]?
+                /// The type of goods your business sells.
+                public var goodsType: GoodsType?
+                /// Details regarding your business's website.
+                public var site: Site?
+
+                public init(
+                    additionalFiles: [String]? = nil,
+                    goodsType: GoodsType? = nil,
+                    site: Site? = nil
+                ) {
+                    self.additionalFiles = additionalFiles
+                    self.goodsType = goodsType
+                    self.site = site
+                }
+
+                public enum GoodsType: String, Codable, Hashable, Sendable {
+                    case digitalContent = "digital_content"
+                    case other
+                }
+
+                /// Details regarding your business's website.
+                public struct Site: Codable, Hashable, Sendable {
+                    /// Additional information about your business's website.
+                    public var accessible: Accessible?
+                    /// Additional information about your business's website.
+                    public var inDevelopment: InDevelopment?
+                    /// Additional information about your business's website.
+                    public var restricted: Restricted?
+                    /// The status of your business's website.
+                    public var `type`: Type?
+
+                    public init(
+                        accessible: Accessible? = nil,
+                        inDevelopment: InDevelopment? = nil,
+                        restricted: Restricted? = nil,
+                        `type`: Type? = nil
+                    ) {
+                        self.accessible = accessible
+                        self.inDevelopment = inDevelopment
+                        self.restricted = restricted
+                        self.`type` = `type`
+                    }
+
+                    public enum `Type`: String, Codable, Hashable, Sendable {
+                        case accessible
+                        case inDevelopment = "in_development"
+                        case restricted
+                    }
+
+                    /// Additional information about your business's website.
+                    public struct Accessible: Codable, Hashable, Sendable {
+                        public init() {}
+                    }
+
+                    /// Additional information about your business's website.
+                    public struct InDevelopment: Codable, Hashable, Sendable {
+                        /// The password needed to access your business's website.
+                        public var password: String
+                        /// The username needed to access your business's website.
+                        public var username: String?
+
+                        public init(
+                            password: String,
+                            username: String? = nil
+                        ) {
+                            self.password = password
+                            self.username = username
+                        }
+                    }
+
+                    /// Additional information about your business's website.
+                    public struct Restricted: Codable, Hashable, Sendable {
+                        /// The file explaining the payment flow for your business.
+                        public var paymentFlowFile: String?
+
+                        public init(
+                            paymentFlowFile: String? = nil
+                        ) {
+                            self.paymentFlowFile = paymentFlowFile
                         }
                     }
                 }

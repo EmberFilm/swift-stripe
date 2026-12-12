@@ -79,6 +79,8 @@ public struct ReportRun: Codable, Hashable, Sendable, Identifiable {
         public var payout: String?
         /// Category of balance transactions to be included in the report run.
         public var reportingCategory: String?
+        /// The tax invoice month in YYYY-MM format.
+        public var taxInvoiceMonth: String?
         /// Defaults to `Etc/UTC`.
         public var timezone: String?
 
@@ -90,6 +92,7 @@ public struct ReportRun: Codable, Hashable, Sendable, Identifiable {
             intervalStart: Date? = nil,
             payout: String? = nil,
             reportingCategory: String? = nil,
+            taxInvoiceMonth: String? = nil,
             timezone: String? = nil
         ) {
             self.columns = columns
@@ -99,6 +102,7 @@ public struct ReportRun: Codable, Hashable, Sendable, Identifiable {
             self.intervalStart = intervalStart
             self.payout = payout
             self.reportingCategory = reportingCategory
+            self.taxInvoiceMonth = taxInvoiceMonth
             self.timezone = timezone
         }
     }

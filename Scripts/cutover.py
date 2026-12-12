@@ -24,7 +24,7 @@ if sys.argv[1] == "--sweep":
     namespace, generated = sys.argv[2:4]
     gen_names = set(re.findall(r"^        public (?:struct|enum|typealias) `?(\w+)`?", pathlib.Path(generated).read_text(), re.M))
     swept = []
-    for f in pathlib.Path("Sources/Stripe/Models").rglob("*.swift"):
+    for f in pathlib.Path(gm.MODELS_OUT).rglob("*.swift"):
         if gm.is_generated(f):
             continue
         s = f.read_text()

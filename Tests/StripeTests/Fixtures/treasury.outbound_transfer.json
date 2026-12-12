@@ -45,6 +45,12 @@
  "object": "treasury.outbound_transfer",
  "returned_details": {
   "code": "account_closed",
+  "network_details": {
+   "ach": {
+    "return_code": "return_code_1",
+    "return_reason": "return_reason_1"
+   }
+  },
   "transaction": "treasury.transaction_1"
  },
  "statement_descriptor": "EMBERFILM",

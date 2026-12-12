@@ -293,6 +293,8 @@ extension Stripe.Billing.Invoice.Item.Update {
         public var discounts: Stripe.Clearable<[Discounts]>?
         /// Specifies which fields in the response should be expanded.
         public var expand: [String]?
+        /// Pass an empty string to remove previously-defined invoicing rules.
+        public var invoicingRules: String?
         /// Set of key-value pairs that you can attach to an object.
         public var metadata: Stripe.Clearable<[String: String]>?
         /// The period associated with this invoice item.
@@ -320,6 +322,7 @@ extension Stripe.Billing.Invoice.Item.Update {
             discountable: Bool? = nil,
             discounts: Stripe.Clearable<[Discounts]>? = nil,
             expand: [String]? = nil,
+            invoicingRules: String? = nil,
             metadata: Stripe.Clearable<[String: String]>? = nil,
             period: Period? = nil,
             priceData: PriceData? = nil,
@@ -336,6 +339,7 @@ extension Stripe.Billing.Invoice.Item.Update {
             self.discountable = discountable
             self.discounts = discounts
             self.expand = expand
+            self.invoicingRules = invoicingRules
             self.metadata = metadata
             self.period = period
             self.priceData = priceData

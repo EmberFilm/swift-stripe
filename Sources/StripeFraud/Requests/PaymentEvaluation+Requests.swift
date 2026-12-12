@@ -130,7 +130,7 @@ extension Stripe.Fraud.PaymentEvaluation.Create {
 
             /// Details about the payment's customer presence and type.
             public struct MoneyMovementDetails: Codable, Hashable, Sendable {
-                /// Describes card money movement details for the payment evaluation.
+                /// Describes card money movement details.
                 public var card: Card?
                 /// Describes the type of money movement.
                 public var moneyMovementType: String
@@ -143,7 +143,7 @@ extension Stripe.Fraud.PaymentEvaluation.Create {
                     self.moneyMovementType = moneyMovementType
                 }
 
-                /// Describes card money movement details for the payment evaluation.
+                /// Describes card money movement details.
                 public struct Card: Codable, Hashable, Sendable {
                     /// Describes the presence of the customer during the payment.
                     public var customerPresence: CustomerPresence?

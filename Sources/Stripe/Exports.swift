@@ -44,6 +44,7 @@
 @_exported import StripeSetup
 @_exported import StripeTax
 @_exported import StripeTerminal
+@_exported import StripeThreeDSecure
 @_exported import StripeTokens
 @_exported import StripeTreasury
 @_exported import StripeWebElements

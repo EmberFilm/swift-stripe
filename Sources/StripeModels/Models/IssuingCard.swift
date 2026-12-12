@@ -215,6 +215,8 @@ public struct IssuingCard: Codable, Hashable, Sendable, Identifiable {
         public var carrier: Carrier?
         /// Additional information that may be required for clearing customs.
         public var customs: Customs?
+        /// The time the card was reported as delivered.
+        public var deliveredAt: Date?
         /// A unix timestamp representing a best estimate of when the card will be delivered.
         public var eta: Date?
         /// Recipient name.
@@ -225,6 +227,8 @@ public struct IssuingCard: Codable, Hashable, Sendable, Identifiable {
         public var requireSignature: Bool?
         /// Shipment service, such as `standard` or `express`.
         public var service: Service?
+        /// The time the card was reported as shipped.
+        public var shippedAt: Date?
         /// The delivery status of the card.
         public var status: Status?
         /// A tracking number for a card shipment.
@@ -240,11 +244,13 @@ public struct IssuingCard: Codable, Hashable, Sendable, Identifiable {
             businessName: String? = nil,
             carrier: Carrier? = nil,
             customs: Customs? = nil,
+            deliveredAt: Date? = nil,
             eta: Date? = nil,
             name: String? = nil,
             phoneNumber: String? = nil,
             requireSignature: Bool? = nil,
             service: Service? = nil,
+            shippedAt: Date? = nil,
             status: Status? = nil,
             trackingNumber: String? = nil,
             trackingUrl: String? = nil,
@@ -255,11 +261,13 @@ public struct IssuingCard: Codable, Hashable, Sendable, Identifiable {
             self.businessName = businessName
             self.carrier = carrier
             self.customs = customs
+            self.deliveredAt = deliveredAt
             self.eta = eta
             self.name = name
             self.phoneNumber = phoneNumber
             self.requireSignature = requireSignature
             self.service = service
+            self.shippedAt = shippedAt
             self.status = status
             self.trackingNumber = trackingNumber
             self.trackingUrl = trackingUrl

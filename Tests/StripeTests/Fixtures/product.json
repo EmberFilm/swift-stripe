@@ -10,6 +10,7 @@
  "livemode": true,
  "marketing_features": [
   {
+   "loss_message": "loss_message_1",
    "name": "name_1"
   }
  ],
@@ -27,6 +28,10 @@
  "shippable": true,
  "statement_descriptor": "EMBERFILM",
  "tax_code": "tax_code_1",
+ "tax_details": {
+  "performance_location": "performance",
+  "tax_code": "tax_code_1"
+ },
  "type": "good",
  "unit_label": "unit_label_1",
  "updated": 1700000000,

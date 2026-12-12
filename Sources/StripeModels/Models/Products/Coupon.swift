@@ -19,7 +19,7 @@ import Foundation
 #endif
 
 extension Stripe.Products {
-    /// A coupon contains information about a percent-off or amount-off discount you might want to apply to a customer.
+    /// A coupon defines a fixed or custom discount.
     public struct Coupon: Codable, Hashable, Sendable, Identifiable {
         public typealias ID = String
         public let id: ID

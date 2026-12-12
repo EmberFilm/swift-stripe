@@ -132,6 +132,8 @@ extension Stripe.Tokens.Token.Create {
                 public var ownershipExemptionReason: OwnershipExemptionReason?
                 /// The company's phone number (used for verification).
                 public var phone: String?
+                /// A location where the business has a meaningful physical operating presence.
+                public var physicalAddress: PhysicalAddress?
                 /// The primary location where the business conducts operations.
                 public var principalPlaceOfBusiness: PrincipalPlaceOfBusiness?
                 /// When the business was incorporated or registered.
@@ -169,6 +171,7 @@ extension Stripe.Tokens.Token.Create {
                     ownershipDeclarationShownAndSigned: Bool? = nil,
                     ownershipExemptionReason: OwnershipExemptionReason? = nil,
                     phone: String? = nil,
+                    physicalAddress: PhysicalAddress? = nil,
                     principalPlaceOfBusiness: PrincipalPlaceOfBusiness? = nil,
                     registrationDate: Stripe.Clearable<RegistrationDate>? = nil,
                     registrationNumber: String? = nil,
@@ -196,6 +199,7 @@ extension Stripe.Tokens.Token.Create {
                     self.ownershipDeclarationShownAndSigned = ownershipDeclarationShownAndSigned
                     self.ownershipExemptionReason = ownershipExemptionReason
                     self.phone = phone
+                    self.physicalAddress = physicalAddress
                     self.principalPlaceOfBusiness = principalPlaceOfBusiness
                     self.registrationDate = registrationDate
                     self.registrationNumber = registrationNumber
@@ -413,6 +417,38 @@ extension Stripe.Tokens.Token.Create {
                         self.date = date
                         self.ip = ip
                         self.userAgent = userAgent
+                    }
+                }
+
+                /// A location where the business has a meaningful physical operating presence.
+                public struct PhysicalAddress: Codable, Hashable, Sendable {
+                    /// City, district, suburb, town, or village.
+                    public var city: String?
+                    /// Two-letter country code (ISO 3166-1 alpha-2).
+                    public var country: String?
+                    /// Address line 1, such as the street, PO Box, or company name.
+                    public var line1: String?
+                    /// Address line 2, such as the apartment, suite, unit, or building.
+                    public var line2: String?
+                    /// ZIP or postal code.
+                    public var postalCode: String?
+                    /// State, county, province, or region (ISO 3166-2).
+                    public var state: String?
+
+                    public init(
+                        city: String? = nil,
+                        country: String? = nil,
+                        line1: String? = nil,
+                        line2: String? = nil,
+                        postalCode: String? = nil,
+                        state: String? = nil
+                    ) {
+                        self.city = city
+                        self.country = country
+                        self.line1 = line1
+                        self.line2 = line2
+                        self.postalCode = postalCode
+                        self.state = state
                     }
                 }
 

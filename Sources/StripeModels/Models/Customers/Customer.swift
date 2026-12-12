@@ -25,7 +25,7 @@ extension Stripe.Customers {
         public let id: ID
         /// String representing the object's type.
         public let object: String
-        /// The customer's address.
+        /// The customer's billing address.
         public var address: Address?
         /// The current balance, if any, that's stored on the customer in their default currency.
         public var balance: Int?
