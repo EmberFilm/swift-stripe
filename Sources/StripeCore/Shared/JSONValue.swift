@@ -23,6 +23,8 @@ extension Stripe {
     ///
     /// Used for `Event.Data.previousAttributes`, where Stripe sends the prior values of
     /// whichever attributes changed, in the shape those attributes have on the object.
+    /// Generated models use it for an object whose values the specification leaves open, such as
+    /// the `use_stripe_sdk` payload of a `next_action`.
     public indirect enum JSONValue: Codable, Hashable, Sendable {
         case string(String)
         case number(Double)

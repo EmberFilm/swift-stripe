@@ -15,7 +15,7 @@ language mode 6, macOS 26+ / Linux.
 ```bash
 swift build                          # build the library
 swift build --build-tests            # build library + tests (fastest full check)
-swift test                           # run everything (259 tests, 16 suites)
+swift test                           # run everything (261 tests, 16 suites)
 swift test --filter "Stripe webhook signatures"   # one suite, by its @Suite name
 swift format lint --strict --recursive Sources Tests   # what the soundness job runs
 swift format format --in-place --recursive Sources Tests
@@ -353,6 +353,9 @@ Rules the generator enforces, and why:
 - A full resource embedded in another is `@Boxed` where the module can name it, since a resource
   that reaches itself is a cycle a struct cannot contain. Elsewhere it is a `Stripe.Resource`,
   which is already a box.
+- An object whose values the spec leaves open (`additionalProperties: true`) is
+  `[String: Stripe.JSONValue]`. `next_action.use_stripe_sdk` is one: it carries nested objects,
+  lists and nulls, and one value that failed to decode would lose the whole event.
 - A root resource always gets `typealias ID`, but `id` is optional where the spec says so; an
   upcoming-invoice preview has none.
 - A type is named as it resolves from inside `Stripe`, where a nested namespace can shadow a

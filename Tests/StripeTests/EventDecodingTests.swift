@@ -170,4 +170,63 @@ struct EventDecodingTests {
         #expect(previous["discount"]?.isNull == true)
         #expect(event.data.previousAttributes?.count == 4)
     }
+
+    /// What Stripe.js receives for a 3D Secure check: nested objects, a list, nulls and empty strings.
+    private static let useStripeSdk = #"""
+        {"type":"stripe_3ds2_fingerprint","merchant":"acct_1","publishable_key":null,
+         "server_transaction_id":"txn_1","three_d_secure_2_source":"src_1",
+         "three_d_secure_2_intent":null,"three_ds_method_url":"","three_ds_optimizations":"",
+         "directory_server_name":"visa",
+         "directory_server_encryption":{"algorithm":"RSA","certificate":"certificate_1",
+                                        "directory_server_id":"ds_1",
+                                        "root_certificate_authorities":["root_1","root_2"]}}
+        """#
+
+    private static func expectThreeDSecureCheck(_ sdk: [String: Stripe.JSONValue]) {
+        #expect(sdk.count == 10)
+        #expect(sdk["type"] == "stripe_3ds2_fingerprint")
+        #expect(sdk["publishable_key"]?.isNull == true)
+        #expect(sdk["three_ds_method_url"] == "")
+        let encryption = sdk["directory_server_encryption"]
+        #expect(encryption?["algorithm"] == "RSA")
+        #expect(encryption?["root_certificate_authorities"] == ["root_1", "root_2"])
+    }
+
+    @Test("a payment intent that needs a 3D Secure check carries what Stripe.js needs for it")
+    func paymentIntentUseStripeSdk() throws {
+        let event = try Self.event(
+            #"""
+            {"id":"evt_7","object":"event","created":1,"api_version":"2026-11-18.endive","livemode":false,"pending_webhooks":0,"type":"payment_intent.requires_action",
+             "data":{"object":{"id":"pi_1","object":"payment_intent","created":1,"status":"requires_action",
+                               "next_action":{"type":"use_stripe_sdk","use_stripe_sdk":\#(Self.useStripeSdk)}}}}
+            """#
+        )
+
+        #expect(event.type == .paymentIntentRequiresAction)
+        let intent = try #require(event.data.object as? Stripe.PaymentIntents.PaymentIntent)
+        Self.expectThreeDSecureCheck(try #require(intent.nextAction?.details.useStripeSdk))
+
+        let encoded = try JSONEncoder().encode(intent)
+        let decoded = try JSONDecoder().decode(Stripe.PaymentIntents.PaymentIntent.self, from: encoded)
+        #expect(decoded.nextAction == intent.nextAction)
+    }
+
+    @Test("a setup intent that needs a 3D Secure check carries what Stripe.js needs for it")
+    func setupIntentUseStripeSdk() throws {
+        let event = try Self.event(
+            #"""
+            {"id":"evt_8","object":"event","created":1,"api_version":"2026-11-18.endive","livemode":false,"pending_webhooks":0,"type":"setup_intent.requires_action",
+             "data":{"object":{"id":"seti_1","object":"setup_intent","created":1,"status":"requires_action",
+                               "next_action":{"type":"use_stripe_sdk","use_stripe_sdk":\#(Self.useStripeSdk)}}}}
+            """#
+        )
+
+        #expect(event.type == .setupIntentRequiresAction)
+        let intent = try #require(event.data.object as? Stripe.Setup.Intent)
+        Self.expectThreeDSecureCheck(try #require(intent.nextAction?.details.useStripeSdk))
+
+        let encoded = try JSONEncoder().encode(intent)
+        let decoded = try JSONDecoder().decode(Stripe.Setup.Intent.self, from: encoded)
+        #expect(decoded.nextAction == intent.nextAction)
+    }
 }
