@@ -458,7 +458,7 @@ extension Stripe.Setup {
                 case pixDisplayQrCode(PixDisplayQrCode)
                 case redirectToUrl(RedirectToUrl)
                 case upiHandleRedirectOrDisplayQrCode(Stripe.Shared.UpiHandleRedirectOrDisplayQrCode)
-                case useStripeSdk([String: String])
+                case useStripeSdk([String: Stripe.JSONValue])
                 case verifyWithMicrodeposits(VerifyWithMicrodeposits)
                 case unknown(type: String)
 
@@ -482,7 +482,7 @@ extension Stripe.Setup {
                     if case .upiHandleRedirectOrDisplayQrCode(let value) = self { return value }
                     return nil
                 }
-                public var useStripeSdk: [String: String]? {
+                public var useStripeSdk: [String: Stripe.JSONValue]? {
                     if case .useStripeSdk(let value) = self { return value }
                     return nil
                 }
@@ -530,7 +530,7 @@ extension Stripe.Setup {
                             self = .unknown(type: type)
                         }
                     case "use_stripe_sdk":
-                        if let value = try container.decodeIfPresent([String: String].self, forKey: .useStripeSdk) {
+                        if let value = try container.decodeIfPresent([String: Stripe.JSONValue].self, forKey: .useStripeSdk) {
                             self = .useStripeSdk(value)
                         } else {
                             self = .unknown(type: type)

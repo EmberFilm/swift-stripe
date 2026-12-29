@@ -17,6 +17,7 @@ Mapping rules, in the order they apply to a property:
   enum         string with an enum of more than one value          nested enum with raw values
   union        anyOf of several $refs, not expandable              first member, and reported
   map          object with additionalProperties                    [String: T]
+  free-form    object whose values the spec leaves open            [String: Stripe.JSONValue]
   scalar       string / integer / unix-time / number / boolean     String / Int / Date / Double / Bool
   embedded     a full generated resource inside another             @Boxed, to break reference cycles
 
@@ -589,7 +590,7 @@ class Generator:
             extra = node.get("additionalProperties")
             if isinstance(extra, dict) and extra:
                 return f"[String: {self.element_type(extra, prop, owner)}]"
-            return "[String: String]"
+            return "[String: Stripe.JSONValue]"
         return "String"
 
     @staticmethod
